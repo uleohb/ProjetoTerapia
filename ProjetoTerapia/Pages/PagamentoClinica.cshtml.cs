@@ -113,6 +113,10 @@ namespace ProjetoTerapia.Pages
                 .ProximaCobrancaUtc?
                 .ToLocalTime();
 
+        public bool PrecisaCompletarPerfil =>
+            Clinica != null &&
+            !Clinica.PerfilCompleto;
+
         // =====================================================
         // GET
         // =====================================================
@@ -126,10 +130,22 @@ namespace ProjetoTerapia.Pages
                 );
             }
 
-            if (string.Equals(
-                Request.Query["assinatura"].ToString(),
-                "retorno",
-                StringComparison.OrdinalIgnoreCase))
+            var retornoMercadoPago =
+                string.Equals(
+                    Request.Query["assinatura"].ToString(),
+                    "retorno",
+                    StringComparison.OrdinalIgnoreCase
+                )
+                ||
+                !string.IsNullOrWhiteSpace(
+                    Request.Query["preapproval_id"].ToString()
+                )
+                ||
+                !string.IsNullOrWhiteSpace(
+                    Request.Query["preapproval_plan_id"].ToString()
+                );
+
+            if (retornoMercadoPago)
             {
                 try
                 {
@@ -138,7 +154,9 @@ namespace ProjetoTerapia.Pages
                     if (AssinaturaAtiva)
                     {
                         TempData["Sucesso"] =
-                            "Assinatura autorizada. Seus 7 dias gratuitos começaram.";
+                            PrecisaCompletarPerfil
+                                ? "Assinatura autorizada. Seus 7 dias gratuitos começaram. Agora complete seu perfil profissional."
+                                : "Assinatura autorizada. Seus 7 dias gratuitos começaram.";
                     }
                     else
                     {
@@ -197,7 +215,7 @@ namespace ProjetoTerapia.Pages
                 );
             }
 
-            
+
             await CarregarAssinaturaAtualAsync();
 
             if (AssinaturaAtiva)
@@ -717,8 +735,14 @@ namespace ProjetoTerapia.Pages
                                 "BRL"
                         },
 
+                    /*
+                     * Mantemos a URL limpa porque o Mercado Pago
+                     * acrescenta os dados do retorno na query string.
+                     * O OnGet reconhece preapproval_id e sincroniza
+                     * a assinatura quando o profissional retorna.
+                     */
                     back_url =
-                            $"{baseUrl}/PagamentoClinica"
+                        $"{baseUrl}/PagamentoClinica"
                 };
 
             var client =

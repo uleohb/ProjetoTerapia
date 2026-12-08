@@ -1,0 +1,1457 @@
+﻿@page "/profissional/planos"
+@model ProjetoTerapia.Pages.EscolhaPlanoModel
+
+@using System
+
+@{
+    ViewData["Title"] = "Escolha seu plano";
+}
+
+<div class="planos-page">
+
+    <div class="planos-shell">
+
+        <!-- =====================================================
+             MARCA DENTRO DA PÁGINA
+             Além da marca existente no cabeçalho e rodapé global.
+        ====================================================== -->
+
+        <div class="planos-brand">
+
+            <img src="/imagem/logodesktop.png"
+                 alt="AlinhaVIDA"
+                 class="planos-logo-desktop"
+                 width="300"
+                 height="82" />
+
+            <img src="/imagem/AlinhaVIDA.png"
+                 alt="AlinhaVIDA"
+                 class="planos-logo-mobile"
+                 width="145"
+                 height="54" />
+
+        </div>
+
+
+        <!-- =====================================================
+             CABEÇALHO
+        ====================================================== -->
+
+        <section class="planos-hero">
+
+            <span class="hero-label">
+                Planos profissionais
+            </span>
+
+            <h1>
+                Escolha como você quer crescer no AlinhaVIDA
+            </h1>
+
+            <p>
+                Todos os planos são anuais.
+                No cartão, o valor anual é cobrado pelo preço normal.
+                No PIX à vista, você recebe 10% de desconto.
+            </p>
+
+
+            <div class="regra-pagamento">
+
+                <div>
+
+                    <i class="fa-regular fa-credit-card"></i>
+
+                    <div>
+                        <strong>
+                            Cartão
+                        </strong>
+
+                        <span>
+                            Valor anual integral
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <i class="fa-brands fa-pix"></i>
+
+                    <div>
+                        <strong>
+                            PIX à vista
+                        </strong>
+
+                        <span>
+                            10% de desconto
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             MENSAGENS
+        ====================================================== -->
+
+        @if (TempData["ErroPlano"] != null)
+        {
+            <div class="mensagem-planos erro">
+
+                <i class="fa-solid fa-circle-exclamation"></i>
+
+                <span>
+                    @TempData["ErroPlano"]
+                </span>
+
+            </div>
+        }
+
+
+        @if (TempData["SucessoPlano"] != null)
+        {
+            <div class="mensagem-planos sucesso">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                <span>
+                    @TempData["SucessoPlano"]
+                </span>
+
+            </div>
+        }
+
+
+        <!-- =====================================================
+             CARDS
+        ====================================================== -->
+
+        <section class="planos-grid">
+
+            @foreach (var plano in Model.Planos)
+            {
+                var selecionado =
+                    string.Equals(
+                        Model.CodigoPlanoSelecionado,
+                        plano.Codigo,
+                        StringComparison.OrdinalIgnoreCase
+                    );
+
+                <article class="
+                    plano-card
+                    @(plano.Destaque ? "destaque" : "")
+                    @(selecionado ? "selecionado" : "")
+                ">
+
+                    @if (plano.Destaque)
+                    {
+                        <div class="selo-destaque">
+                            Mais equilíbrio
+                        </div>
+                    }
+
+
+                    @if (selecionado)
+                    {
+                        <div class="selo-selecionado">
+
+                            <i class="fa-solid fa-check"></i>
+
+                            Selecionado
+
+                        </div>
+                    }
+
+
+                    <div class="plano-cabecalho">
+
+                        <span class="plano-nivel">
+                            @plano.Nome
+                        </span>
+
+                        <h2>
+                            @plano.Chamada
+                        </h2>
+
+                        <p>
+                            @plano.Subtitulo
+                        </p>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         PREÇO MENSAL
+                    ========================================== -->
+
+                    <div class="preco-principal">
+
+                        <span class="preco-prefixo">
+                            equivalente a
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                @plano.ValorMensalFormatado
+                            </strong>
+
+                            <span>
+                                /mês
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         PAGAMENTO ANUAL
+                    ========================================== -->
+
+                    <div class="formas-pagamento">
+
+
+                        <div class="forma-pagamento cartao">
+
+                            <div class="forma-icone">
+
+                                <i class="fa-regular fa-credit-card"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Cartão
+                                </span>
+
+                                <strong>
+                                    @plano.ValorAnualFormatado
+                                </strong>
+
+                                <small>
+                                    valor anual
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="forma-pagamento pix">
+
+                            <div class="forma-icone">
+
+                                <i class="fa-brands fa-pix"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    PIX à vista
+                                </span>
+
+                                <strong>
+                                    @plano.ValorPixFormatado
+                                </strong>
+
+                                <small>
+                                    economize @plano.EconomiaPixFormatada
+                                </small>
+
+                            </div>
+
+
+                            <div class="pix-desconto">
+                                -10%
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- =========================================
+                         BENEFÍCIOS
+                    ========================================== -->
+
+                    <div class="beneficios-cabecalho">
+
+                        <strong>
+                            @plano.TotalBeneficios benefícios
+                        </strong>
+
+                        <span>
+                            incluídos no plano
+                        </span>
+
+                    </div>
+
+
+                    <div class="beneficios-lista">
+
+                        @foreach (var beneficio in plano.Beneficios)
+                        {
+                            <div class="
+                                beneficio-item
+                                @(beneficio.EmBreve ? "em-breve" : "")
+                            ">
+
+                                <div class="beneficio-check">
+
+                                    @if (beneficio.EmBreve)
+                                    {
+                                        <i class="fa-regular fa-clock"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa-solid fa-check"></i>
+                                    }
+
+                                </div>
+
+                                <span>
+                                    @beneficio.Texto
+                                </span>
+
+
+                                @if (beneficio.EmBreve)
+                                {
+                                    <small>
+                                        Em breve
+                                    </small>
+                                }
+
+                            </div>
+                        }
+
+                    </div>
+
+
+                    <!-- =========================================
+                         BOTÃO
+                    ========================================== -->
+
+                    <form method="post"
+                          asp-page-handler="Selecionar">
+
+                        <input type="hidden"
+                               name="codigo"
+                               value="@plano.Codigo" />
+
+                        <button type="submit"
+                                class="btn-escolher @(selecionado ? "selecionado" : "")">
+
+                            @if (selecionado)
+                            {
+                                <i class="fa-solid fa-check"></i>
+
+                                <span>
+                                    Plano selecionado
+                                </span>
+                            }
+                            else
+                            {
+                                <span>
+                                    Escolher @plano.Nome
+                                </span>
+
+                                <i class="fa-solid fa-arrow-right"></i>
+                            }
+
+                        </button>
+
+                    </form>
+
+                </article>
+            }
+
+        </section>
+
+
+        <!-- =====================================================
+             PLANO SELECIONADO
+        ====================================================== -->
+
+        @if (Model.PlanoSelecionadoAtual != null)
+        {
+            <section class="resumo-selecao">
+
+                <div class="resumo-icone">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                </div>
+
+
+                <div class="resumo-texto">
+
+                    <span>
+                        Sua escolha
+                    </span>
+
+                    <h2>
+                        @Model.PlanoSelecionadoAtual.Nome
+                    </h2>
+
+                    <p>
+                        @Model.PlanoSelecionadoAtual.ValorAnualFormatado
+                        no cartão ou
+                        <strong>
+                            @Model.PlanoSelecionadoAtual.ValorPixFormatado
+                        </strong>
+                        no PIX à vista.
+                    </p>
+
+                </div>
+
+
+                <div class="resumo-proxima-etapa">
+
+                    <span>
+                        Próxima fase
+                    </span>
+
+                    <strong>
+                        Pagamento
+                    </strong>
+
+                    <small>
+                        Vamos conectar esta escolha ao Mercado Pago
+                        sem utilizar mais o valor antigo de R$ 450.
+                    </small>
+
+                </div>
+
+            </section>
+        }
+
+
+        <!-- =====================================================
+             SEGURANÇA
+        ====================================================== -->
+
+        <section class="seguranca-planos">
+
+            <div>
+
+                <i class="fa-solid fa-shield-heart"></i>
+
+            </div>
+
+            <p>
+                Sua escolha fica salva temporariamente na sua sessão.
+                Nenhuma cobrança é feita nesta página.
+            </p>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .planos-page {
+        min-height: 100vh;
+        padding: 42px 20px 64px;
+
+        background:
+            radial-gradient(
+                circle at top left,
+                rgba(14,165,233,.12),
+                transparent 28%
+            ),
+            radial-gradient(
+                circle at bottom right,
+                rgba(124,58,237,.10),
+                transparent 32%
+            ),
+            #f8fcff;
+    }
+
+
+    .planos-shell {
+        width: min(1280px, 100%);
+        margin: 0 auto;
+    }
+
+
+    /* =========================================================
+       MARCA
+    ========================================================= */
+
+    .planos-brand {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        min-height: 82px;
+
+        margin-bottom: 22px;
+    }
+
+
+    .planos-logo-desktop {
+        display: block;
+
+        width: 300px;
+        height: 82px;
+
+        object-fit: contain;
+    }
+
+
+    .planos-logo-mobile {
+        display: none;
+
+        width: 145px;
+        height: 54px;
+
+        object-fit: contain;
+    }
+
+
+    /* =========================================================
+       HERO
+    ========================================================= */
+
+    .planos-hero {
+        max-width: 830px;
+
+        margin: 0 auto 34px;
+
+        text-align: center;
+    }
+
+
+    .hero-label {
+        display: inline-flex;
+
+        margin-bottom: 10px;
+
+        padding: 7px 13px;
+
+        border-radius: 999px;
+
+        color: #6d28d9;
+        background: #ede9fe;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+
+    .planos-hero h1 {
+        margin: 0;
+
+        color: #1e293b;
+
+        font-size: clamp(30px, 4vw, 46px);
+
+        line-height: 1.12;
+
+        font-weight: 600;
+
+        letter-spacing: -1px;
+    }
+
+
+    .planos-hero > p {
+        max-width: 720px;
+
+        margin: 16px auto 0;
+
+        color: #64748b;
+
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+
+    .regra-pagamento {
+        display: flex;
+
+        justify-content: center;
+
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        margin-top: 24px;
+    }
+
+
+    .regra-pagamento > div {
+        min-width: 210px;
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 11px;
+
+        padding: 12px 15px;
+
+        border: 1px solid #e2e8f0;
+
+        border-radius: 16px;
+
+        background: rgba(255,255,255,.88);
+
+        text-align: left;
+    }
+
+
+    .regra-pagamento i {
+        width: 38px;
+        height: 38px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 12px;
+
+        color: #0ea5e9;
+
+        background: #e0f2fe;
+    }
+
+
+    .regra-pagamento strong,
+    .regra-pagamento span {
+        display: block;
+    }
+
+
+    .regra-pagamento strong {
+        color: #334155;
+
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+    .regra-pagamento span {
+        margin-top: 2px;
+
+        color: #64748b;
+
+        font-size: 10px;
+    }
+
+
+    /* =========================================================
+       MENSAGENS
+    ========================================================= */
+
+    .mensagem-planos {
+        max-width: 900px;
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin: 0 auto 22px;
+
+        padding: 13px 16px;
+
+        border-radius: 15px;
+
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+
+    .mensagem-planos.sucesso {
+        color: #166534;
+
+        background: #dcfce7;
+
+        border: 1px solid #bbf7d0;
+    }
+
+
+    .mensagem-planos.erro {
+        color: #991b1b;
+
+        background: #fee2e2;
+
+        border: 1px solid #fecaca;
+    }
+
+
+    /* =========================================================
+       PLANOS
+    ========================================================= */
+
+    .planos-grid {
+        display: grid;
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        align-items: start;
+
+        gap: 18px;
+    }
+
+
+    .plano-card {
+        position: relative;
+
+        min-width: 0;
+
+        padding: 27px;
+
+        border: 1px solid #e2e8f0;
+
+        border-radius: 27px;
+
+        background: rgba(255,255,255,.96);
+
+        box-shadow:
+            0 17px 46px
+            rgba(15,23,42,.06);
+
+        transition:
+            transform .2s ease,
+            border-color .2s ease,
+            box-shadow .2s ease;
+    }
+
+
+    .plano-card:hover {
+        transform: translateY(-4px);
+
+        box-shadow:
+            0 25px 55px
+            rgba(15,23,42,.09);
+    }
+
+
+    .plano-card.destaque {
+        border-color: #c4b5fd;
+
+        box-shadow:
+            0 22px 54px
+            rgba(124,58,237,.10);
+    }
+
+
+    .plano-card.selecionado {
+        border: 2px solid #14b8a6;
+
+        box-shadow:
+            0 24px 60px
+            rgba(20,184,166,.14);
+    }
+
+
+    .selo-destaque,
+    .selo-selecionado {
+        position: absolute;
+
+        top: 16px;
+        right: 16px;
+
+        padding: 6px 10px;
+
+        border-radius: 999px;
+
+        font-size: 9px;
+
+        font-weight: 700;
+
+        text-transform: uppercase;
+
+        letter-spacing: .3px;
+    }
+
+
+    .selo-destaque {
+        color: #6d28d9;
+
+        background: #ede9fe;
+    }
+
+
+    .selo-selecionado {
+        display: flex;
+
+        align-items: center;
+
+        gap: 4px;
+
+        color: #166534;
+
+        background: #dcfce7;
+    }
+
+
+    .plano-cabecalho {
+        padding-right: 80px;
+    }
+
+
+    .plano-nivel {
+        display: block;
+
+        margin-bottom: 8px;
+
+        color: #0ea5e9;
+
+        font-size: 11px;
+        font-weight: 700;
+
+        text-transform: uppercase;
+
+        letter-spacing: .5px;
+    }
+
+
+    .plano-cabecalho h2 {
+        margin: 0;
+
+        color: #1e293b;
+
+        font-size: 22px;
+
+        line-height: 1.25;
+
+        font-weight: 600;
+    }
+
+
+    .plano-cabecalho p {
+        min-height: 45px;
+
+        margin: 9px 0 0;
+
+        color: #64748b;
+
+        font-size: 12px;
+
+        line-height: 1.55;
+    }
+
+
+    /* =========================================================
+       PREÇO
+    ========================================================= */
+
+    .preco-principal {
+        padding: 20px 0 18px;
+    }
+
+
+    .preco-prefixo {
+        display: block;
+
+        margin-bottom: 3px;
+
+        color: #94a3b8;
+
+        font-size: 10px;
+    }
+
+
+    .preco-principal > div {
+        display: flex;
+
+        align-items: baseline;
+
+        gap: 5px;
+    }
+
+
+    .preco-principal strong {
+        color: #0f172a;
+
+        font-size: 34px;
+
+        font-weight: 600;
+    }
+
+
+    .preco-principal > div > span {
+        color: #64748b;
+
+        font-size: 12px;
+    }
+
+
+    /* =========================================================
+       FORMAS PAGAMENTO
+    ========================================================= */
+
+    .formas-pagamento {
+        display: grid;
+
+        gap: 9px;
+
+        margin-bottom: 21px;
+    }
+
+
+    .forma-pagamento {
+        position: relative;
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 11px;
+
+        padding: 13px;
+
+        border: 1px solid #e2e8f0;
+
+        border-radius: 16px;
+
+        background: #f8fafc;
+    }
+
+
+    .forma-pagamento.pix {
+        border-color: #a7f3d0;
+
+        background: #ecfdf5;
+    }
+
+
+    .forma-icone {
+        width: 39px;
+        height: 39px;
+
+        min-width: 39px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 12px;
+
+        color: #0284c7;
+
+        background: #e0f2fe;
+    }
+
+
+    .pix .forma-icone {
+        color: #047857;
+
+        background: #d1fae5;
+    }
+
+
+    .forma-pagamento span,
+    .forma-pagamento strong,
+    .forma-pagamento small {
+        display: block;
+    }
+
+
+    .forma-pagamento span {
+        color: #64748b;
+
+        font-size: 9px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+
+    .forma-pagamento strong {
+        margin-top: 2px;
+
+        color: #334155;
+
+        font-size: 16px;
+
+        font-weight: 600;
+    }
+
+
+    .forma-pagamento small {
+        color: #94a3b8;
+
+        font-size: 9px;
+    }
+
+
+    .pix-desconto {
+        position: absolute;
+
+        right: 12px;
+        top: 12px;
+
+        padding: 4px 7px;
+
+        border-radius: 999px;
+
+        color: #047857;
+
+        background: #a7f3d0;
+
+        font-size: 9px;
+
+        font-weight: 700;
+    }
+
+
+    /* =========================================================
+       BENEFÍCIOS
+    ========================================================= */
+
+    .beneficios-cabecalho {
+        padding-top: 4px;
+
+        margin-bottom: 12px;
+    }
+
+
+    .beneficios-cabecalho strong,
+    .beneficios-cabecalho span {
+        display: block;
+    }
+
+
+    .beneficios-cabecalho strong {
+        color: #334155;
+
+        font-size: 13px;
+
+        font-weight: 600;
+    }
+
+
+    .beneficios-cabecalho span {
+        margin-top: 2px;
+
+        color: #94a3b8;
+
+        font-size: 10px;
+    }
+
+
+    .beneficios-lista {
+        display: grid;
+
+        gap: 9px;
+
+        margin-bottom: 22px;
+    }
+
+
+    .beneficio-item {
+        display: grid;
+
+        grid-template-columns:
+            23px
+            minmax(0, 1fr)
+            auto;
+
+        align-items: center;
+
+        gap: 7px;
+
+        min-height: 30px;
+
+        color: #475569;
+
+        font-size: 11px;
+
+        line-height: 1.4;
+    }
+
+
+    .beneficio-check {
+        width: 22px;
+        height: 22px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 8px;
+
+        color: #15803d;
+
+        background: #dcfce7;
+
+        font-size: 9px;
+    }
+
+
+    .beneficio-item.em-breve {
+        color: #64748b;
+    }
+
+
+    .beneficio-item.em-breve .beneficio-check {
+        color: #7c3aed;
+
+        background: #ede9fe;
+    }
+
+
+    .beneficio-item small {
+        padding: 3px 6px;
+
+        border-radius: 999px;
+
+        color: #6d28d9;
+
+        background: #ede9fe;
+
+        font-size: 7px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+
+        text-transform: uppercase;
+    }
+
+
+    /* =========================================================
+       BOTÃO
+    ========================================================= */
+
+    .btn-escolher {
+        width: 100%;
+
+        min-height: 48px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 12px 15px;
+
+        border: none;
+
+        border-radius: 15px;
+
+        color: white;
+
+        background:
+            linear-gradient(
+                135deg,
+                #14b8a6,
+                #0ea5e9
+            );
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 12px 26px
+            rgba(14,165,233,.13);
+
+        transition: .2s ease;
+    }
+
+
+    .btn-escolher:hover {
+        transform: translateY(-2px);
+    }
+
+
+    .btn-escolher.selecionado {
+        color: #166534;
+
+        background: #dcfce7;
+
+        box-shadow: none;
+    }
+
+
+    /* =========================================================
+       RESUMO
+    ========================================================= */
+
+    .resumo-selecao {
+        display: grid;
+
+        grid-template-columns:
+            auto
+            minmax(0, 1fr)
+            minmax(220px, .7fr);
+
+        align-items: center;
+
+        gap: 18px;
+
+        margin-top: 27px;
+
+        padding: 22px;
+
+        border: 1px solid #bbf7d0;
+
+        border-radius: 22px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #ffffff,
+                #f0fdf4
+            );
+
+        box-shadow:
+            0 15px 38px
+            rgba(22,163,74,.06);
+    }
+
+
+    .resumo-icone {
+        width: 49px;
+        height: 49px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 15px;
+
+        color: #16a34a;
+
+        background: #dcfce7;
+
+        font-size: 19px;
+    }
+
+
+    .resumo-texto span,
+    .resumo-proxima-etapa span {
+        display: block;
+
+        color: #64748b;
+
+        font-size: 9px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+
+    .resumo-texto h2 {
+        margin: 3px 0;
+
+        color: #334155;
+
+        font-size: 19px;
+
+        font-weight: 600;
+    }
+
+
+    .resumo-texto p {
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 11px;
+    }
+
+
+    .resumo-proxima-etapa {
+        padding: 13px;
+
+        border-radius: 15px;
+
+        background: #f8fafc;
+    }
+
+
+    .resumo-proxima-etapa strong {
+        display: block;
+
+        margin: 3px 0;
+
+        color: #334155;
+
+        font-size: 13px;
+
+        font-weight: 600;
+    }
+
+
+    .resumo-proxima-etapa small {
+        display: block;
+
+        color: #64748b;
+
+        font-size: 9px;
+
+        line-height: 1.45;
+    }
+
+
+    /* =========================================================
+       SEGURANÇA
+    ========================================================= */
+
+    .seguranca-planos {
+        max-width: 720px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 9px;
+
+        margin: 25px auto 0;
+
+        color: #64748b;
+
+        text-align: center;
+    }
+
+
+    .seguranca-planos i {
+        color: #0ea5e9;
+    }
+
+
+    .seguranca-planos p {
+        margin: 0;
+
+        font-size: 10px;
+
+        line-height: 1.6;
+    }
+
+
+    /* =========================================================
+       RESPONSIVO
+    ========================================================= */
+
+    @@media (max-width: 1050px) {
+
+        .planos-grid {
+            grid-template-columns: 1fr;
+        }
+
+
+        .plano-card {
+            max-width: 690px;
+
+            width: 100%;
+
+            margin: 0 auto;
+        }
+
+
+        .plano-cabecalho p {
+            min-height: 0;
+        }
+    }
+
+
+    @@media (max-width: 700px) {
+
+        .planos-page {
+            padding: 28px 13px 48px;
+        }
+
+
+        .planos-logo-desktop {
+            display: none;
+        }
+
+
+        .planos-logo-mobile {
+            display: block;
+        }
+
+
+        .planos-hero h1 {
+            font-size: 30px;
+        }
+
+
+        .regra-pagamento {
+            display: grid;
+
+            grid-template-columns: 1fr;
+
+            max-width: 420px;
+
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+
+        .plano-card {
+            padding: 21px;
+        }
+
+
+        .resumo-selecao {
+            grid-template-columns: 1fr;
+        }
+
+
+        .resumo-icone {
+            margin: 0 auto;
+        }
+
+
+        .resumo-texto,
+        .resumo-proxima-etapa {
+            text-align: center;
+        }
+    }
+
+
+    @@media (max-width: 420px) {
+
+        .plano-cabecalho {
+            padding-right: 0;
+
+            padding-top: 30px;
+        }
+
+
+        .selo-destaque,
+        .selo-selecionado {
+            left: 20px;
+            right: auto;
+        }
+
+
+        .preco-principal strong {
+            font-size: 30px;
+        }
+    }
+
+</style>

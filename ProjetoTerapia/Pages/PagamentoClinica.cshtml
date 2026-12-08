@@ -30,27 +30,7 @@
 
         @if (Model.Clinica != null)
         {
-            @if (!Model.Clinica.Aprovado)
-            {
-                <span class="badge-pagamento analise">
-                    Cadastro em análise
-                </span>
-
-                <h1>
-                    Seu cadastro ainda está em análise
-                </h1>
-
-                <p class="descricao-principal">
-                    Após a aprovação da administração,
-                    você poderá ativar seu plano profissional.
-                </p>
-
-                <a asp-page="/PainelClinica"
-                   class="btn-secundario">
-                    Voltar ao painel
-                </a>
-            }
-            else if (Model.AssinaturaAtiva)
+            @if (Model.AssinaturaAtiva)
             {
                 <span class="badge-pagamento ativo">
                     Assinatura ativa
@@ -138,14 +118,33 @@
                 </div>
 
                 <p class="observacao-cancelamento">
-                    Na próxima etapa vamos colocar no painel
-                    a opção de gerenciar e cancelar a assinatura.
+                    Sua assinatura possui renovação automática anual
+                    até o cancelamento.
                 </p>
 
-                <a asp-page="/PainelClinica"
-                   class="btn-principal">
-                    Ir para o painel
-                </a>
+                @if (Model.PrecisaCompletarPerfil)
+                {
+                    <div class="proximo-passo">
+                        <strong>Próximo passo: complete seu perfil profissional</strong>
+
+                        <p>
+                            Adicione seus dados, especialidades, formas de atendimento
+                            e demais informações para preparar seu perfil na plataforma.
+                        </p>
+                    </div>
+
+                    <a asp-page="/CadastroClinica"
+                       class="btn-principal">
+                        Completar meu perfil
+                    </a>
+                }
+                else
+                {
+                    <a asp-page="/PainelClinica"
+                       class="btn-principal">
+                        Ir para o painel
+                    </a>
+                }
             }
             else if (Model.AssinaturaPendente)
             {
@@ -187,7 +186,7 @@
 
                     <a asp-page="/PainelClinica"
                        class="btn-secundario">
-                        Voltar ao painel
+                        Conhecer o painel
                     </a>
 
                 </div>
@@ -237,10 +236,29 @@
 
                 </div>
 
-                <a asp-page="/PainelClinica"
-                   class="btn-principal">
-                    Voltar ao painel
-                </a>
+                @if (Model.PrecisaCompletarPerfil)
+                {
+                    <div class="proximo-passo">
+                        <strong>Seu plano está ativo. Falta completar seu perfil.</strong>
+
+                        <p>
+                            Preencha seus dados profissionais para liberar
+                            o uso completo do painel.
+                        </p>
+                    </div>
+
+                    <a asp-page="/CadastroClinica"
+                       class="btn-principal">
+                        Completar meu perfil
+                    </a>
+                }
+                else
+                {
+                    <a asp-page="/PainelClinica"
+                       class="btn-principal">
+                        Voltar ao painel
+                    </a>
+                }
             }
             else
             {
@@ -411,7 +429,7 @@
 
                         <a asp-page="/PainelClinica"
                            class="btn-secundario">
-                            Voltar ao painel
+                            Conhecer o painel
                         </a>
 
                     </div>
@@ -457,10 +475,7 @@
         padding: 40px 20px;
         position: relative;
         overflow: hidden;
-        background:
-            radial-gradient(circle at top left, rgba(14,165,233,.20), transparent 34%),
-            radial-gradient(circle at bottom right, rgba(124,58,237,.16), transparent 35%),
-            linear-gradient(135deg, #e0f7ff 0%, #f8fcff 48%, #edf3ff 100%);
+        background: radial-gradient(circle at top left, rgba(14,165,233,.20), transparent 34%), radial-gradient(circle at bottom right, rgba(124,58,237,.16), transparent 35%), linear-gradient(135deg, #e0f7ff 0%, #f8fcff 48%, #edf3ff 100%);
     }
 
     .rgb {
@@ -519,22 +534,22 @@
         padding: 14px 16px;
         margin: 0 0 20px;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 500;
         line-height: 1.55;
         text-align: left;
     }
 
-    .mensagem.sucesso {
-        color: #166534;
-        background: #dcfce7;
-        border: 1px solid #bbf7d0;
-    }
+        .mensagem.sucesso {
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
 
-    .mensagem.erro {
-        color: #991b1b;
-        background: #fee2e2;
-        border: 1px solid #fecaca;
-    }
+        .mensagem.erro {
+            color: #991b1b;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+        }
 
     .badge-pagamento {
         display: inline-block;
@@ -547,25 +562,25 @@
         margin-bottom: 18px;
     }
 
-    .badge-pagamento.ativo {
-        background: #dcfce7;
-        color: #166534;
-    }
+        .badge-pagamento.ativo {
+            background: #dcfce7;
+            color: #166534;
+        }
 
-    .badge-pagamento.analise {
-        background: #fef3c7;
-        color: #92400e;
-    }
+        .badge-pagamento.analise {
+            background: #fef3c7;
+            color: #92400e;
+        }
 
-    .badge-pagamento.teste {
-        background: #ede9fe;
-        color: #6d28d9;
-    }
+        .badge-pagamento.teste {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
 
-    .badge-pagamento.pendente {
-        background: #e0f2fe;
-        color: #075985;
-    }
+        .badge-pagamento.pendente {
+            background: #e0f2fe;
+            color: #075985;
+        }
 
     h1 {
         margin: 0 0 14px;
@@ -604,15 +619,15 @@
         text-align: left;
     }
 
-    .trial-destaque span {
-        font-size: 13px;
-        font-weight: 800;
-    }
+        .trial-destaque span {
+            font-size: 13px;
+            font-weight: 800;
+        }
 
-    .trial-destaque strong {
-        font-size: 18px;
-        font-weight: 900;
-    }
+        .trial-destaque strong {
+            font-size: 18px;
+            font-weight: 900;
+        }
 
     .plano-nome {
         display: block;
@@ -657,28 +672,28 @@
         text-align: left;
     }
 
-    .beneficios-plano div {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        color: #475569;
-        font-size: 13px;
-        font-weight: 600;
-    }
+        .beneficios-plano div {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
 
-    .beneficios-plano span {
-        width: 22px;
-        height: 22px;
-        min-width: 22px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: #dcfce7;
-        color: #15803d;
-        font-size: 12px;
-        font-weight: 900;
-    }
+        .beneficios-plano span {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 12px;
+            font-weight: 900;
+        }
 
     .mercado-pago-info,
     .trial-ativo {
@@ -756,16 +771,16 @@
         cursor: pointer;
     }
 
-    .aceite-item:hover {
-        border-color: #93c5fd;
-        background: #f8fbff;
-    }
+        .aceite-item:hover {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
 
-    .aceite-item input[type="checkbox"] {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-    }
+        .aceite-item input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
 
     .check-visual {
         width: 20px;
@@ -783,17 +798,17 @@
         background: #0ea5e9;
     }
 
-    .aceite-item input[type="checkbox"]:checked + .check-visual::after {
-        content: "✓";
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 13px;
-        font-weight: 900;
-    }
+        .aceite-item input[type="checkbox"]:checked + .check-visual::after {
+            content: "✓";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            font-weight: 900;
+        }
 
     .texto-aceite {
         color: #475569;
@@ -801,12 +816,12 @@
         line-height: 1.65;
     }
 
-    .texto-aceite a {
-        color: #0284c7;
-        font-weight: 800;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-    }
+        .texto-aceite a {
+            color: #0284c7;
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
 
     .aviso-aceite {
         margin: 0 0 20px;
@@ -825,30 +840,53 @@
         text-align: left;
     }
 
-    .info-plano div {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 18px;
-        padding: 16px;
-    }
+        .info-plano div {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 16px;
+        }
 
-    .info-plano span {
-        display: block;
-        color: #94a3b8;
-        font-size: 12px;
-        font-weight: 800;
-        margin-bottom: 6px;
-        text-transform: uppercase;
-    }
+        .info-plano span {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
 
-    .info-plano strong {
-        color: #0f172a;
-        font-size: 15px;
-    }
+        .info-plano strong {
+            color: #0f172a;
+            font-size: 15px;
+        }
 
     .status-renovacao {
         color: #15803d !important;
     }
+
+    .proximo-passo {
+        margin: 0 0 22px;
+        padding: 18px;
+        border-radius: 18px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        text-align: left;
+    }
+
+        .proximo-passo strong {
+            display: block;
+            color: #1e3a8a;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .proximo-passo p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
 
     .observacao-cancelamento {
         margin: -8px 0 22px;
@@ -907,11 +945,11 @@
         cursor: pointer;
     }
 
-    .btn-principal:disabled {
-        cursor: not-allowed;
-        opacity: .45;
-        box-shadow: none;
-    }
+        .btn-principal:disabled {
+            cursor: not-allowed;
+            opacity: .45;
+            box-shadow: none;
+        }
 
     .btn-pagar {
         min-width: 270px;
@@ -965,7 +1003,6 @@
             min-width: 0;
         }
     }
-
 </style>
 
 <script>

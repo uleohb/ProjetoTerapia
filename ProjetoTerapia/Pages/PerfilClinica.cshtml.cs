@@ -12,23 +12,22 @@ namespace ProjetoTerapia.Pages
         private readonly AppDbContext _context;
 
 
-        public Clinica Clinica { get; set; } = new();
+        public Clinica Clinica { get; set; } =
+            new();
 
 
-        public List<string> ListaEspecialidades { get; set; }
-            = new();
+        public List<string> ListaEspecialidades { get; set; } =
+            new();
 
 
-        public List<ConteudoProfissional> Conteudos { get; set; }
-            = new();
+        public List<ConteudoProfissional> Conteudos { get; set; } =
+            new();
 
 
         public bool EhDonoPerfil { get; set; }
-            = false;
 
 
         public bool PacienteLogado { get; set; }
-            = false;
 
 
         public PerfilClinicaModel(
@@ -58,7 +57,7 @@ namespace ProjetoTerapia.Pages
 
 
             PacienteLogado =
-                !string.IsNullOrEmpty(
+                !string.IsNullOrWhiteSpace(
                     pacienteLogado
                 );
 
@@ -69,17 +68,23 @@ namespace ProjetoTerapia.Pages
 
             if (id.HasValue)
             {
-                Clinica =
+                var clinica =
                     _context.Clinicas
-                        .FirstOrDefault(c =>
-                            c.Id == id.Value
-                        )!;
+                        .FirstOrDefault(
+                            c =>
+                                c.Id ==
+                                id.Value
+                        );
 
 
-                if (Clinica == null)
+                if (clinica == null)
                 {
                     return NotFound();
                 }
+
+
+                Clinica =
+                    clinica;
 
 
                 EhDonoPerfil =
@@ -89,35 +94,46 @@ namespace ProjetoTerapia.Pages
                         clinicaLogada,
                         out int clinicaLogadaId
                     ) &&
-                    clinicaLogadaId == Clinica.Id;
+                    clinicaLogadaId ==
+                        Clinica.Id;
 
 
-                // =================================================
-                // PERFIL INVISÍVEL
-                // =================================================
-                //
-                // Se o profissional desativou a exibição pública,
-                // somente o próprio profissional logado consegue
-                // abrir a página de prévia.
-                //
-                // Visitantes e pacientes recebem 404 mesmo que
-                // tentem acessar a URL diretamente pelo ID.
+                /*
+                 * O próprio profissional pode visualizar
+                 * sua página mesmo enquanto ela ainda
+                 * estiver incompleta ou invisível.
+                 *
+                 * Para visitantes/pacientes, o perfil precisa:
+                 *
+                 * - ter plano ativo;
+                 * - não estar vencido;
+                 * - estar completo;
+                 * - estar marcado para exibição pública.
+                 */
 
-                if (!Clinica.ExibirPublicamente &&
-                    !EhDonoPerfil)
+                if (!EhDonoPerfil &&
+                    !PodeSerExibidoPublicamente(
+                        Clinica
+                    ))
                 {
                     return NotFound();
                 }
 
 
-                // Não contamos visualização do próprio dono.
+                /*
+                 * Não contamos visualização
+                 * do próprio profissional.
+                 */
+
                 if (!EhDonoPerfil)
                 {
                     Clinica.Visualizacoes++;
 
+
                     _context.SaveChanges();
                 }
             }
+
 
             // =================================================
             // PRÓPRIO PROFISSIONAL SEM ID
@@ -125,7 +141,8 @@ namespace ProjetoTerapia.Pages
 
             else
             {
-                if (clinicaLogada == null)
+                if (string.IsNullOrWhiteSpace(
+                    clinicaLogada))
                 {
                     return RedirectToPage(
                         "/LoginClinica"
@@ -148,14 +165,16 @@ namespace ProjetoTerapia.Pages
                 }
 
 
-                Clinica =
+                var clinica =
                     _context.Clinicas
-                        .FirstOrDefault(c =>
-                            c.Id == clinicaId
-                        )!;
+                        .FirstOrDefault(
+                            c =>
+                                c.Id ==
+                                clinicaId
+                        );
 
 
-                if (Clinica == null)
+                if (clinica == null)
                 {
                     HttpContext.Session.Remove(
                         "ClinicaLogada"
@@ -168,12 +187,17 @@ namespace ProjetoTerapia.Pages
                 }
 
 
+                Clinica =
+                    clinica;
+
+
                 EhDonoPerfil =
                     true;
             }
 
 
             CarregarEspecialidades();
+
 
             CarregarConteudos();
 
@@ -191,8 +215,10 @@ namespace ProjetoTerapia.Pages
         {
             var clinica =
                 _context.Clinicas
-                    .FirstOrDefault(c =>
-                        c.Id == id
+                    .FirstOrDefault(
+                        c =>
+                            c.Id ==
+                            id
                     );
 
 
@@ -221,14 +247,14 @@ namespace ProjetoTerapia.Pages
                     clinicaLogada,
                     out int clinicaLogadaId
                 ) &&
-                clinicaLogadaId == clinica.Id;
+                clinicaLogadaId ==
+                    clinica.Id;
 
 
-            // Perfil invisível não deve permitir contato público
-            // por URL direta. O próprio dono ainda pode abrir
-            // sua página de prévia normalmente.
-            if (!clinica.ExibirPublicamente &&
-                !ehDono)
+            if (!ehDono &&
+                !PodeSerExibidoPublicamente(
+                    clinica
+                ))
             {
                 return NotFound();
             }
@@ -238,18 +264,40 @@ namespace ProjetoTerapia.Pages
             {
                 clinica.CliquesWhatsapp++;
 
+
                 _context.SaveChanges();
             }
 
 
             var telefone =
                 new string(
-                    (clinica.Telefone ?? "")
-                        .Where(
-                            char.IsDigit
-                        )
-                        .ToArray()
+                    (
+                        clinica.Telefone
+                        ?? ""
+                    )
+                    .Where(
+                        char.IsDigit
+                    )
+                    .ToArray()
                 );
+
+
+            telefone =
+                telefone.TrimStart(
+                    '0'
+                );
+
+
+            if (!string.IsNullOrWhiteSpace(
+                    telefone) &&
+                !telefone.StartsWith(
+                    "55"
+                ))
+            {
+                telefone =
+                    "55" +
+                    telefone;
+            }
 
 
             if (string.IsNullOrWhiteSpace(
@@ -259,15 +307,54 @@ namespace ProjetoTerapia.Pages
                     "/PerfilClinica",
                     new
                     {
-                        id = clinica.Id
+                        id =
+                            clinica.Id
                     }
                 );
             }
 
 
+            var mensagem =
+                Uri.EscapeDataString(
+                    "Olá! Encontrei seu perfil no AlinhaVIDA e gostaria de saber mais sobre o atendimento."
+                );
+
+
             return Redirect(
-                $"https://wa.me/{telefone}"
+                $"https://wa.me/{telefone}?text={mensagem}"
             );
+        }
+
+
+        // =====================================================
+        // PERFIL PÚBLICO
+        // =====================================================
+
+        private static bool
+            PodeSerExibidoPublicamente(
+                Clinica clinica)
+        {
+            if (!clinica.Pago ||
+                !clinica.PerfilCompleto ||
+                !clinica.ExibirPublicamente)
+            {
+                return false;
+            }
+
+
+            if (clinica.DataVencimento.HasValue &&
+                clinica
+                    .DataVencimento
+                    .Value
+                    .Date
+                <
+                DateTime.Today)
+            {
+                return false;
+            }
+
+
+            return true;
         }
 
 
@@ -280,22 +367,28 @@ namespace ProjetoTerapia.Pages
             ListaEspecialidades.Clear();
 
 
-            if (!string.IsNullOrEmpty(
-                    Clinica.Especialidades))
+            if (string.IsNullOrWhiteSpace(
+                Clinica.Especialidades))
             {
-                ListaEspecialidades =
-                    Clinica.Especialidades
-                        .Split(',')
-                        .Select(e =>
+                return;
+            }
+
+
+            ListaEspecialidades =
+                Clinica
+                    .Especialidades
+                    .Split(',')
+                    .Select(
+                        e =>
                             e.Trim()
-                        )
-                        .Where(e =>
+                    )
+                    .Where(
+                        e =>
                             !string.IsNullOrWhiteSpace(
                                 e
                             )
-                        )
-                        .ToList();
-            }
+                    )
+                    .ToList();
         }
 
 
@@ -308,17 +401,24 @@ namespace ProjetoTerapia.Pages
             Conteudos =
                 _context
                     .ConteudosProfissionais
-                    .Where(c =>
-                        c.ClinicaId == Clinica.Id &&
-                        c.Ativo
+                    .Where(
+                        c =>
+                            c.ClinicaId ==
+                                Clinica.Id
+                            &&
+                            c.Ativo
                     )
-                    .OrderBy(c =>
-                        c.Ordem
+                    .OrderBy(
+                        c =>
+                            c.Ordem
                     )
-                    .ThenByDescending(c =>
-                        c.DataCadastro
+                    .ThenByDescending(
+                        c =>
+                            c.DataCadastro
                     )
-                    .Take(6)
+                    .Take(
+                        6
+                    )
                     .ToList();
         }
     }

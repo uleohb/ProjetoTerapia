@@ -6,40 +6,92 @@ namespace ProjetoTerapia.Models
     {
         public DbSet<Clinica> Clinicas { get; set; }
 
-        public DbSet<RegistroHumor> RegistrosHumor { get; set; }
 
-        public DbSet<ResultadoTestePaciente> ResultadosTestePacientes { get; set; }
+        public DbSet<RegistroHumor>
+            RegistrosHumor
+        { get; set; }
 
-        public DbSet<RecuperacaoSenhaPaciente> RecuperacoesSenhaPacientes { get; set; }
 
-        public DbSet<Paciente> Pacientes { get; set; }
+        public DbSet<ResultadoTestePaciente>
+            ResultadosTestePacientes
+        { get; set; }
 
-        public DbSet<RecuperacaoSenha> RecuperacoesSenha { get; set; }
 
-        public DbSet<Agendamento> Agendamentos { get; set; }
+        public DbSet<RecuperacaoSenhaPaciente>
+            RecuperacoesSenhaPacientes
+        { get; set; }
 
-        public DbSet<Consulta> Consultas { get; set; }
 
-        public DbSet<DivulgacaoRegional> DivulgacoesRegionais { get; set; }
+        public DbSet<Paciente>
+            Pacientes
+        { get; set; }
 
-        public DbSet<Vendedor> Vendedores { get; set; }
 
-        public DbSet<VendaVendedor> VendasVendedores { get; set; }
+        public DbSet<RecuperacaoSenha>
+            RecuperacoesSenha
+        { get; set; }
 
-        public DbSet<AdminUsuario> AdminUsuarios { get; set; }
 
-        public DbSet<AdminLog> AdminLogs { get; set; }
+        public DbSet<Agendamento>
+            Agendamentos
+        { get; set; }
 
-        public DbSet<AlteracaoClinica> AlteracoesClinicas { get; set; }
 
-        public DbSet<ConteudoProfissional> ConteudosProfissionais { get; set; }
+        public DbSet<Consulta>
+            Consultas
+        { get; set; }
+
+
+        /*
+         * Mantida temporariamente.
+         *
+         * A funcionalidade comercial
+         * de divulgação regional foi
+         * removida do novo painel,
+         * mas a tabela continua no banco
+         * para preservar histórico.
+         */
+        public DbSet<DivulgacaoRegional>
+            DivulgacoesRegionais
+        { get; set; }
+
+
+        public DbSet<Vendedor>
+            Vendedores
+        { get; set; }
+
+
+        public DbSet<VendaVendedor>
+            VendasVendedores
+        { get; set; }
+
+
+        public DbSet<AdminUsuario>
+            AdminUsuarios
+        { get; set; }
+
+
+        public DbSet<AdminLog>
+            AdminLogs
+        { get; set; }
+
+
+        public DbSet<AlteracaoClinica>
+            AlteracoesClinicas
+        { get; set; }
+
+
+        public DbSet<ConteudoProfissional>
+            ConteudosProfissionais
+        { get; set; }
 
 
         // =====================================================
         // ASSINATURA PROFISSIONAL
         // =====================================================
 
-        public DbSet<AssinaturaProfissional>
+        public DbSet<
+            AssinaturaProfissional>
             AssinaturasProfissionais
         { get; set; }
 
@@ -48,7 +100,8 @@ namespace ProjetoTerapia.Models
         // TERMOS PROFISSIONAIS
         // =====================================================
 
-        public DbSet<AceiteTermoProfissional>
+        public DbSet<
+            AceiteTermoProfissional>
             AceitesTermosProfissionais
         { get; set; }
 
@@ -58,8 +111,11 @@ namespace ProjetoTerapia.Models
         // =====================================================
 
         public AppDbContext(
-            DbContextOptions<AppDbContext> options)
-            : base(options)
+            DbContextOptions<
+                AppDbContext> options)
+            : base(
+                options
+            )
         {
         }
 
@@ -68,10 +124,13 @@ namespace ProjetoTerapia.Models
         // MODEL BUILDER
         // =====================================================
 
-        protected override void OnModelCreating(
-            ModelBuilder modelBuilder)
+        protected override void
+            OnModelCreating(
+                ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(
+                modelBuilder
+            );
 
 
             // =================================================
@@ -79,11 +138,21 @@ namespace ProjetoTerapia.Models
             // =================================================
 
             modelBuilder
-                .Entity<ConteudoProfissional>()
-                .HasOne(c => c.Clinica)
+                .Entity<
+                    ConteudoProfissional>()
+                .HasOne(
+                    c =>
+                        c.Clinica
+                )
                 .WithMany()
-                .HasForeignKey(c => c.ClinicaId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(
+                    c =>
+                        c.ClinicaId
+                )
+                .OnDelete(
+                    DeleteBehavior
+                        .Cascade
+                );
 
 
             // =================================================
@@ -91,63 +160,64 @@ namespace ProjetoTerapia.Models
             // =================================================
 
             modelBuilder
-                .Entity<AssinaturaProfissional>()
-                .HasOne(a => a.Clinica)
-                .WithMany(c =>
-                    c.AssinaturasProfissionais
+                .Entity<
+                    AssinaturaProfissional>()
+                .HasOne(
+                    a =>
+                        a.Clinica
                 )
-                .HasForeignKey(a =>
-                    a.ClinicaId
+                .WithMany(
+                    c =>
+                        c.AssinaturasProfissionais
+                )
+                .HasForeignKey(
+                    a =>
+                        a.ClinicaId
                 )
                 .OnDelete(
-                    DeleteBehavior.SetNull
+                    DeleteBehavior
+                        .SetNull
                 );
 
 
-            /*
-             * Valor monetário.
-             */
             modelBuilder
-                .Entity<AssinaturaProfissional>()
-                .Property(a => a.Valor)
-                .HasPrecision(18, 2);
-
-
-            /*
-             * Facilita encontrar todas as assinaturas
-             * pertencentes a uma clínica.
-             */
-            modelBuilder
-                .Entity<AssinaturaProfissional>()
-                .HasIndex(a =>
-                    a.ClinicaId
+                .Entity<
+                    AssinaturaProfissional>()
+                .Property(
+                    a =>
+                        a.Valor
+                )
+                .HasPrecision(
+                    18,
+                    2
                 );
 
 
-            /*
-             * Uma assinatura do Mercado Pago possui
-             * um único PreapprovalId.
-             *
-             * Como o campo é nullable, o SQL Server
-             * permite registros ainda não enviados
-             * ao Mercado Pago.
-             */
             modelBuilder
-                .Entity<AssinaturaProfissional>()
-                .HasIndex(a =>
-                    a.MercadoPagoPreapprovalId
+                .Entity<
+                    AssinaturaProfissional>()
+                .HasIndex(
+                    a =>
+                        a.ClinicaId
+                );
+
+
+            modelBuilder
+                .Entity<
+                    AssinaturaProfissional>()
+                .HasIndex(
+                    a =>
+                        a.MercadoPagoPreapprovalId
                 )
                 .IsUnique();
 
 
-            /*
-             * ExternalReference também será usado
-             * para localizar a assinatura no webhook.
-             */
             modelBuilder
-                .Entity<AssinaturaProfissional>()
-                .HasIndex(a =>
-                    a.ExternalReference
+                .Entity<
+                    AssinaturaProfissional>()
+                .HasIndex(
+                    a =>
+                        a.ExternalReference
                 );
 
 
@@ -156,44 +226,58 @@ namespace ProjetoTerapia.Models
             // =================================================
 
             modelBuilder
-                .Entity<AceiteTermoProfissional>()
-                .HasOne(a =>
-                    a.Clinica
+                .Entity<
+                    AceiteTermoProfissional>()
+                .HasOne(
+                    a =>
+                        a.Clinica
                 )
-                .WithMany(c =>
-                    c.AceitesTermosProfissionais
+                .WithMany(
+                    c =>
+                        c.AceitesTermosProfissionais
                 )
-                .HasForeignKey(a =>
-                    a.ClinicaId
+                .HasForeignKey(
+                    a =>
+                        a.ClinicaId
                 )
                 .OnDelete(
-                    DeleteBehavior.SetNull
+                    DeleteBehavior
+                        .SetNull
                 );
 
 
             modelBuilder
-                .Entity<AceiteTermoProfissional>()
-                .Property(a =>
-                    a.ValorInformado
+                .Entity<
+                    AceiteTermoProfissional>()
+                .Property(
+                    a =>
+                        a.ValorInformado
                 )
-                .HasPrecision(18, 2);
-
-
-            modelBuilder
-                .Entity<AceiteTermoProfissional>()
-                .HasIndex(a =>
-                    a.ClinicaId
+                .HasPrecision(
+                    18,
+                    2
                 );
 
 
             modelBuilder
-                .Entity<AceiteTermoProfissional>()
-                .HasIndex(a =>
-                    new
-                    {
-                        a.ClinicaId,
-                        a.VersaoTermos
-                    }
+                .Entity<
+                    AceiteTermoProfissional>()
+                .HasIndex(
+                    a =>
+                        a.ClinicaId
+                );
+
+
+            modelBuilder
+                .Entity<
+                    AceiteTermoProfissional>()
+                .HasIndex(
+                    a =>
+                        new
+                        {
+                            a.ClinicaId,
+                            a.VersaoTermos
+                        }
                 );
 
 
@@ -203,18 +287,26 @@ namespace ProjetoTerapia.Models
 
             modelBuilder
                 .Entity<Clinica>()
-                .Property(c =>
-                    c.Valor
+                .Property(
+                    c =>
+                        c.Valor
                 )
-                .HasPrecision(18, 2);
+                .HasPrecision(
+                    18,
+                    2
+                );
 
 
             modelBuilder
                 .Entity<Clinica>()
-                .Property(c =>
-                    c.ValorPlano
+                .Property(
+                    c =>
+                        c.ValorPlano
                 )
-                .HasPrecision(18, 2);
+                .HasPrecision(
+                    18,
+                    2
+                );
         }
     }
 }

@@ -1,24 +1,16 @@
 ﻿@page "/profissional/painel"
 @model ProjetoTerapia.Pages.PainelClinicaModel
 
-@functions {
-    bool PlanoRegionalAtivo(int quantidade)
-    {
-        return Model.DivulgacaoRegionalAtiva != null &&
-               Model.DivulgacaoRegionalAtiva.QuantidadeCidades == quantidade;
-    }
+@{
+    ViewData["Title"] = "Painel profissional";
+
+    var planoLiberado = Model.PlanoLiberado;
+    var recursosLiberados = Model.RecursosLiberados;
 }
 
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<div class="painel-page">
 
-<div class="painel-container" id="topoPainel">
-
-    <div class="rgb rgb-1"></div>
-    <div class="rgb rgb-2"></div>
-    <div class="rgb rgb-3"></div>
-
-    <div class="painel-container">
+    <div class="painel-shell">
 
         @if (Model.Clinica != null)
         {
@@ -28,899 +20,1088 @@
 
                     <img src="/imagem/AlinhaVIDA.png"
                          class="logo-painel"
-                         alt="AlinhaVida" />
+                         alt="AlinhaVIDA"
+                         width="92"
+                         height="64" />
 
                     <div>
+
                         <span class="badge-painel">
                             Painel profissional
                         </span>
 
                         <h1>
-                            @(string.IsNullOrEmpty(Model.Clinica.Nome)
-                                                    ? "Profissional"
-                                                    : Model.Clinica.Nome)
-                    </h1>
+                            @(string.IsNullOrWhiteSpace(Model.Clinica.Nome)
+                                ? "Profissional"
+                                : Model.Clinica.Nome)
+                        </h1>
 
                         <p>
-                            Gerencie seu perfil, acompanhe seus resultados e organize seus atendimentos.
+                            Gerencie seu perfil, acompanhe seus resultados
+                            e organize sua atuação no AlinhaVIDA.
                         </p>
+
                     </div>
 
                 </div>
 
                 <div class="topo-acoes">
 
-                    <a href="/Clinicas" class="btn-topo secundario">
-                        Ver vitrine pública
+                    <a href="/profissional/perfil"
+                       class="btn-topo secundario">
+
+                        <i class="fa-regular fa-id-card"></i>
+
+                        Ver meu perfil
+
                     </a>
 
-                    <a href="/" class="btn-topo principal">
-                        Voltar ao site
+                    <a href="/"
+                       class="btn-topo principal">
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Página inicial
+
                     </a>
 
                 </div>
 
             </header>
 
-        @if (!Model.Clinica!.Pago)
-        {
-            <section class="alerta status-aprovado">
 
-                <div class="alerta-icone">
-                    <i class="fa-solid fa-bolt"></i>
-                </div>
-
-                <div>
-                    <h2>Ative seu plano profissional</h2>
-
-                    <p>
-                        Seu cadastro está pronto. Ative o plano para iniciar os 7 dias grátis
-                        e começar a usar os recursos profissionais do AlinhaVIDA.
-                    </p>
-                </div>
-
-                <a href="/PagamentoClinica" class="btn-alerta">
-                    Ativar plano
-                </a>
-
-            </section>
-        }
-
-        @if (Model.Clinica.Pago)
-        {
-            <section class="alerta status-ativo">
-
-                <div class="alerta-icone">
-                    <i class="fa-solid fa-shield-heart"></i>
-                </div>
-
-                <div>
-                    <h2>Plano ativo</h2>
-
-                    <p>
-                        Seu acesso profissional está ativo e seu perfil pode aparecer para pacientes
-                        conforme suas configurações de visibilidade.
-                    </p>
-                </div>
-
-            </section>
-        }
-
-            @if (Model.Clinica != null && Model.Clinica.Pago && Model.DiasRestantes.HasValue && Model.DiasRestantes <= 30 && !Model.PlanoVencido)
+            @if (!Model.Clinica.Pago)
             {
-                <section class="alerta-vencimento">
+                <section class="alerta status-ativacao">
 
-                    <h2>
-                        Seu plano está perto de vencer
-                    </h2>
+                    <div class="alerta-icone">
 
-                    <p>
-                        Faltam @Model.DiasRestantes dia(s) para o vencimento do seu plano.
-                        Faça a renovação para manter seu perfil ativo na plataforma.
-                    </p>
+                        <i class="fa-solid fa-bolt"></i>
 
-                    <a href="/PagamentoClinica">
-                        Renovar plano
-                    </a>
-
-                </section>
-            }
-
-            @if (Model.Clinica != null && Model.Clinica.Pago && Model.PlanoVencido)
-            {
-                <section class="alerta-vencimento vencido">
-
-                    <h2>
-                        Plano vencido
-                    </h2>
-
-                    <p>
-                        Seu plano venceu. Renove para manter seu perfil disponível aos pacientes.
-                    </p>
-
-                    <a href="/PagamentoClinica">
-                        Regularizar plano
-                    </a>
-
-                </section>
-            }
-
-            @if (Model.Clinica != null && !Model.Clinica.PerfilCompleto)
-            {
-                <section class="alerta-perfil">
-
-                    <div>
-                        <span>Perfil incompleto</span>
-
-                        <h2>Finalize seu cadastro profissional</h2>
-
-                        <p>
-                            Adicione suas informações, especialidades, cidade, formas de atendimento
-                            e dados públicos para que sua clínica possa ser exibida corretamente.
-                        </p>
                     </div>
 
-                    <a href="/CadastroClinica" class="btn-completar">
-                        Completar perfil
-                    </a>
+                    <div class="alerta-conteudo">
 
-                </section>
-            }
-
-        <section class="dashboard-hero">
-
-            <div class="hero-info">
-
-                <span>Resumo profissional</span>
-
-                <h2>
-                    Seu desempenho na plataforma
-                </h2>
-
-                <p>
-                    Acompanhe visualizações, contatos iniciados, status financeiro
-                    e oportunidades para aparecer em mais regiões.
-                </p>
-
-            </div>
-
-            <div class="hero-status">
-
-                <span>Status atual</span>
-
-                <strong class="status-texto @(Model.Clinica != null && Model.Clinica.Pago ? "ativo" : "pendente")">
-                    @Model.StatusPlano
-                </strong>
-
-                <small>
-                    Perfil público:
-                    @(Model.PerfilPublicoAtivo ? "ativo" : "não ativo")
-                </small>
-
-            </div>
-
-        </section>
-
-        <section class="kpi-grid">
-
-            <div class="kpi-card">
-
-                <div class="kpi-icon">
-                    <i class="fa-solid fa-eye"></i>
-                </div>
-
-                <span>Visualizações</span>
-
-                <strong>@Model.Visualizacoes</strong>
-
-                <p>
-                    Quantidade de acessos ao seu perfil público.
-                </p>
-
-            </div>
-
-            <div class="kpi-card">
-
-                <div class="kpi-icon">
-                    <i class="fa-brands fa-whatsapp"></i>
-                </div>
-
-                <span>Contatos iniciados</span>
-
-                <strong>@Model.CliquesWhatsapp</strong>
-
-                <p>
-                    Cliques no botão de WhatsApp do seu perfil.
-                </p>
-
-            </div>
-
-            <div class="kpi-card">
-
-                <div class="kpi-icon">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
-
-                <span>Conversão</span>
-
-                <strong>@Model.TaxaConversao%</strong>
-
-                <p>
-                    Relação entre visualizações e contatos recebidos.
-                </p>
-
-            </div>
-
-            <div class="kpi-card">
-
-                <div class="kpi-icon">
-                    <i class="fa-solid fa-calendar-check"></i>
-                </div>
-
-                <span>Vencimento</span>
-
-                <strong>
-                    @(Model.DiasRestantes.HasValue
-                                        ? (Model.PlanoVencido ? "Vencido" : $"{Model.DiasRestantes} dias")
-                                        : "Sem plano")
-                                                  </strong>
-
-                <p>
-                    Data: @Model.DataVencimentoFormatada
-                </p>
-
-            </div>
-
-        </section>
-
-            <section class="painel-bloco conteudos-perfil">
-
-                <div class="conteudos-topo">
-
-                    <div>
-                        <span class="conteudos-label">
-                            Conteúdos do perfil
+                        <span>
+                            Acesso profissional
                         </span>
 
                         <h2>
-                            Divulgue seu trabalho
+                            Escolha seu plano para liberar o painel
                         </h2>
 
                         <p>
-                            Publique posts e vídeos para apresentar seu trabalho
-                            aos pacientes que visitarem seu perfil.
+                            Conheça os recursos disponíveis e escolha
+                            o plano que melhor atende sua atuação profissional.
                         </p>
+
                     </div>
 
-                    <a href="/profissional/conteudos"
-                       class="btn-gerenciar-conteudos">
+                    <a href="/PagamentoClinica"
+                       class="btn-alerta">
 
-                        <i class="fa-solid fa-layer-group"></i>
-
-                        Gerenciar conteúdos
+                        Escolher plano
 
                     </a>
 
-                </div>
+                </section>
+            }
+            else if (Model.PlanoVencido)
+            {
+                <section class="alerta status-vencido">
 
+                    <div class="alerta-icone">
 
-                <div class="conteudos-acoes">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
 
-                    <a href="/profissional/conteudos?novo=Imagem"
-                       class="card-adicionar-conteudo">
+                    </div>
 
-                        <div class="icone-adicionar-conteudo">
-                            <i class="fa-solid fa-plus"></i>
-                        </div>
-
-                        <div class="icone-tipo-conteudo">
-                            <i class="fa-regular fa-image"></i>
-                        </div>
-
-                        <strong>
-                            Adicionar post
-                        </strong>
+                    <div class="alerta-conteudo">
 
                         <span>
-                            Publique uma imagem com título e legenda.
+                            Assinatura
                         </span>
 
-                    </a>
-
-
-                    <a href="/profissional/conteudos?novo=Video"
-                       class="card-adicionar-conteudo">
-
-                        <div class="icone-adicionar-conteudo">
-                            <i class="fa-solid fa-plus"></i>
-                        </div>
-
-                        <div class="icone-tipo-conteudo">
-                            <i class="fa-solid fa-video"></i>
-                        </div>
-
-                        <strong>
-                            Adicionar vídeo
-                        </strong>
-
-                        <span>
-                            Apresente seu trabalho através de vídeos.
-                        </span>
-
-                    </a>
-
-                </div>
-
-            </section>
-
-        <section class="conteudo-grid">
-
-            <div class="painel-bloco financeiro">
-
-                <div class="bloco-topo">
-
-                    <div>
-                        <span>Financeiro</span>
-
-                        <h2>Assinatura e pagamentos</h2>
+                        <h2>
+                            Seu plano está vencido
+                        </h2>
 
                         <p>
-                            Acompanhe o status do seu plano e informações básicas de pagamento.
+                            Regularize sua assinatura para voltar
+                            a utilizar os recursos profissionais.
                         </p>
+
                     </div>
 
-                    <div class="icone-bloco">
-                        <i class="fa-solid fa-wallet"></i>
+                    <a href="/PagamentoClinica"
+                       class="btn-alerta">
+
+                        Regularizar plano
+
+                    </a>
+
+                </section>
+            }
+            else
+            {
+                <section class="alerta status-ativo">
+
+                    <div class="alerta-icone">
+
+                        <i class="fa-solid fa-shield-heart"></i>
+
                     </div>
 
-                </div>
+                    <div class="alerta-conteudo">
 
-                <div class="financeiro-grid">
+                        <span>
+                            Acesso liberado
+                        </span>
 
-                    <div>
-                        <small>Plano atual</small>
-                        <strong>@Model.NomePlanoPrincipalFormatado</strong>
+                        <h2>
+                            Seu plano profissional está ativo
+                        </h2>
+
+                        <p>
+                            Seu painel já está liberado.
+                            Continue configurando sua presença profissional
+                            e acompanhe seus resultados pela plataforma.
+                        </p>
+
                     </div>
 
-                    <div>
-                        <small>Valor do plano</small>
-                        <strong>@Model.ValorPlanoFormatado</strong>
+                </section>
+            }
+
+
+            @if (planoLiberado &&
+                 !Model.Clinica.PerfilCompleto)
+            {
+                <section class="alerta-perfil">
+
+                    <div class="alerta-perfil-icone">
+
+                        <i class="fa-regular fa-user"></i>
+
                     </div>
 
-                    <div>
-                        <small>Pagamento confirmado</small>
+                    <div class="alerta-perfil-conteudo">
+
+                        <span>
+                            Próximo passo
+                        </span>
+
+                        <h2>
+                            Prepare seu perfil para aparecer aos pacientes
+                        </h2>
+
+                        <p>
+                            Seu painel já está liberado.
+                            Complete suas informações, especialidades,
+                            localização e formas de atendimento para publicar
+                            seu perfil profissional.
+                        </p>
+
+                    </div>
+
+                    <a href="/CadastroClinica"
+                       class="btn-completar">
+
+                        Completar meu perfil
+
+                    </a>
+
+                </section>
+            }
+
+
+            @if (recursosLiberados)
+            {
+                <section class="dashboard-hero">
+
+                    <div class="hero-info">
+
+                        <span>
+                            Resumo profissional
+                        </span>
+
+                        <h2>
+                            Sua presença no AlinhaVIDA
+                        </h2>
+
+                        <p>
+                            Acompanhe visualizações, contatos iniciados,
+                            status do perfil e informações da sua assinatura.
+                        </p>
+
+                    </div>
+
+                    <div class="hero-status">
+
+                        <span>
+                            Status atual
+                        </span>
+
                         <strong>
-                            @(Model.Clinica!.DataPagamento.HasValue
-                                                        ? Model.Clinica!.DataPagamento.Value.ToString("dd/MM/yyyy")
-                                                        : "Pendente")
+                            @Model.StatusPlano
                         </strong>
+
+                        <small>
+                            Perfil público:
+                            @(Model.PerfilPublicoAtivo
+                                ? "ativo"
+                                : "não ativo")
+                        </small>
+
                     </div>
+
+                </section>
+
+
+                <section class="kpi-grid">
+
+                    <div class="kpi-card">
+
+                        <div class="kpi-icon">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+
+                        <span>
+                            Visualizações
+                        </span>
+
+                        <strong>
+                            @Model.Visualizacoes
+                        </strong>
+
+                        <p>
+                            Acessos ao seu perfil público.
+                        </p>
+
+                    </div>
+
+
+                    <div class="kpi-card">
+
+                        <div class="kpi-icon">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+
+                        <span>
+                            Contatos iniciados
+                        </span>
+
+                        <strong>
+                            @Model.CliquesWhatsapp
+                        </strong>
+
+                        <p>
+                            Contatos iniciados pelo seu perfil.
+                        </p>
+
+                    </div>
+
+
+                    <div class="kpi-card">
+
+                        <div class="kpi-icon">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+
+                        <span>
+                            Conversão
+                        </span>
+
+                        <strong>
+                            @Model.TaxaConversao%
+                        </strong>
+
+                        <p>
+                            Relação entre visualizações e contatos.
+                        </p>
+
+                    </div>
+
+
+                    <div class="kpi-card">
+
+                        <div class="kpi-icon">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+
+                        <span>
+                            Perfil público
+                        </span>
+
+                        <strong>
+                            @(Model.PerfilPublicoAtivo
+                                ? "Ativo"
+                                : "Pendente")
+                        </strong>
+
+                        <p>
+                            Visibilidade atual na plataforma.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <section class="painel-bloco conteudos-perfil">
+
+                    <div class="bloco-topo">
 
                         <div>
-                            <small>Vencimento</small>
-                            <strong>@Model.DataVencimentoFormatada</strong>
-                        </div>
 
-                </div>
+                            <span>
+                                Conteúdos do perfil
+                            </span>
 
-                @if (Model.DivulgacaoRegionalAtiva != null)
-                    {
-                        <div class="divulgacao-regional-ativa-box">
-                            <span>Divulgação regional ativa</span>
-
-                            <strong>@Model.NomePlanoRegionalFormatado</strong>
+                            <h2>
+                                Apresente melhor o seu trabalho
+                            </h2>
 
                             <p>
-                                Cidades: @Model.CidadesPlanoRegional
+                                Publique imagens e vídeos para enriquecer
+                                seu perfil profissional.
                             </p>
 
-                            <small>
-                                Ativo até @Model.DataFimPlanoRegionalFormatada
-                                @if (Model.DiasRestantesPlanoRegional.HasValue)
-                                {
-                                    <text> — @Model.DiasRestantesPlanoRegional dia(s) restante(s)</text>
-                                }
-                            </small>
                         </div>
-                    }
+
+                        <div class="icone-bloco">
+
+                            <i class="fa-solid fa-layer-group"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="conteudos-acoes">
+
+                        <a href="/profissional/conteudos?novo=Imagem"
+                           class="card-conteudo">
+
+                            <i class="fa-regular fa-image"></i>
+
+                            <strong>
+                                Adicionar post
+                            </strong>
+
+                            <span>
+                                Publique uma imagem com título e legenda.
+                            </span>
+
+                        </a>
+
+
+                        <a href="/profissional/conteudos?novo=Video"
+                           class="card-conteudo">
+
+                            <i class="fa-solid fa-video"></i>
+
+                            <strong>
+                                Adicionar vídeo
+                            </strong>
+
+                            <span>
+                                Apresente seu trabalho por meio de vídeos.
+                            </span>
+
+                        </a>
+
+
+                        <a href="/profissional/conteudos"
+                           class="card-conteudo">
+
+                            <i class="fa-solid fa-list"></i>
+
+                            <strong>
+                                Gerenciar conteúdos
+                            </strong>
+
+                            <span>
+                                Organize os conteúdos publicados no seu perfil.
+                            </span>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <section class="painel-bloco financeiro">
+
+                    <div class="bloco-topo">
+
+                        <div>
+
+                            <span>
+                                Financeiro
+                            </span>
+
+                            <h2>
+                                Assinatura e pagamentos
+                            </h2>
+
+                            <p>
+                                Acompanhe as informações principais
+                                do seu plano profissional.
+                            </p>
+
+                        </div>
+
+                        <div class="icone-bloco">
+
+                            <i class="fa-solid fa-wallet"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="financeiro-grid">
+
+                        <div>
+
+                            <small>
+                                Plano atual
+                            </small>
+
+                            <strong>
+                                @Model.NomePlanoPrincipalFormatado
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <small>
+                                Valor
+                            </small>
+
+                            <strong>
+                                @Model.ValorPlanoFormatado
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <small>
+                                Pagamento confirmado
+                            </small>
+
+                            <strong>
+                                @(Model.Clinica.DataPagamento.HasValue
+                                    ? Model.Clinica.DataPagamento
+                                        .Value
+                                        .ToString("dd/MM/yyyy")
+                                    : "Pendente")
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <small>
+                                Vencimento
+                            </small>
+
+                            <strong>
+                                @Model.DataVencimentoFormatada
+                            </strong>
+
+                        </div>
+
+                    </div>
+
 
                     <div class="bloco-acoes">
 
-                        <a href="/PagamentoClinica" class="btn-bloco principal">
+                        <a href="/PagamentoClinica"
+                           class="btn-bloco principal">
+
                             Gerenciar plano
+
                         </a>
 
-                        <a href="/Suporte" class="btn-bloco secundario">
+                        <a href="/Suporte"
+                           class="btn-bloco secundario">
+
                             Falar com suporte
+
                         </a>
 
                     </div>
 
-                    <div class="chamada-financeiro">
-                        <strong>Seu perfil ativo aumenta sua presença na plataforma.</strong>
+                </section>
+
+
+                <section class="titulo-secao">
+
+                    <span>
+                        Recursos
+                    </span>
+
+                    <h2>
+                        Área operacional
+                    </h2>
+
+                    <p>
+                        Acesse os principais recursos da sua conta profissional.
+                    </p>
+
+                </section>
+
+
+                <section class="grid-operacional">
+
+                    <a asp-page="/AgendaClinica"
+                       class="card-operacional">
+
+                        <div class="topo-operacional">
+
+                            <i class="fa-regular fa-calendar"></i>
+
+                        </div>
+
+                        <h3>
+                            Agenda
+                        </h3>
 
                         <p>
-                            Mantenha seu plano em dia para continuar aparecendo para pacientes e liberar recursos de divulgação regional.
+                            Gerencie consultas, horários disponíveis
+                            e atendimentos.
                         </p>
+
+                    </a>
+
+
+                    <a href="/profissional/perfil"
+                       class="card-operacional">
+
+                        <div class="topo-operacional">
+
+                            <i class="fa-regular fa-id-card"></i>
+
+                        </div>
+
+                        <h3>
+                            Perfil profissional
+                        </h3>
+
+                        <p>
+                            Visualize seu perfil exatamente como ele aparece
+                            na plataforma.
+                        </p>
+
+                    </a>
+
+
+                    <a href="/CadastroClinica"
+                       class="card-operacional">
+
+                        <div class="topo-operacional">
+
+                            <i class="fa-regular fa-pen-to-square"></i>
+
+                        </div>
+
+                        <h3>
+                            Editar informações
+                        </h3>
+
+                        <p>
+                            Atualize especialidades, localização,
+                            contato e demais dados profissionais.
+                        </p>
+
+                    </a>
+
+
+                    <a href="/Clinicas"
+                       class="card-operacional">
+
+                        <div class="topo-operacional">
+
+                            <i class="fa-solid fa-store"></i>
+
+                        </div>
+
+                        <h3>
+                            Vitrine pública
+                        </h3>
+
+                        <p>
+                            Veja os profissionais disponíveis para pacientes
+                            em todo o Brasil.
+                        </p>
+
+                    </a>
+
+                </section>
+
+
+                <section class="presenca-nacional">
+
+                    <div class="presenca-icone">
+
+                        <i class="fa-solid fa-earth-americas"></i>
+
                     </div>
 
-                </div>
+                    <div>
 
-            @if (Model.Clinica?.Pago == true)
-                {
-                    <section class="painel-bloco clube-descontos" id="clube-descontos">
+                        <span>
+                            AlinhaVIDA em todo o Brasil
+                        </span>
 
-                        <div class="clube-topo">
-                            <div class="clube-titulos">
-                                <span class="clube-label">Clube de descontos</span>
+                        <h2>
+                            Sua atuação não fica limitada a cidades pagas
+                        </h2>
 
-                                <h2>Apareça em mais cidades</h2>
+                        <p>
+                            A localização continua importante para que pacientes
+                            encontrem profissionais próximos ou disponíveis para
+                            atendimento online, mas não existe mais cobrança por
+                            cidade adicional.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <section class="acoes-dashboard">
+
+                    <a href="/CadastroClinica"
+                       class="btn-dashboard principal">
+
+                        Editar perfil
+
+                    </a>
+
+                    <a asp-page="/AgendaClinica"
+                       class="btn-dashboard secundario">
+
+                        Abrir agenda
+
+                    </a>
+
+                    <a href="/Suporte"
+                       class="btn-dashboard secundario">
+
+                        Falar com suporte
+
+                    </a>
+
+                </section>
+            }
+            else
+            {
+                <section class="recursos-bloqueados">
+
+                    <div class="bloqueio-cabecalho">
+
+                        <div class="bloqueio-icone-principal">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                        </div>
+
+                        <div class="bloqueio-textos">
+
+                            <span>
+                                Prévia do painel profissional
+                            </span>
+
+                            @if (!Model.Clinica.Pago)
+                            {
+                                <h2>
+                                    Conheça os recursos disponíveis
+                                </h2>
 
                                 <p>
-                                    Sua cidade principal já está inclusa no plano.
-                                    Escolha cidades adicionais para aumentar sua visibilidade
-                                    e receber novos pacientes em outras regiões.
+                                    Você pode visualizar uma prévia do painel.
+                                    Os recursos serão liberados após a ativação
+                                    de um plano.
                                 </p>
-                            </div>
-
-                            <div class="icone-bloco destaque icone-localizacao">
-                                <i class="fa-solid fa-location-dot"></i>
-                            </div>
-                        </div>
-
-                        @{
-                            /*
-                            Cidades liberadas neste momento para o Clube de Descontos.
-                            A cidade principal da clínica já está inclusa no plano profissional,
-                            então ela não entra como cidade adicional.
-                            */
-                            var cidadesLiberadasClube = new List<string>
-                                {
-                                "Osasco",
-                                "Barueri",
-                                "São Paulo"
-                                };
-
-                            var cidadePrincipalClube = Model.Clinica?.Cidade?.Trim() ?? "";
-
-                            var cidadesAdicionaisDisponiveis = cidadesLiberadasClube
-                            .Where(c => !string.Equals(c, cidadePrincipalClube, StringComparison.OrdinalIgnoreCase))
-                            .ToList();
-
-                            var quantidadeAdicionaisDisponiveis = cidadesAdicionaisDisponiveis.Count;
-                        }
-
-                        <div class="clube-info-compacto">
-
-                            <div>
-                                <h3>Cidades adicionais</h3>
+                            }
+                            else
+                            {
+                                <h2>
+                                    Seu acesso está temporariamente bloqueado
+                                </h2>
 
                                 <p>
-                                    Disponível agora para Osasco, Barueri e São Paulo.
-                                    Sua cidade principal já está inclusa no plano profissional.
+                                    Regularize seu plano para voltar a utilizar
+                                    os recursos profissionais.
                                 </p>
-                            </div>
+                            }
 
-                            <div class="cidades-liberadas-mini">
+                        </div>
 
-                                @foreach (var cidade in cidadesLiberadasClube)
-                                {
-                                    if (string.Equals(cidade, cidadePrincipalClube, StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        <span class="cidade-mini principal">
-                                            @cidade
-                                            <small>Principal</small>
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="cidade-mini">
-                                            @cidade
-                                        </span>
-                                    }
-                                }
+                    </div>
+
+
+                    <div class="preview-recursos-grid">
+
+                        <div class="preview-recurso-card">
+
+                            <i class="fa-regular fa-id-card"></i>
+
+                            <span>
+                                Perfil profissional
+                            </span>
+
+                            <strong>
+                                Construa sua presença
+                            </strong>
+
+                            <p>
+                                Apresente especialidades, localização,
+                                atendimento e informações profissionais.
+                            </p>
+
+                            <div class="preview-bloqueado">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                                Bloqueado
 
                             </div>
 
                         </div>
 
-                        <div class="clube-grid-compacto">
 
-                            @if (quantidadeAdicionaisDisponiveis >= 1)
-                            {
-                                <div class="clube-item compacto @(PlanoRegionalAtivo(1) ? "ativo" : "")">
+                        <div class="preview-recurso-card">
 
-                                    <div>
-                                        <span class="clube-qtd">+1 cidade</span>
+                            <i class="fa-regular fa-calendar"></i>
 
-                                        <strong>R$ 30</strong>
+                            <span>
+                                Agenda
+                            </span>
 
-                                        <small>
-                                            Escolha 1 cidade adicional.
-                                        </small>
-                                    </div>
+                            <strong>
+                                Organize atendimentos
+                            </strong>
 
-                                    @if (PlanoRegionalAtivo(1))
-                                    {
-                                        <em class="tag-regional-ativo">
-                                            Ativo até @Model.DataFimPlanoRegionalFormatada
-                                        </em>
-                                    }
+                            <p>
+                                Gerencie consultas e disponibilidade
+                                diretamente pela plataforma.
+                            </p>
 
-                                </div>
-                            }
+                            <div class="preview-bloqueado">
 
-                            @if (quantidadeAdicionaisDisponiveis >= 2)
-                            {
-                                <div class="clube-item compacto @(PlanoRegionalAtivo(2) ? "ativo" : "")">
+                                <i class="fa-solid fa-lock"></i>
 
-                                    <div>
-                                        <span class="clube-qtd">+2 cidades</span>
-
-                                        <strong>R$ 35</strong>
-
-                                        <small>
-                                            Escolha 2 cidades adicionais.
-                                        </small>
-                                    </div>
-
-                                    @if (PlanoRegionalAtivo(2))
-                                    {
-                                        <em class="tag-regional-ativo">
-                                            Ativo até @Model.DataFimPlanoRegionalFormatada
-                                        </em>
-                                    }
-
-                                </div>
-                            }
-
-                            @if (quantidadeAdicionaisDisponiveis >= 3)
-                            {
-                                <div class="clube-item compacto @(PlanoRegionalAtivo(3) ? "ativo" : "")">
-
-                                    <div>
-                                        <span class="clube-qtd">+3 cidades</span>
-
-                                        <strong>R$ 35</strong>
-
-                                        <small>
-                                            Escolha 3 cidades adicionais.
-                                        </small>
-                                    </div>
-
-                                    @if (PlanoRegionalAtivo(3))
-                                    {
-                                        <em class="tag-regional-ativo">
-                                            Ativo até @Model.DataFimPlanoRegionalFormatada
-                                        </em>
-                                    }
-
-                                </div>
-                            }
-
-                            <div class="clube-item compacto bloqueado">
-
-                                <div>
-                                    <span class="clube-qtd">Mais regiões</span>
-
-                                    <strong>Em breve</strong>
-
-                                    <small>
-                                        Novas cidades serão liberadas depois.
-                                    </small>
-                                </div>
+                                Bloqueado
 
                             </div>
 
                         </div>
 
-                        <a href="/SolicitarDivulgacao" class="btn-clube-descontos compacto">
-                            Solicitar divulgação regional
+
+                        <div class="preview-recurso-card">
+
+                            <i class="fa-solid fa-chart-line"></i>
+
+                            <span>
+                                Desempenho
+                            </span>
+
+                            <strong>
+                                Acompanhe resultados
+                            </strong>
+
+                            <p>
+                                Veja dados de visualizações, contatos
+                                e presença profissional.
+                            </p>
+
+                            <div class="preview-bloqueado">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                                Bloqueado
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="preview-recurso-card">
+
+                            <i class="fa-solid fa-layer-group"></i>
+
+                            <span>
+                                Conteúdos
+                            </span>
+
+                            <strong>
+                                Divulgue seu trabalho
+                            </strong>
+
+                            <p>
+                                Publique conteúdos para enriquecer
+                                sua apresentação profissional.
+                            </p>
+
+                            <div class="preview-bloqueado">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                                Bloqueado
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="bloqueio-acao">
+
+                        <div>
+
+                            <strong>
+                                @(!Model.Clinica.Pago
+                                    ? "Escolha o plano ideal para sua atuação"
+                                    : "Regularize seu acesso")
+                            </strong>
+
+                            <p>
+                                Na próxima fase, esta página será conectada
+                                aos planos Básico, Intermediário e Premium.
+                            </p>
+
+                        </div>
+
+                        <a href="/PagamentoClinica"
+                           class="btn-desbloquear">
+
+                            @(!Model.Clinica.Pago
+                                ? "Escolher plano"
+                                : "Regularizar plano")
+
                         </a>
 
-                    </section>
-                } 
-            </section>
-
-            <section class="titulo-secao">
-
-                <h2>Área operacional</h2>
-
-                <p>
-                    Acesse os principais recursos da sua conta profissional.
-                </p>
-
-            </section>
-
-            <section class="grid-operacional">
-
-                <a asp-page="/AgendaClinica" class="card-operacional">
-
-                    <div class="topo-operacional">
-                        <i class="fa-regular fa-calendar"></i>
                     </div>
 
-                    <h3>Agenda</h3>
-
-                    <p>
-                        Gerencie consultas, horários disponíveis e atendimentos.
-                    </p>
-
-                </a>
-
-                <a href="/CadastroClinica" class="card-operacional">
-
-                    <div class="topo-operacional">
-                        <i class="fa-regular fa-id-card"></i>
-                    </div>
-
-                    <h3>Perfil profissional</h3>
-
-                    <p>
-                        Atualize suas informações públicas, especialidades e dados de contato.
-                    </p>
-
-                </a>
-
-                <a href="/Clinicas" class="card-operacional">
-
-                    <div class="topo-operacional">
-                        <i class="fa-solid fa-store"></i>
-                    </div>
-
-                    <h3>Vitrine pública</h3>
-
-                    <p>
-                        Veja como sua clínica aparece para pacientes dentro da plataforma.
-                    </p>
-
-                </a>
-
-                <a href="#clube-descontos" class="card-operacional">
-
-                    <div class="topo-operacional">
-                        <i class="fa-solid fa-bullhorn"></i>
-                    </div>
-
-                    <h3>Divulgação regional</h3>
-
-                    <p>
-                        Conheça opções para aparecer em mais cidades e regiões.
-                    </p>
-
-                </a>
-
-            </section>
-
-            <section class="acoes-dashboard">
-
-                <a href="/CadastroClinica" class="btn-dashboard principal">
-                    Editar perfil
-                </a>
-
-                <a asp-page="/AgendaClinica" class="btn-dashboard secundario">
-                    Abrir agenda
-                </a>
-
-                <a href="/Suporte" class="btn-dashboard secundario">
-                    Falar com suporte
-                </a>
-
-            </section>
-                }
+                </section>
+            }
+        }
         else
         {
-            <div class="erro-card">
+            <section class="erro-card">
 
-                <h2>Erro ao carregar os dados da clínica</h2>
+                <i class="fa-solid fa-circle-exclamation"></i>
 
-                <a href="/LoginClinica" class="btn-dashboard principal">
-                    Fazer login novamente
+                <h2>
+                    Não foi possível carregar sua conta profissional
+                </h2>
+
+                <p>
+                    Entre novamente para continuar.
+                </p>
+
+                <a href="/LoginClinica"
+                   class="btn-dashboard principal">
+
+                    Fazer login
+
                 </a>
 
-            </div>
+            </section>
         }
 
     </div>
 
 </div>
 
+
 <style>
-
-    /* =========================================================
-           FONTE / RESET GERAL
-        ========================================================= */
-
-    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
-
-    * {
-        box-sizing: border-box;
-        font-family: 'Poppins', sans-serif;
-    }
-
-    html,
-    body {
-        margin: 0;
-        padding: 0;
-        background: #eaf8ff;
-        color: #0f172a;
-    }
-
-    a {
-        text-decoration: none;
-    }
-
-    .container,
-    .container-fluid,
-    main {
-        padding: 0 !important;
-        margin: 0 !important;
-        max-width: 100% !important;
-        background: transparent !important;
-    }
-
-    /* =========================================================
-           FUNDO DA PÁGINA
-        ========================================================= */
 
     .painel-page {
         position: relative;
         min-height: 100vh;
-        overflow-x: hidden;
-        overflow-y: visible;
-        padding: 64px 24px 70px;
-        background: radial-gradient(circle at top left, rgba(14,165,233,.18), transparent 32%), 
-                    radial-gradient(circle at bottom right, rgba(124,58,237,.14), transparent 35%),
-                    linear-gradient(135deg,#e0f7ff 0%, #f8fcff 42%, #edf3ff 100%);
+        padding: 46px 22px 60px;
+        background:
+            radial-gradient(
+                circle at top left,
+                rgba(14,165,233,.12),
+                transparent 30%
+            ),
+            radial-gradient(
+                circle at bottom right,
+                rgba(124,58,237,.10),
+                transparent 34%
+            ),
+            #f8fcff;
     }
 
-    .rgb {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(95px);
-        opacity: .8;
-        pointer-events: none;
+
+    .painel-shell {
+        width: min(1220px, 100%);
+        margin: 0 auto;
     }
 
-    .rgb-1 {
-        width: 360px;
-        height: 360px;
-        background: rgba(14,165,233,.20);
-        top: -120px;
-        left: -120px;
-    }
-
-    .rgb-2 {
-        width: 320px;
-        height: 320px;
-        background: rgba(124,58,237,.18);
-        right: -120px;
-        top: 260px;
-    }
-
-    .rgb-3 {
-        width: 280px;
-        height: 280px;
-        background: rgba(20,184,166,.18);
-        left: 20%;
-        bottom: -140px;
-    }
-
-    .painel-container {
-        position: relative;
-        z-index: 2;
-        max-width: 1240px;
-        margin: auto;
-    }
-
-    /* =========================================================
-           TOPO DO PAINEL
-        ========================================================= */
 
     .topo-painel {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 28px;
-        margin-bottom: 34px;
+        gap: 24px;
+        margin-bottom: 26px;
         flex-wrap: wrap;
     }
+
 
     .topo-esquerda {
         display: flex;
         align-items: center;
-        gap: 28px;
+        gap: 18px;
+        min-width: 0;
     }
+
 
     .logo-painel {
-        width: 230px;
-        max-width: 100%;
-        height: auto;
+        width: 92px;
+        height: 64px;
         object-fit: contain;
+        flex-shrink: 0;
     }
 
-    .badge-painel {
+
+    .badge-painel,
+    .hero-info > span,
+    .bloco-topo > div > span,
+    .titulo-secao > span,
+    .alerta-conteudo > span,
+    .alerta-perfil-conteudo > span,
+    .bloqueio-textos > span,
+    .presenca-nacional span {
+
         display: inline-block;
-        padding: 8px 16px;
-        border-radius: 999px;
-        background: rgba(14,165,233,.13);
-        color: #0369a1;
-        font-size: 13px;
-        font-weight: 800;
-        margin-bottom: 14px;
+        color: #0ea5e9;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
     }
+
 
     .topo-painel h1 {
-        margin: 0 0 8px;
-        color: #0f172a;
-        font-size: 34px;
-        line-height: 1.1;
-        font-weight: 800;
-        letter-spacing: -1px;
+        margin: 5px 0 5px;
+        color: #334155;
+        font-size: 28px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -.4px;
     }
 
+
     .topo-painel p {
+        max-width: 650px;
         margin: 0;
         color: #64748b;
-        font-size: 16px;
-        max-width: 620px;
+        font-size: 14px;
         line-height: 1.6;
     }
 
-    .topo-acoes {
+
+    .topo-acoes,
+    .bloco-acoes,
+    .acoes-dashboard {
+
         display: flex;
-        gap: 12px;
         flex-wrap: wrap;
+        gap: 10px;
     }
 
-    /* =========================================================
-           BOTÕES GERAIS
-        ========================================================= */
 
     .btn-topo,
     .btn-alerta,
     .btn-completar,
     .btn-bloco,
-    .btn-clube,
-    .btn-clube-descontos,
-    .btn-dashboard {
+    .btn-dashboard,
+    .btn-desbloquear {
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        min-height: 44px;
+
+        padding: 11px 16px;
+
+        border-radius: 14px;
+
         text-decoration: none;
-        transition: .25s;
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+        transition: .2s ease;
     }
 
-    .btn-topo {
-        padding: 14px 18px;
-        border-radius: 16px;
-        font-weight: 800;
+
+    .btn-topo:hover,
+    .btn-alerta:hover,
+    .btn-completar:hover,
+    .btn-bloco:hover,
+    .btn-dashboard:hover,
+    .btn-desbloquear:hover,
+    .card-operacional:hover,
+    .card-conteudo:hover {
+
+        transform: translateY(-2px);
     }
 
-        .btn-topo.principal {
-            color: white;
-            background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-            box-shadow: 0 14px 28px rgba(14,165,233,.18);
-        }
 
-        .btn-topo.secundario {
-            color: #0ea5e9;
-            background: white;
-            border: 1px solid #dbeafe;
-        }
+    .btn-topo.principal,
+    .btn-alerta,
+    .btn-completar,
+    .btn-bloco.principal,
+    .btn-dashboard.principal,
+    .btn-desbloquear {
 
-        .btn-topo:hover,
-        .btn-alerta:hover,
-        .btn-completar:hover,
-        .btn-bloco:hover,
-        .btn-clube:hover,
-        .btn-clube-descontos:hover,
-        .btn-dashboard:hover,
-        .card-operacional:hover,
-        .kpi-card:hover {
-            transform: translateY(-3px);
-        }
+        color: white;
 
-    /* =========================================================
-           CARDS BASE
-        ========================================================= */
+        background:
+            linear-gradient(
+                135deg,
+                #14b8a6,
+                #0ea5e9
+            );
+
+        box-shadow:
+            0 12px 26px
+            rgba(14,165,233,.14);
+    }
+
+
+    .btn-topo.secundario,
+    .btn-bloco.secundario,
+    .btn-dashboard.secundario {
+
+        color: #0284c7;
+
+        background: white;
+
+        border:
+            1px solid
+            #dbeafe;
+    }
+
 
     .alerta,
     .alerta-perfil,
@@ -928,1415 +1109,963 @@
     .kpi-card,
     .painel-bloco,
     .card-operacional,
+    .recursos-bloqueados,
+    .presenca-nacional,
     .erro-card {
-        background: rgba(255,255,255,.88);
-        border: 1px solid rgba(226,232,240,.9);
-        box-shadow: 0 20px 55px rgba(15,23,42,.07);
-        backdrop-filter: blur(18px);
+
+        background:
+            rgba(255,255,255,.92);
+
+        border:
+            1px solid
+            rgba(226,232,240,.95);
+
+        box-shadow:
+            0 18px 48px
+            rgba(15,23,42,.06);
+
+        backdrop-filter: blur(14px);
     }
 
-    /* =========================================================
-           ALERTAS DE STATUS
-        ========================================================= */
 
-    .alerta {
-        border-radius: 28px;
-        padding: 28px;
-        margin-bottom: 26px;
+    .alerta,
+    .alerta-perfil {
+
         display: flex;
+
         align-items: center;
-        gap: 22px;
+
+        gap: 18px;
+
+        padding: 22px;
+
+        margin-bottom: 20px;
+
+        border-radius: 22px;
     }
 
-    .alerta-icone {
-        width: 58px;
-        height: 58px;
-        border-radius: 18px;
+
+    .alerta-icone,
+    .alerta-perfil-icone,
+    .kpi-icon,
+    .icone-bloco,
+    .topo-operacional,
+    .presenca-icone {
+
+        width: 50px;
+
+        height: 50px;
+
+        min-width: 50px;
+
         display: flex;
+
         align-items: center;
+
         justify-content: center;
-        flex-shrink: 0;
-        background: white;
-        font-size: 24px;
+
+        border-radius: 16px;
+
+        color: #0ea5e9;
+
+        background:
+            linear-gradient(
+                135deg,
+                rgba(14,165,233,.12),
+                rgba(124,58,237,.10)
+            );
+
+        font-size: 19px;
     }
 
-    .alerta h2 {
-        margin: 0 0 8px;
-        font-size: 24px;
+
+    .alerta-conteudo,
+    .alerta-perfil-conteudo {
+
+        flex: 1;
     }
 
-    .alerta p {
+
+    .alerta h2,
+    .alerta-perfil h2 {
+
+        margin: 5px 0 6px;
+
+        color: #334155;
+
+        font-size: 20px;
+
+        font-weight: 600;
+    }
+
+
+    .alerta p,
+    .alerta-perfil p {
+
         margin: 0;
+
         color: #64748b;
+
+        font-size: 13px;
+
         line-height: 1.6;
     }
 
-    .status-analise {
-        border-color: #fed7aa;
-    }
 
-        .status-analise .alerta-icone {
-            color: #ea580c;
-        }
-
-    .status-aprovado {
+    .status-ativacao {
         border-color: #bfdbfe;
     }
 
-        .status-aprovado .alerta-icone {
-            color: #2563eb;
-        }
 
     .status-ativo {
-        border-color: #86efac;
+        border-color: #bbf7d0;
     }
 
-        .status-ativo .alerta-icone {
-            color: #16a34a;
-        }
 
-    .btn-alerta {
-        margin-left: auto;
-        padding: 14px 22px;
-        border-radius: 16px;
-        background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-        color: white;
-        font-weight: 800;
-        white-space: nowrap;
+    .status-vencido {
+        border-color: #fecaca;
     }
 
-    /* =========================================================
-           ALERTA DE PERFIL INCOMPLETO
-        ========================================================= */
+
+    .status-vencido .alerta-icone {
+
+        color: #dc2626;
+
+        background: #fee2e2;
+    }
+
 
     .alerta-perfil {
-        margin-bottom: 28px;
-        padding: 30px;
-        border-radius: 28px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 24px;
+
+        border-color: #ddd6fe;
+
+        background:
+            linear-gradient(
+                135deg,
+                #ffffff,
+                #faf8ff
+            );
     }
 
-        .alerta-perfil span {
-            color: #ea580c;
-            font-weight: 800;
-            font-size: 13px;
-            text-transform: uppercase;
-        }
 
-        .alerta-perfil h2 {
-            margin: 8px 0 10px;
-            font-size: 28px;
-        }
+    .alerta-perfil-conteudo > span {
+        color: #7c3aed;
+    }
 
-        .alerta-perfil p {
-            margin: 0;
-            color: #64748b;
-            line-height: 1.6;
-            max-width: 760px;
-        }
 
     .btn-completar {
-        padding: 16px 22px;
-        border-radius: 16px;
-        background: linear-gradient(135deg,#f97316,#ea580c);
-        color: white;
-        font-weight: 800;
-        white-space: nowrap;
+
+        background:
+            linear-gradient(
+                135deg,
+                #7c3aed,
+                #0ea5e9
+            );
     }
 
-    /* =========================================================
-           HERO DO DASHBOARD
-        ========================================================= */
 
     .dashboard-hero {
+
         display: grid;
-        grid-template-columns: 1fr 320px;
-        gap: 28px;
+
+        grid-template-columns:
+            1fr
+            290px;
+
+        gap: 24px;
+
         align-items: center;
-        border-radius: 32px;
-        padding: 36px;
-        margin-bottom: 26px;
+
+        padding: 28px;
+
+        margin-bottom: 18px;
+
+        border-radius: 26px;
     }
 
-    .hero-info span,
-    .painel-bloco span,
-    .titulo-secao span {
-        color: #0ea5e9;
-        font-size: 13px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .5px;
+
+    .hero-info h2,
+    .bloco-topo h2,
+    .titulo-secao h2,
+    .presenca-nacional h2 {
+
+        margin: 6px 0 8px;
+
+        color: #1e293b;
+
+        font-weight: 600;
+
+        letter-spacing: -.35px;
     }
+
 
     .hero-info h2 {
-        font-size: 38px;
-        margin: 10px 0 12px;
-        letter-spacing: -1px;
+        font-size: 30px;
     }
 
-    .hero-info p {
-        color: #64748b;
-        line-height: 1.7;
-        max-width: 720px;
-        margin: 0;
+
+    .bloco-topo h2 {
+        font-size: 23px;
     }
+
+
+    .titulo-secao h2 {
+        font-size: 25px;
+    }
+
+
+    .presenca-nacional h2 {
+        font-size: 22px;
+    }
+
+
+    .hero-info p,
+    .bloco-topo p,
+    .presenca-nacional p {
+
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 13px;
+
+        line-height: 1.65;
+    }
+
 
     .hero-status {
-        background: linear-gradient(135deg,#0f172a,#1e293b);
+
+        padding: 20px;
+
+        border-radius: 20px;
+
         color: white;
-        border-radius: 26px;
-        padding: 26px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #1e293b,
+                #334155
+            );
     }
 
-        .hero-status span {
-            color: rgba(255,255,255,.7);
-            font-size: 13px;
-            font-weight: 700;
-        }
 
-    .status-texto {
-        display: block;
-        font-size: 28px;
-        margin: 12px 0;
-        font-weight: 800;
-    }
-
-        .status-texto.ativo {
-            color: #86efac;
-        }
-
-        .status-texto.pendente {
-            color: #fde68a;
-        }
-
+    .hero-status > span,
     .hero-status small {
-        color: rgba(255,255,255,.72);
+
+        color:
+            rgba(
+                255,
+                255,
+                255,
+                .70
+            );
+
+        font-size: 11px;
     }
 
-    /* =========================================================
-           KPIs
-        ========================================================= */
+
+    .hero-status strong {
+
+        display: block;
+
+        margin: 8px 0;
+
+        color: #86efac;
+
+        font-size: 22px;
+
+        font-weight: 600;
+    }
+
 
     .kpi-grid {
+
         display: grid;
-        grid-template-columns: repeat(4,1fr);
-        gap: 18px;
-        margin-bottom: 26px;
+
+        grid-template-columns:
+            repeat(
+                4,
+                1fr
+            );
+
+        gap: 14px;
+
+        margin-bottom: 18px;
     }
+
 
     .kpi-card {
-        border-radius: 26px;
-        padding: 24px;
-        transition: .25s;
+
+        padding: 20px;
+
+        border-radius: 22px;
     }
 
-    .kpi-icon,
-    .icone-bloco,
-    .topo-operacional {
-        width: 56px;
-        height: 56px;
-        border-radius: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg,rgba(14,165,233,.14),rgba(124,58,237,.12));
-        color: #0ea5e9;
-        font-size: 22px;
-        margin-bottom: 18px;
-    }
 
-    .kpi-card span {
+    .kpi-card > span {
+
+        display: block;
+
         color: #64748b;
-        font-size: 13px;
-        font-weight: 800;
+
+        font-size: 11px;
+
+        font-weight: 600;
+
         text-transform: uppercase;
     }
 
-    .kpi-card strong {
+
+    .kpi-card > strong {
+
         display: block;
-        font-size: 38px;
-        margin: 8px 0;
-        color: #0f172a;
-        letter-spacing: -1px;
+
+        margin: 7px 0;
+
+        color: #1e293b;
+
+        font-size: 28px;
+
+        font-weight: 600;
     }
 
-    .kpi-card p {
+
+    .kpi-card > p {
+
         margin: 0;
+
         color: #64748b;
+
+        font-size: 12px;
+
         line-height: 1.5;
-        font-size: 14px;
     }
 
-    /* =========================================================
-           BLOCOS PRINCIPAIS
-        ========================================================= */
-
-    .conteudo-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-        margin-bottom: 34px;
-        align-items: flex-start;
-    }
 
     .painel-bloco {
-        border-radius: 30px;
-        padding: 30px;
-        position: relative;
-        overflow: hidden;
+
+        padding: 26px;
+
+        margin-bottom: 18px;
+
+        border-radius: 24px;
     }
+
 
     .bloco-topo {
+
         display: flex;
+
         justify-content: space-between;
-        gap: 20px;
+
         align-items: flex-start;
-        margin-bottom: 24px;
-    }
 
-        .bloco-topo h2 {
-            margin: 8px 0 10px;
-            font-size: 28px;
-        }
+        gap: 18px;
 
-        .bloco-topo p {
-            margin: 0;
-            color: #64748b;
-            line-height: 1.6;
-        }
-
-    .icone-bloco.destaque {
-        background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-        color: white;
-        flex-shrink: 0;
-    }
-
-    /* =========================================================
-           ANIMAÇÃO PREMIUM DO ÍCONE DE LOCALIZAÇÃO
-           - sem bolinha no canto
-           - aura suave expandindo em volta do bloco
-           - funciona no ícone do Clube de Descontos
-        ========================================================= */
-
-    .clube-topo-icone,
-    .icone-localizacao {
-        position: relative;
-        overflow: visible;
-        isolation: isolate;
-        animation: flutuarLocalizacao 3.2s ease-in-out infinite;
-    }
-
-        .clube-topo-icone::before,
-        .icone-localizacao::before {
-            content: "";
-            position: absolute;
-            inset: -14px;
-            border-radius: 32px;
-            background: radial-gradient(circle, rgba(34,197,94,.34) 0%, rgba(34,197,94,.18) 38%, rgba(34,197,94,.06) 62%, rgba(34,197,94,0) 78%);
-            filter: blur(7px);
-            opacity: .75;
-            z-index: -1;
-            animation: auraVerdeSuave 2.8s ease-in-out infinite;
-        }
-
-        .clube-topo-icone::after,
-        .icone-localizacao::after {
-            content: "";
-            position: absolute;
-            inset: -18px;
-            border-radius: 36px;
-            border: 2px solid rgba(34,197,94,.22);
-            opacity: 0;
-            z-index: -2;
-            animation: anelVerdeExpandindo 2.8s ease-out infinite;
-        }
-
-        .clube-topo-icone i,
-        .icone-localizacao i {
-            position: relative;
-            z-index: 2;
-        }
-
-    .sinal-clube {
-        display: none;
-    }
-
-    @@keyframes auraVerdeSuave {
-        0%, 100% {
-            transform: scale(.96);
-            opacity: .42;
-        }
-
-        50% {
-            transform: scale(1.12);
-            opacity: .78;
-        }
-    }
-
-    @@keyframes anelVerdeExpandindo {
-        0% {
-            transform: scale(.88);
-            opacity: .45;
-        }
-
-        70% {
-            transform: scale(1.22);
-            opacity: 0;
-        }
-
-        100% {
-            transform: scale(1.22);
-            opacity: 0;
-        }
-    }
-
-    @@keyframes flutuarLocalizacao {
-        0%, 100% {
-            transform: translateY(0);
-        }
-
-        50% {
-            transform: translateY(-3px);
-        }
-    }
-
-    /* =========================================================
-           FINANCEIRO
-        ========================================================= */
-
-    .financeiro-grid {
-        display: grid;
-        grid-template-columns: repeat(2,1fr);
-        gap: 14px;
-        margin-bottom: 22px;
-    }
-
-        .financeiro-grid div {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 16px;
-        }
-
-        .financeiro-grid small {
-            display: block;
-            color: #94a3b8;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .financeiro-grid strong {
-            color: #0f172a;
-        }
-
-    .bloco-acoes {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .btn-bloco {
-        padding: 14px 18px;
-        border-radius: 16px;
-        font-weight: 800;
-    }
-
-        .btn-bloco.principal {
-            color: white;
-            background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-        }
-
-        .btn-bloco.secundario {
-            color: #0ea5e9;
-            background: white;
-            border: 1px solid #dbeafe;
-        }
-
-    .chamada-financeiro {
-        margin-top: 22px;
-        padding: 18px 20px;
-        border-radius: 20px;
-        background: linear-gradient(135deg,#eff6ff,#ecfeff);
-        border: 1px solid #dbeafe;
-    }
-
-        .chamada-financeiro strong {
-            display: block;
-            color: #0f172a;
-            font-size: 16px;
-            margin-bottom: 8px;
-        }
-
-        .chamada-financeiro p {
-            margin: 0;
-            color: #64748b;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-    /* =========================================================
-           CLUBE DE DESCONTOS / DIVULGAÇÃO REGIONAL
-        ========================================================= */
-
-    .clube,
-    .clube-descontos {
-        background: radial-gradient(circle at top right, rgba(14,165,233,.12), transparent 30%), linear-gradient(135deg,#f6fcff,#eef9ff);
-        border: 1px solid #dbeafe;
-        border-radius: 32px;
-        padding: 28px;
-        box-shadow: 0 18px 40px rgba(15,23,42,.05);
-    }
-
-    .clube-topo,
-    .clube-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 28px;
-        margin-bottom: 24px;
-    }
-
-        .clube-titulos,
-        .clube-header > div:first-child {
-            max-width: 760px;
-        }
-
-    .clube-label {
-        display: inline-block;
-        margin-bottom: 12px;
-        color: #0ea5e9;
-        font-size: 13px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-    }
-
-    .clube h2,
-    .clube-descontos h2,
-    .clube-titulos h2 {
-        margin: 0 0 12px;
-        color: #0f172a;
-        font-size: 34px;
-        line-height: 1.15;
-        letter-spacing: -1px;
-    }
-
-    .clube p,
-    .clube-descontos p,
-    .clube-titulos p,
-    .clube-header p {
-        margin: 0;
-        color: #475569;
-        font-size: 17px;
-        line-height: 1.7;
-    }
-
-    .clube-topo-icone,
-    .clube-icone {
-        width: 72px;
-        height: 72px;
-        min-width: 72px;
-        border-radius: 24px;
-        background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 30px;
-        box-shadow: 0 18px 35px rgba(14,165,233,.22);
-    }
-
-    .clube-info-box,
-    .clube-aviso {
-        background: white;
-        border: 1px solid #dbeafe;
-        border-radius: 22px;
-        padding: 18px 20px;
-        margin-bottom: 24px;
-    }
-
-        .clube-info-box h3,
-        .clube-aviso strong {
-            display: block;
-            margin: 0 0 8px;
-            color: #0f172a;
-            font-size: 20px;
-            font-weight: 800;
-        }
-
-        .clube-info-box p,
-        .clube-aviso p {
-            margin: 0;
-            color: #64748b;
-            line-height: 1.6;
-            font-size: 15px;
-        }
-
-    .clube-grid,
-    .clube-planos,
-    .planos-cidades {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 22px;
-    }
-
-        .clube-item,
-        .clube-plano,
-        .planos-cidades div {
-            background: white;
-            border: 1px solid #dbeafe;
-            border-radius: 18px;
-            padding: 15px 16px;
-            min-height: 112px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: .25s;
-            box-shadow: 0 10px 25px rgba(15,23,42,.04);
-        }
-
-            .clube-item:hover,
-            .clube-plano:hover,
-            .planos-cidades div:hover {
-                transform: translateY(-4px);
-                border-color: #0ea5e9;
-                box-shadow: 0 18px 30px rgba(14,165,233,.10);
-            }
-
-            .clube-item.destaque,
-            .clube-plano.destaque {
-                background: linear-gradient(135deg,#eff6ff,#ecfeff);
-                border-color: #7dd3fc;
-            }
-
-            .clube-qtd,
-            .clube-plano strong,
-            .planos-cidades strong {
-                display: block;
-                color: #0f172a;
-                font-size: 15px;
-                font-weight: 900;
-                line-height: 1.3;
-                margin-bottom: 6px;
-            }
-
-            .clube-item strong,
-            .clube-plano b,
-            .planos-cidades span {
-                display: block;
-                color: #0ea5e9;
-                font-size: 25px;
-                font-weight: 900;
-                margin-bottom: 5px;
-            }
-
-            .clube-item small {
-                color: #64748b;
-                font-size: 12px;
-                line-height: 1.4;
-            }
-
-    .btn-clube,
-    .btn-clube-descontos {
-        width: 100%;
-        min-height: 58px;
-        border-radius: 18px;
-        background: linear-gradient(135deg,#0ea5e9,#2563eb,#14b8a6);
-        color: white;
-        font-size: 16px;
-        font-weight: 900;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        box-shadow: 0 16px 32px rgba(14,165,233,.18);
-    }
-
-        .btn-clube:hover,
-        .btn-clube-descontos:hover {
-            box-shadow: 0 20px 40px rgba(14,165,233,.24);
-        }
-
-    /* =========================================================
-           SEÇÃO OPERACIONAL
-        ========================================================= */
-
-    .titulo-secao {
         margin-bottom: 18px;
     }
 
-        .titulo-secao h2 {
-            margin: 0 0 8px;
-            font-size: 30px;
-        }
 
-        .titulo-secao p {
-            color: #64748b;
-            margin: 0;
-        }
+    .conteudos-acoes {
 
-    .grid-operacional {
         display: grid;
-        grid-template-columns: repeat(4,1fr);
-        gap: 18px;
-        margin-bottom: 30px;
+
+        grid-template-columns:
+            repeat(
+                3,
+                1fr
+            );
+
+        gap: 13px;
     }
 
-    .card-operacional {
-        border-radius: 26px;
-        padding: 24px;
-        text-decoration: none;
-        transition: .25s;
-    }
 
-        .card-operacional h3 {
-            margin: 0 0 10px;
-            color: #0f172a;
-            font-size: 20px;
-        }
+    .card-conteudo {
 
-        .card-operacional p {
-            margin: 0;
-            color: #64748b;
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-    .acoes-dashboard {
-        display: flex;
-        gap: 14px;
-        flex-wrap: wrap;
-    }
-
-    .btn-dashboard {
-        padding: 16px 22px;
-        border-radius: 16px;
-        font-weight: 800;
-    }
-
-        .btn-dashboard.principal {
-            color: white;
-            background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-            box-shadow: 0 12px 25px rgba(14,165,233,.16);
-        }
-
-        .btn-dashboard.secundario {
-            color: #0ea5e9;
-            background: white;
-            border: 1px solid #dbeafe;
-        }
-
-    /* =========================================================
-           ERRO
-        ========================================================= */
-
-    .erro-card {
-        padding: 40px;
-        border-radius: 28px;
-        text-align: center;
-    }
-
-    /* =========================================================
-           ALERTA DE VENCIMENTO
-        ========================================================= */
-
-    .alerta-vencimento {
-        background: #fef3c7;
-        color: #92400e;
-        border: 1px solid #fde68a;
-        border-radius: 24px;
-        padding: 26px;
-        margin-bottom: 26px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 18px;
-        flex-wrap: wrap;
-    }
-
-        .alerta-vencimento.vencido {
-            background: #fee2e2;
-            color: #991b1b;
-            border-color: #fecaca;
-        }
-
-        .alerta-vencimento h2 {
-            margin: 0 0 8px;
-        }
-
-        .alerta-vencimento p {
-            margin: 0;
-            line-height: 1.6;
-        }
-
-        .alerta-vencimento a {
-            padding: 14px 20px;
-            border-radius: 16px;
-            background: white;
-            color: inherit;
-            font-weight: 800;
-        }
-
-    /* =========================================================
-       ALERTAS DE ALTERAÇÃO DE PERFIL
-    ========================================================= */
-
-    .alerta-alteracao {
-        display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        max-width: 820px;
-        padding: 18px 20px;
-        border-radius: 22px;
-        margin-bottom: 24px;
-        background: rgba(255,255,255,.9);
-        border: 1px solid rgba(226,232,240,.9);
-        box-shadow: 0 14px 35px rgba(15,23,42,.05);
-    }
-
-    .alerta-alteracao-icone {
-        width: 48px;
-        height: 48px;
-        min-width: 48px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-    }
-
-    .alerta-alteracao strong {
-        display: block;
-        color: #0f172a;
-        font-size: 17px;
-        margin-bottom: 5px;
-    }
-
-    .alerta-alteracao p {
-        margin: 0;
-        color: #64748b;
-        line-height: 1.55;
-        font-size: 14px;
-    }
-
-    .alerta-alteracao.analise {
-        border-color: #bfdbfe;
-        background: #eff6ff;
-    }
-
-        .alerta-alteracao.analise .alerta-alteracao-icone {
-            background: #dbeafe;
-            color: #2563eb;
-        }
-
-    /* =========================================================
-       ALERTA COMPACTO DE ALTERAÇÃO RECUSADA
-    ========================================================= */
-
-    .alerta-recusa-compacto {
-        position: relative;
-        max-width: 820px;
-        margin-bottom: 26px;
-        padding: 20px 58px 20px 22px;
-        display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        border-radius: 22px;
-        background: #fff5f5;
-        border: 1px solid #fecaca;
-        box-shadow: 0 14px 35px rgba(239,68,68,.07);
-    }
-
-    .recusa-icone {
-        width: 48px;
-        height: 48px;
-        min-width: 48px;
-        border-radius: 16px;
-        background: #fee2e2;
-        color: #dc2626;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-    }
-
-    .recusa-conteudo {
-        flex: 1;
         min-width: 0;
-    }
 
-        .recusa-conteudo strong {
-            display: block;
-            margin-bottom: 6px;
-            color: #7f1d1d;
-            font-size: 18px;
-            font-weight: 800;
-        }
+        padding: 18px;
 
-        .recusa-conteudo p {
-            margin: 0 0 14px;
-            color: #7c2d12;
-            font-size: 14px;
-            line-height: 1.55;
-            word-break: break-word;
-        }
+        border:
+            1px solid
+            #e2e8f0;
 
-    .btn-corrigir-recusa {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 11px 16px;
-        border-radius: 13px;
-        background: linear-gradient(135deg,#ef4444,#dc2626);
-        color: white;
-        font-size: 14px;
-        font-weight: 800;
-        text-decoration: none;
-        transition: .25s;
-    }
-
-        .btn-corrigir-recusa:hover {
-            transform: translateY(-2px);
-        }
-
-    .form-fechar-recusa {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        margin: 0;
-    }
-
-    .btn-fechar-recusa {
-        width: 32px;
-        height: 32px;
-        border: none;
-        border-radius: 50%;
-        background: #fee2e2;
-        color: #b91c1c;
-        font-size: 22px;
-        font-weight: 800;
-        line-height: 1;
-        cursor: pointer;
-        transition: .2s;
-    }
-
-        .btn-fechar-recusa:hover {
-            background: #fecaca;
-            transform: scale(1.05);
-        }
-
-    .divulgacao-regional-ativa-box {
-        margin: 0 0 22px;
-        padding: 18px 20px;
-        border-radius: 20px;
-        background: #dcfce7;
-        border: 1px solid #86efac;
-    }
-
-        .divulgacao-regional-ativa-box span {
-            display: block;
-            color: #166534;
-            font-size: 12px;
-            font-weight: 900;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-        }
-
-        .divulgacao-regional-ativa-box strong {
-            display: block;
-            color: #0f172a;
-            font-size: 20px;
-            margin-bottom: 8px;
-        }
-
-        .divulgacao-regional-ativa-box p,
-        .divulgacao-regional-ativa-box small {
-            display: block;
-            margin: 0;
-            color: #166534;
-            line-height: 1.5;
-            font-weight: 700;
-        }
-
-    .tag-regional-ativo {
-        display: inline-flex;
-        width: fit-content;
-        margin-top: 10px;
-        padding: 7px 10px;
-        border-radius: 999px;
-        background: #dcfce7;
-        color: #166534;
-        font-size: 11px;
-        font-weight: 900;
-        font-style: normal;
-    }
-
-    /* =========================================================
-       CLUBE DE DESCONTOS COMPACTO
-    ========================================================= */
-
-    .clube-info-compacto {
-        background: white;
-        border: 1px solid #dbeafe;
-        border-radius: 22px;
-        padding: 18px 20px;
-        margin-bottom: 18px;
-        display: flex;
-        justify-content: space-between;
-        gap: 18px;
-        align-items: center;
-    }
-
-        .clube-info-compacto h3 {
-            margin: 0 0 6px;
-            color: #0f172a;
-            font-size: 20px;
-            font-weight: 900;
-        }
-
-        .clube-info-compacto p {
-            margin: 0;
-            color: #64748b;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-    .cidades-liberadas-mini {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 8px;
-        min-width: 230px;
-    }
-
-    .cidade-mini {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 11px;
-        border-radius: 999px;
-        background: #ecfeff;
-        color: #0369a1;
-        border: 1px solid #bae6fd;
-        font-size: 12px;
-        font-weight: 900;
-        white-space: nowrap;
-    }
-
-        .cidade-mini.principal {
-            background: #dcfce7;
-            color: #166534;
-            border-color: #86efac;
-        }
-
-        .cidade-mini small {
-            font-size: 10px;
-            font-weight: 900;
-            opacity: .85;
-        }
-
-    .clube-grid-compacto {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-
-    .clube-item.compacto {
-        background: white;
-        border: 1px solid #dbeafe;
         border-radius: 18px;
-        padding: 16px;
-        min-height: 128px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: .25s;
-        box-shadow: 0 10px 25px rgba(15,23,42,.04);
-    }
 
-        .clube-item.compacto:hover {
-            transform: translateY(-3px);
-            border-color: #0ea5e9;
-            box-shadow: 0 16px 28px rgba(14,165,233,.10);
-        }
+        color: inherit;
 
-        .clube-item.compacto.ativo {
-            background: linear-gradient(135deg,#ecfdf5,#ffffff);
-            border-color: #86efac;
-        }
+        background: #f8fafc;
 
-        .clube-item.compacto.bloqueado {
-            background: #f1f5f9;
-            border-color: #e2e8f0;
-            opacity: .82;
-        }
-
-            .clube-item.compacto.bloqueado:hover {
-                transform: none;
-                box-shadow: 0 10px 25px rgba(15,23,42,.04);
-                border-color: #e2e8f0;
-            }
-
-        .clube-item.compacto .clube-qtd {
-            color: #0ea5e9;
-            font-size: 13px;
-            font-weight: 900;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-        }
-
-        .clube-item.compacto strong {
-            display: block;
-            color: #0f172a;
-            font-size: 25px;
-            font-weight: 900;
-            margin-bottom: 6px;
-        }
-
-        .clube-item.compacto small {
-            color: #64748b;
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        .clube-item.compacto.bloqueado .clube-qtd,
-        .clube-item.compacto.bloqueado strong,
-        .clube-item.compacto.bloqueado small {
-            color: #94a3b8;
-        }
-
-    .btn-clube-descontos.compacto {
-        min-height: 54px;
-        border-radius: 17px;
-        font-size: 15px;
-    }
-
-    @@media(max-width: 1050px)
-
-    {
-        .clube-grid-compacto
-
-    {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .clube-info-compacto {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .cidades-liberadas-mini {
-        justify-content: flex-start;
-        min-width: 0;
-    }
-
-    }
-
-    @@media(max-width: 650px)
-
-    {
-        .clube-grid-compacto
-
-    {
-        grid-template-columns: 1fr;
-    }
-
-    }
-
-    /* =========================================================
-           RESPONSIVO
-        ========================================================= */
-
-    @@media(max-width: 1050px) {
-
-        .dashboard-hero,
-        .conteudo-grid,
-        .kpi-grid,
-        .grid-operacional {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .clube-grid,
-        .clube-planos,
-        .planos-cidades {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @@media(max-width: 768px) {
-
-        .painel-page {
-            padding: 24px 14px 50px;
-        }
-
-        .topo-esquerda {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .logo-painel {
-            width: 210px;
-        }
-
-        .topo-painel h1 {
-            font-size: 30px;
-        }
-
-        .dashboard-hero,
-        .conteudo-grid,
-        .kpi-grid,
-        .grid-operacional,
-        .financeiro-grid,
-        .clube-grid,
-        .clube-planos,
-        .planos-cidades {
-            grid-template-columns: 1fr;
-        }
-
-        .alerta,
-        .alerta-perfil,
-        .clube-topo,
-        .clube-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .clube,
-        .clube-descontos {
-            padding: 26px 20px;
-            border-radius: 26px;
-        }
-
-            .clube h2,
-            .clube-descontos h2,
-            .clube-titulos h2 {
-                font-size: 28px;
-            }
-
-            .clube p,
-            .clube-descontos p,
-            .clube-titulos p,
-            .clube-header p {
-                font-size: 15px;
-            }
-
-        .clube-item,
-        .clube-plano,
-        .planos-cidades div {
-            min-height: auto;
-        }
-
-        .btn-alerta,
-        .btn-completar,
-        .btn-dashboard,
-        .btn-topo,
-        .btn-bloco {
-            width: 100%;
-            text-align: center;
-        }
-
-        .topo-acoes,
-        .bloco-acoes,
-        .acoes-dashboard {
-            width: 100%;
-            flex-direction: column;
-        }
-
-        .alerta-alteracao,
-        .alerta-recusa-compacto {
-            max-width: 100%;
-            flex-direction: column;
-        }
-
-        .alerta-recusa-compacto {
-            padding: 18px 52px 18px 18px;
-        }
-
-        .btn-corrigir-recusa {
-            width: 100%;
-            justify-content: center;
-        }
-    }
-
-    /* =========================================================
-       CONTEÚDOS DO PERFIL
-    ========================================================= */
-
-    .conteudos-perfil {
-        margin-top: 28px;
-        margin-bottom: 28px;
-        padding: 28px;
-    }
-
-    .conteudos-topo {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px;
-        margin-bottom: 24px;
-    }
-
-        .conteudos-topo h2 {
-            margin: 6px 0 8px;
-            font-size: 24px;
-            color: #25233a;
-        }
-
-        .conteudos-topo p {
-            margin: 0;
-            max-width: 620px;
-            color: #6d6a7c;
-            line-height: 1.6;
-        }
-
-    .conteudos-label {
-        display: inline-block;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: .7px;
-        text-transform: uppercase;
-        color: #7557d7;
-    }
-
-
-    /* BOTÃO GERENCIAR */
-
-    .btn-gerenciar-conteudos {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 9px;
-        padding: 12px 18px;
-        border-radius: 12px;
-        background: #f3efff;
-        border: 1px solid #dfd5ff;
-        color: #6548c5;
-        font-weight: 700;
         text-decoration: none;
+
         transition: .2s ease;
     }
 
-        .btn-gerenciar-conteudos:hover {
-            transform: translateY(-2px);
-            background: #ebe4ff;
-            color: #5438b7;
-        }
 
+    .card-conteudo > i {
 
-    /* GRID */
+        color: #0ea5e9;
 
-    .conteudos-acoes {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        font-size: 20px;
     }
 
 
-    /* CARD ADICIONAR */
+    .card-conteudo strong {
 
-    .card-adicionar-conteudo {
-        position: relative;
-        min-height: 190px;
-        padding: 28px 22px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        border-radius: 18px;
-        border: 2px dashed #d8cdf8;
-        background: linear-gradient( 145deg, #ffffff, #faf8ff );
-        text-align: center;
-        text-decoration: none;
-        transition: .25s ease;
-    }
+        display: block;
 
-        .card-adicionar-conteudo:hover {
-            transform: translateY(-4px);
-            border-color: #8d70df;
-            box-shadow: 0 14px 35px rgba(90, 63, 170, .12);
-        }
+        margin: 11px 0 5px;
 
+        color: #334155;
 
-    /* + */
-
-    .icone-adicionar-conteudo {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        width: 34px;
-        height: 34px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        background: linear-gradient( 135deg, #7157d9, #8d72e7 );
-        color: white;
         font-size: 14px;
+
+        font-weight: 600;
     }
 
 
-    /* ÍCONE PRINCIPAL */
+    .card-conteudo span {
 
-    .icone-tipo-conteudo {
-        width: 58px;
-        height: 58px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 14px;
+        color: #64748b;
+
+        font-size: 12px;
+
+        line-height: 1.55;
+    }
+
+
+    .financeiro-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(
+                4,
+                1fr
+            );
+
+        gap: 12px;
+
+        margin-bottom: 18px;
+    }
+
+
+    .financeiro-grid > div {
+
+        padding: 15px;
+
+        border:
+            1px solid
+            #e2e8f0;
+
         border-radius: 16px;
-        background: #f0ebff;
-        color: #7256d1;
-        font-size: 24px;
+
+        background: #f8fafc;
     }
 
-    .card-adicionar-conteudo strong {
-        color: #28253c;
-        font-size: 17px;
+
+    .financeiro-grid small {
+
+        display: block;
+
         margin-bottom: 6px;
+
+        color: #94a3b8;
+
+        font-size: 11px;
+
+        font-weight: 600;
     }
 
-    .card-adicionar-conteudo span {
-        max-width: 270px;
-        color: #777386;
+
+    .financeiro-grid strong {
+
+        color: #334155;
+
         font-size: 13px;
+
+        font-weight: 600;
+    }
+
+
+    .titulo-secao {
+
+        margin:
+            30px
+            0
+            15px;
+    }
+
+
+    .titulo-secao p {
+
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 13px;
+    }
+
+
+    .grid-operacional {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(
+                4,
+                1fr
+            );
+
+        gap: 14px;
+
+        margin-bottom: 20px;
+    }
+
+
+    .card-operacional {
+
+        padding: 20px;
+
+        border-radius: 21px;
+
+        color: inherit;
+
+        text-decoration: none;
+
+        transition: .2s ease;
+    }
+
+
+    .card-operacional h3 {
+
+        margin:
+            13px
+            0
+            6px;
+
+        color: #334155;
+
+        font-size: 16px;
+
+        font-weight: 600;
+    }
+
+
+    .card-operacional p {
+
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 12px;
+
+        line-height: 1.55;
+    }
+
+
+    .presenca-nacional {
+
+        display: flex;
+
+        align-items: flex-start;
+
+        gap: 16px;
+
+        padding: 22px;
+
+        margin-bottom: 20px;
+
+        border-radius: 22px;
+    }
+
+
+    .recursos-bloqueados {
+
+        padding: 26px;
+
+        border-radius: 25px;
+    }
+
+
+    .bloqueio-cabecalho {
+
+        display: flex;
+
+        gap: 16px;
+
+        align-items: flex-start;
+
+        margin-bottom: 18px;
+    }
+
+
+    .bloqueio-icone-principal {
+
+        width: 50px;
+
+        height: 50px;
+
+        min-width: 50px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        border-radius: 16px;
+
+        color: #64748b;
+
+        background: #f1f5f9;
+    }
+
+
+    .bloqueio-textos h2 {
+
+        margin:
+            5px
+            0
+            6px;
+
+        color: #334155;
+
+        font-size: 21px;
+
+        font-weight: 600;
+    }
+
+
+    .bloqueio-textos p {
+
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 13px;
+
+        line-height: 1.6;
+    }
+
+
+    .preview-recursos-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(
+                4,
+                1fr
+            );
+
+        gap: 12px;
+    }
+
+
+    .preview-recurso-card {
+
+        padding: 17px;
+
+        border:
+            1px solid
+            #e2e8f0;
+
+        border-radius: 18px;
+
+        background: #f8fafc;
+
+        opacity: .84;
+    }
+
+
+    .preview-recurso-card > i {
+
+        color: #94a3b8;
+
+        font-size: 18px;
+    }
+
+
+    .preview-recurso-card > span {
+
+        display: block;
+
+        margin:
+            10px
+            0
+            4px;
+
+        color: #64748b;
+
+        font-size: 10px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+
+    .preview-recurso-card > strong {
+
+        display: block;
+
+        color: #334155;
+
+        font-size: 14px;
+
+        font-weight: 600;
+    }
+
+
+    .preview-recurso-card > p {
+
+        min-height: 55px;
+
+        margin:
+            6px
+            0
+            10px;
+
+        color: #64748b;
+
+        font-size: 11px;
+
         line-height: 1.5;
     }
 
 
-    /* MOBILE */
+    .preview-bloqueado {
 
-    @@media (max-width: 700px) {
+        display: inline-flex;
 
-        .conteudos-topo {
-            flex-direction: column;
+        align-items: center;
+
+        gap: 5px;
+
+        padding:
+            5px
+            8px;
+
+        border-radius: 999px;
+
+        color: #64748b;
+
+        background: #e2e8f0;
+
+        font-size: 9px;
+
+        font-weight: 600;
+    }
+
+
+    .bloqueio-acao {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 18px;
+
+        margin-top: 18px;
+
+        padding: 18px;
+
+        border-radius: 18px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #eff6ff,
+                #f5f3ff
+            );
+
+        border:
+            1px solid
+            #dbeafe;
+    }
+
+
+    .bloqueio-acao strong {
+
+        display: block;
+
+        margin-bottom: 4px;
+
+        color: #334155;
+
+        font-size: 14px;
+
+        font-weight: 600;
+    }
+
+
+    .bloqueio-acao p {
+
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 11px;
+    }
+
+
+    .erro-card {
+
+        padding: 38px 24px;
+
+        border-radius: 24px;
+
+        text-align: center;
+    }
+
+
+    .erro-card > i {
+
+        margin-bottom: 12px;
+
+        color: #ef4444;
+
+        font-size: 28px;
+    }
+
+
+    .erro-card h2 {
+
+        margin:
+            0
+            0
+            6px;
+
+        color: #334155;
+
+        font-size: 21px;
+
+        font-weight: 600;
+    }
+
+
+    .erro-card p {
+
+        color: #64748b;
+    }
+
+
+    @@media (max-width: 1000px) {
+
+        .kpi-grid,
+        .grid-operacional,
+        .financeiro-grid,
+        .preview-recursos-grid {
+
+            grid-template-columns:
+                repeat(
+                    2,
+                    1fr
+                );
+        }
+
+
+        .conteudos-acoes {
+
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+    @@media (max-width: 760px) {
+
+        .painel-page {
+
+            padding:
+                30px
+                14px
+                46px;
+        }
+
+
+        .dashboard-hero {
+
+            grid-template-columns: 1fr;
+        }
+
+
+        .alerta,
+        .alerta-perfil {
+
+            flex-wrap: wrap;
+        }
+
+
+        .btn-alerta,
+        .btn-completar {
+
+            width: 100%;
+        }
+    }
+
+
+    @@media (max-width: 560px) {
+
+        .topo-esquerda {
+
             align-items: flex-start;
         }
 
-        .btn-gerenciar-conteudos {
-            width: 100%;
+
+        .logo-painel {
+
+            width: 72px;
+
+            height: 52px;
         }
 
-        .conteudos-acoes {
+
+        .topo-painel h1 {
+
+            font-size: 22px;
+        }
+
+
+        .topo-acoes,
+        .acoes-dashboard {
+
+            width: 100%;
+
+            display: grid;
+
             grid-template-columns: 1fr;
+        }
+
+
+        .kpi-grid,
+        .grid-operacional,
+        .financeiro-grid,
+        .preview-recursos-grid {
+
+            grid-template-columns: 1fr;
+        }
+
+
+        .painel-bloco,
+        .recursos-bloqueados,
+        .dashboard-hero,
+        .presenca-nacional {
+
+            padding: 19px;
+        }
+
+
+        .bloqueio-acao,
+        .presenca-nacional {
+
+            flex-direction: column;
+
+            align-items: stretch;
         }
     }
 
 </style>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        if (sessionStorage.getItem("voltarTopoPainel") === "1") {
-            sessionStorage.removeItem("voltarTopoPainel");
-
-            setTimeout(function () {
-                window.scrollTo(0, 0);
-            }, 50);
-        }
-    });
-</script>

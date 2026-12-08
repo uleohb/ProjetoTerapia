@@ -16,22 +16,25 @@ namespace ProjetoTerapia.Pages
     public class LoginClinicaModel : PageModel
     {
         private readonly AppDbContext _context;
-        private readonly ILogger<LoginClinicaModel> _logger;
+
+        private readonly ILogger<LoginClinicaModel>
+            _logger;
 
 
         // =====================================================
-        // CHAVES TEMPORÁRIAS DO LOGIN GOOGLE
+        // GOOGLE
         // =====================================================
 
         private const string GoogleEmailPendente =
             "ClinicaGoogleEmailPendente";
+
 
         private const string GoogleNomePendente =
             "ClinicaGoogleNomePendente";
 
 
         // =====================================================
-        // CAMPOS DA TELA
+        // CAMPOS
         // =====================================================
 
         [BindProperty]
@@ -45,12 +48,6 @@ namespace ProjetoTerapia.Pages
         public string Erro { get; set; } = "";
 
 
-        /*
-         * Quando true, significa que o usuário já escolheu
-         * a conta Google e voltou para o AlinhaVIDA.
-         *
-         * Nesse momento exibimos o carregamento.
-         */
         public bool ProcessandoGoogle { get; private set; }
 
 
@@ -62,22 +59,30 @@ namespace ProjetoTerapia.Pages
             AppDbContext context,
             ILogger<LoginClinicaModel> logger)
         {
-            _context = context;
-            _logger = logger;
+            _context =
+                context;
+
+
+            _logger =
+                logger;
         }
 
 
         // =====================================================
-        // ABRIR LOGIN
+        // GET
         // =====================================================
 
         public void OnGet()
         {
-            ProcessandoGoogle = false;
+            ProcessandoGoogle =
+                false;
 
-            if (TempData["ErroLoginClinica"] is string erro)
+
+            if (TempData["ErroLoginClinica"]
+                is string erro)
             {
-                Erro = erro;
+                Erro =
+                    erro;
             }
         }
 
@@ -86,12 +91,17 @@ namespace ProjetoTerapia.Pages
         // LOGIN NORMAL
         // =====================================================
 
-        public async Task<IActionResult> OnPostAsync()
+        public async Task<IActionResult>
+            OnPostAsync()
         {
-            ProcessandoGoogle = false;
+            ProcessandoGoogle =
+                false;
+
 
             var emailNormalizado =
-                NormalizarEmail(Email);
+                NormalizarEmail(
+                    Email
+                );
 
 
             if (string.IsNullOrWhiteSpace(
@@ -99,6 +109,7 @@ namespace ProjetoTerapia.Pages
             {
                 Erro =
                     "Informe seu email.";
+
 
                 return Page();
             }
@@ -109,6 +120,7 @@ namespace ProjetoTerapia.Pages
             {
                 Erro =
                     "Informe sua senha.";
+
 
                 return Page();
             }
@@ -128,18 +140,21 @@ namespace ProjetoTerapia.Pages
                     Erro =
                         "Email ou senha inválidos.";
 
+
                     return Page();
                 }
 
 
                 /*
-                 * Conta criada exclusivamente pelo Google.
+                 * Conta criada pelo Google.
                  */
                 if (string.IsNullOrWhiteSpace(
                     clinica.SenhaHash))
                 {
                     Erro =
-                        "Essa conta utiliza acesso pelo Google. Use o botão \"Continuar com Google\".";
+                        "Essa conta utiliza acesso pelo Google. " +
+                        "Use o botão \"Continuar com Google\".";
+
 
                     return Page();
                 }
@@ -152,6 +167,7 @@ namespace ProjetoTerapia.Pages
                     Erro =
                         "Email ou senha inválidos.";
 
+
                     return Page();
                 }
 
@@ -161,14 +177,16 @@ namespace ProjetoTerapia.Pages
                 );
 
 
-                return RedirectToPage(
-                    "/PainelClinica"
+                return RedirecionarAposLogin(
+                    clinica
                 );
             }
             catch (OperationCanceledException)
             {
                 Erro =
-                    "A solicitação demorou mais que o esperado. Tente novamente.";
+                    "A solicitação demorou mais que o esperado. " +
+                    "Tente novamente.";
+
 
                 return Page();
             }
@@ -181,7 +199,9 @@ namespace ProjetoTerapia.Pages
 
 
                 Erro =
-                    "Não foi possível entrar agora. Tente novamente em alguns instantes.";
+                    "Não foi possível entrar agora. " +
+                    "Tente novamente em alguns instantes.";
+
 
                 return Page();
             }
@@ -189,22 +209,12 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // INICIAR LOGIN GOOGLE
+        // LOGIN GOOGLE
         // =====================================================
 
-        public async Task<IActionResult> OnGetLoginGoogleAsync()
+        public async Task<IActionResult>
+            OnGetLoginGoogleAsync()
         {
-            /*
-             * Limpamos qualquer autenticação externa anterior.
-             *
-             * IMPORTANTE:
-             * não acessamos o banco aqui.
-             *
-             * Assim o botão Google abre o Google imediatamente,
-             * sem mostrar o carregamento antes da escolha
-             * da conta.
-             */
-
             await HttpContext.SignOutAsync(
                 CookieAuthenticationDefaults
                     .AuthenticationScheme
@@ -228,27 +238,25 @@ namespace ProjetoTerapia.Pages
 
             return Challenge(
                 properties,
-                GoogleDefaults.AuthenticationScheme
+                GoogleDefaults
+                    .AuthenticationScheme
             );
         }
 
 
         // =====================================================
-        // GOOGLE RETORNOU AO ALINHAVIDA
+        // RETORNO GOOGLE
         // =====================================================
 
-        public async Task<IActionResult> OnGetGoogleResponseAsync()
+        public async Task<IActionResult>
+            OnGetGoogleResponseAsync()
         {
-            /*
-             * Neste ponto o usuário JÁ selecionou
-             * uma conta no Google.
-             */
-
             var result =
-                await HttpContext.AuthenticateAsync(
-                    CookieAuthenticationDefaults
-                        .AuthenticationScheme
-                );
+                await HttpContext
+                    .AuthenticateAsync(
+                        CookieAuthenticationDefaults
+                            .AuthenticationScheme
+                    );
 
 
             if (!result.Succeeded ||
@@ -256,6 +264,7 @@ namespace ProjetoTerapia.Pages
             {
                 TempData["ErroLoginClinica"] =
                     "Não foi possível concluir o acesso pelo Google.";
+
 
                 return RedirectToPage(
                     "/LoginClinica"
@@ -298,19 +307,12 @@ namespace ProjetoTerapia.Pages
                 TempData["ErroLoginClinica"] =
                     "Sua conta Google não forneceu um email válido.";
 
+
                 return RedirectToPage(
                     "/LoginClinica"
                 );
             }
 
-
-            /*
-             * Guardamos somente os dados necessários
-             * temporariamente na sessão.
-             *
-             * A consulta ao banco acontecerá somente
-             * depois que a tela de carregamento aparecer.
-             */
 
             HttpContext.Session.SetString(
                 GoogleEmailPendente,
@@ -324,26 +326,11 @@ namespace ProjetoTerapia.Pages
             );
 
 
-            /*
-             * Não precisamos manter o cookie de autenticação
-             * externa depois que capturamos os dados.
-             */
-
             await HttpContext.SignOutAsync(
                 CookieAuthenticationDefaults
                     .AuthenticationScheme
             );
 
-
-            /*
-             * Vai para uma etapa intermediária.
-             *
-             * Essa etapa mostra:
-             *
-             * "Entrando na sua conta..."
-             *
-             * ANTES de começar a consulta pesada ao banco.
-             */
 
             return RedirectToPage(
                 "/LoginClinica",
@@ -353,10 +340,11 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // MOSTRAR CARREGAMENTO DEPOIS DO GOOGLE
+        // TELA DE PROCESSAMENTO GOOGLE
         // =====================================================
 
-        public IActionResult OnGetProcessandoGoogle()
+        public IActionResult
+            OnGetProcessandoGoogle()
         {
             var email =
                 HttpContext.Session.GetString(
@@ -368,7 +356,9 @@ namespace ProjetoTerapia.Pages
                 email))
             {
                 TempData["ErroLoginClinica"] =
-                    "A autenticação pelo Google expirou. Tente novamente.";
+                    "A autenticação pelo Google expirou. " +
+                    "Tente novamente.";
+
 
                 return RedirectToPage(
                     "/LoginClinica"
@@ -376,7 +366,8 @@ namespace ProjetoTerapia.Pages
             }
 
 
-            ProcessandoGoogle = true;
+            ProcessandoGoogle =
+                true;
 
 
             return Page();
@@ -387,7 +378,8 @@ namespace ProjetoTerapia.Pages
         // FINALIZAR LOGIN GOOGLE
         // =====================================================
 
-        public async Task<IActionResult> OnPostFinalizarGoogleAsync()
+        public async Task<IActionResult>
+            OnPostFinalizarGoogleAsync()
         {
             var email =
                 HttpContext.Session.GetString(
@@ -409,7 +401,9 @@ namespace ProjetoTerapia.Pages
 
 
                 TempData["ErroLoginClinica"] =
-                    "A autenticação pelo Google expirou. Tente novamente.";
+                    "A autenticação pelo Google expirou. " +
+                    "Tente novamente.";
+
 
                 return RedirectToPage(
                     "/LoginClinica"
@@ -425,13 +419,6 @@ namespace ProjetoTerapia.Pages
 
             try
             {
-                /*
-                 * Agora sim consultamos o Azure SQL.
-                 *
-                 * Enquanto isso acontece o usuário já está
-                 * vendo a tela "Entrando na sua conta...".
-                 */
-
                 var clinica =
                     await BuscarClinicaPorEmailAsync(
                         emailNormalizado,
@@ -446,8 +433,13 @@ namespace ProjetoTerapia.Pages
                 if (clinica == null)
                 {
                     var nomeClinica =
-                        string.IsNullOrWhiteSpace(nome)
-                            ? emailNormalizado.Split('@')[0]
+                        string.IsNullOrWhiteSpace(
+                            nome
+                        )
+
+                            ? emailNormalizado
+                                .Split('@')[0]
+
                             : nome.Trim();
 
 
@@ -466,8 +458,11 @@ namespace ProjetoTerapia.Pages
                             Pago =
                                 false,
 
+                            /*
+                             * Não existe mais aprovação manual.
+                             */
                             Aprovado =
-                                false,
+                                true,
 
                             PerfilCompleto =
                                 false,
@@ -482,24 +477,20 @@ namespace ProjetoTerapia.Pages
                     );
 
 
-                    await _context.SaveChangesAsync(
-                        HttpContext.RequestAborted
-                    );
+                    await _context
+                        .SaveChangesAsync(
+                            HttpContext.RequestAborted
+                        );
                 }
 
-
-                /*
-                 * Limpa sessões antigas e estabelece
-                 * a sessão profissional.
-                 */
 
                 LogarClinica(
                     clinica
                 );
 
 
-                return RedirectToPage(
-                    "/PainelClinica"
+                return RedirecionarAposLogin(
+                    clinica
                 );
             }
             catch (OperationCanceledException)
@@ -508,7 +499,9 @@ namespace ProjetoTerapia.Pages
 
 
                 TempData["ErroLoginClinica"] =
-                    "O acesso demorou mais que o esperado. Tente novamente.";
+                    "O acesso demorou mais que o esperado. " +
+                    "Tente novamente.";
+
 
                 return RedirectToPage(
                     "/LoginClinica"
@@ -526,7 +519,9 @@ namespace ProjetoTerapia.Pages
 
 
                 TempData["ErroLoginClinica"] =
-                    "Não foi possível concluir seu acesso pelo Google. Tente novamente.";
+                    "Não foi possível concluir seu acesso pelo Google. " +
+                    "Tente novamente.";
+
 
                 return RedirectToPage(
                     "/LoginClinica"
@@ -536,10 +531,55 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
+        // REDIRECIONAMENTO
+        // =====================================================
+
+        private IActionResult
+            RedirecionarAposLogin(
+                Clinica clinica)
+        {
+            var planoVencido =
+                clinica.DataVencimento.HasValue
+                &&
+                clinica
+                    .DataVencimento
+                    .Value
+                    .Date
+                <
+                DateTime.Today;
+
+
+            /*
+             * Sem plano ou plano vencido:
+             *
+             * vai para a escolha dos novos planos.
+             */
+            if (!clinica.Pago ||
+                planoVencido)
+            {
+                return RedirectToPage(
+                    "/EscolhaPlano"
+                );
+            }
+
+
+            /*
+             * Plano vigente:
+             *
+             * entra normalmente no painel.
+             */
+            return RedirectToPage(
+                "/PainelClinica"
+            );
+        }
+
+
+        // =====================================================
         // LOGOUT
         // =====================================================
 
-        public async Task<IActionResult> OnGetLogoutAsync()
+        public async Task<IActionResult>
+            OnGetLogoutAsync()
         {
             HttpContext.Session.Clear();
 
@@ -557,12 +597,13 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // BUSCAR CLÍNICA PELO EMAIL
+        // BUSCAR CLÍNICA
         // =====================================================
 
-        private async Task<Clinica?> BuscarClinicaPorEmailAsync(
-            string email,
-            CancellationToken cancellationToken)
+        private async Task<Clinica?>
+            BuscarClinicaPorEmailAsync(
+                string email,
+                CancellationToken cancellationToken)
         {
             var emailNormalizado =
                 NormalizarEmail(
@@ -570,11 +611,9 @@ namespace ProjetoTerapia.Pages
                 );
 
 
-            return await _context.Clinicas
+            return await _context
+                .Clinicas
 
-                /*
-                 * Estamos somente lendo esse registro.
-                 */
                 .AsNoTracking()
 
                 .Where(
@@ -588,24 +627,24 @@ namespace ProjetoTerapia.Pages
                         emailNormalizado
                 )
 
-                /*
-                 * Caso existam registros antigos duplicados,
-                 * priorizamos o perfil mais completo.
-                 */
                 .OrderByDescending(
-                    c => c.PerfilCompleto
+                    c =>
+                        c.PerfilCompleto
                 )
 
                 .ThenByDescending(
-                    c => c.Aprovado
+                    c =>
+                        c.Aprovado
                 )
 
                 .ThenByDescending(
-                    c => c.Pago
+                    c =>
+                        c.Pago
                 )
 
                 .ThenByDescending(
-                    c => c.Id
+                    c =>
+                        c.Id
                 )
 
                 .FirstOrDefaultAsync(
@@ -632,7 +671,8 @@ namespace ProjetoTerapia.Pages
 
 
                 var partes =
-                    clinica.SenhaHash
+                    clinica
+                        .SenhaHash
                         .Split('.');
 
 
@@ -674,11 +714,6 @@ namespace ProjetoTerapia.Pages
                     );
 
 
-                /*
-                 * Comparação em tempo constante.
-                 *
-                 * Melhor que comparar strings diretamente.
-                 */
                 return CryptographicOperations
                     .FixedTimeEquals(
                         hashCalculado,
@@ -687,28 +722,18 @@ namespace ProjetoTerapia.Pages
             }
             catch
             {
-                /*
-                 * Se existir algum hash antigo/corrompido,
-                 * não deixamos a aplicação gerar erro 500.
-                 */
-
                 return false;
             }
         }
 
 
         // =====================================================
-        // ESTABELECER SESSÃO DA CLÍNICA
+        // SESSÃO
         // =====================================================
 
         private void LogarClinica(
             Clinica clinica)
         {
-            /*
-             * Evita manter sessões de outros perfis
-             * misturadas no mesmo navegador.
-             */
-
             HttpContext.Session.Clear();
 
 
@@ -718,10 +743,6 @@ namespace ProjetoTerapia.Pages
             );
         }
 
-
-        // =====================================================
-        // LIMPAR LOGIN GOOGLE PENDENTE
-        // =====================================================
 
         private void LimparLoginGooglePendente()
         {
@@ -737,7 +758,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // NORMALIZAR EMAIL
+        // EMAIL
         // =====================================================
 
         private static string NormalizarEmail(

@@ -1,37 +1,279 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var caminhoAtual =
+        Context.Request.Path.Value?.ToLowerInvariant()
+        ?? "/";
+}
+
+<!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
+
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
 
     <title>
-    @(string.IsNullOrWhiteSpace(ViewData["Title"] as string)
-        ? "AlinhaVIDA"
-        : $"{ViewData["Title"]} - AlinhaVIDA")
-</title>
+        @(string.IsNullOrWhiteSpace(ViewData["Title"] as string)
+            ? "AlinhaVIDA"
+            : $"{ViewData["Title"]} - AlinhaVIDA")
+    </title>
+
+    <meta name="theme-color"
+          content="#ffffff" />
+
+    <meta name="description"
+          content="AlinhaVIDA - saúde mental, bem-estar e conexão profissional." />
+
+    <!-- ======================================================
+         PRECONNECT
+    ======================================================= -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <!-- ======================================================
+         FONTES
+    ======================================================= -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <!-- ======================================================
+         ÍCONES
+    ======================================================= -->
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ProjetoTerapia.styles.css" asp-append-version="true" />
-    <link rel="icon" type="image/png" href="~/imagem/logo.png" asp-append-version="true" />
+    <!-- ======================================================
+         BOOTSTRAP
+    ======================================================= -->
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- ======================================================
+         CSS GLOBAL
+    ======================================================= -->
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/ProjetoTerapia.styles.css"
+          asp-append-version="true" />
+
+    <!-- ======================================================
+         FAVICON
+    ======================================================= -->
+
+    <link rel="icon"
+          type="image/png"
+          href="~/imagem/logo.png"
+          asp-append-version="true" />
+
+    <!-- ======================================================
+         CSS CRÍTICO DA LOGO
+
+         Evita aquele efeito em que a imagem aparece gigante
+         antes do CSS terminar de carregar.
+    ======================================================= -->
+
+    <style>
+
+        .av-logo-desktop {
+            width: 285px;
+            height: 78px;
+            object-fit: contain;
+        }
+
+        .av-logo-mobile {
+            width: 150px;
+            height: 56px;
+            object-fit: contain;
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <!-- ======================================================
+         CABEÇALHO GLOBAL
+    ======================================================= -->
+
+    <header class="av-header">
+
+        <div class="av-header-inner">
+
+            <!-- LOGO -->
+
+            <a href="/"
+               class="av-brand"
+               aria-label="Ir para a página inicial do AlinhaVIDA">
+
+                <!-- Desktop -->
+
+                <img src="~/imagem/logodesktop.png"
+                     asp-append-version="true"
+                     alt="AlinhaVIDA"
+                     class="av-logo av-logo-desktop"
+                     width="285"
+                     height="78"
+                     decoding="async" />
+
+                <!-- Mobile -->
+
+                <img src="~/imagem/AlinhaVIDA.png"
+                     asp-append-version="true"
+                     alt="AlinhaVIDA"
+                     class="av-logo av-logo-mobile"
+                     width="150"
+                     height="56"
+                     decoding="async" />
+
+            </a>
+
+            <!-- AÇÕES -->
+
+            <div class="av-header-actions">
+
+                <button type="button"
+                        class="av-btn-voltar"
+                        data-av-voltar
+                        data-fallback-url="/"
+                        aria-label="Voltar para a página anterior">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    <span>
+                        Voltar
+                    </span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- ======================================================
+         CONTEÚDO PRINCIPAL
+    ======================================================= -->
+
+    <main role="main"
+          class="av-main">
+
+        @RenderBody()
+
+    </main>
+
+    <!-- ======================================================
+         RODAPÉ GLOBAL
+    ======================================================= -->
+
+    <footer class="av-footer">
+
+        <div class="av-footer-inner">
+
+            <!-- MARCA -->
+
+            <div class="av-footer-brand">
+
+                <a href="/"
+                   class="av-footer-logo-link"
+                   aria-label="AlinhaVIDA">
+
+                    <img src="~/imagem/logodesktop.png"
+                         asp-append-version="true"
+                         alt="AlinhaVIDA"
+                         class="av-footer-logo"
+                         width="220"
+                         height="60"
+                         loading="lazy"
+                         decoding="async" />
+
+                </a>
+
+                <p>
+                    Alinhe sua mente. Transforme sua vida.
+                </p>
+
+            </div>
+
+            <!-- LINKS -->
+
+            <div class="av-footer-links">
+
+                <a href="/">
+                    Início
+                </a>
+
+                <a href="/Clinicas">
+                    Profissionais
+                </a>
+
+                <a href="/politica-de-privacidade">
+                    Privacidade
+                </a>
+
+                <a href="/termos/profissionais">
+                    Termos
+                </a>
+
+                <a href="/Suporte">
+                    Suporte
+                </a>
+
+            </div>
+
+            <!-- COPYRIGHT -->
+
+            <div class="av-footer-copy">
+
+                <span>
+                    © @DateTime.Now.Year AlinhaVIDA
+                </span>
+
+                <span class="av-footer-separador">
+                    •
+                </span>
+
+                <span>
+                    Todos os direitos reservados
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- ======================================================
+         JAVASCRIPT
+    ======================================================= -->
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
 
-    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false
+    )
 
 </body>
+
 </html>

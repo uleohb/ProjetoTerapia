@@ -18,14 +18,14 @@
                 </span>
 
                 <h1>
-                    Gerencie seus atendimentos
+                    Fortaleça sua presença profissional
                     com tecnologia e credibilidade.
                 </h1>
 
                 <p>
-                    Cadastre sua clínica, conecte-se com novos pacientes,
-                    organize consultas e fortaleça sua presença profissional
-                    em uma plataforma moderna e segura.
+                    Crie sua conta, ative seu plano com 7 dias grátis
+                    e depois complete seu perfil profissional para começar
+                    a utilizar os recursos do AlinhaVIDA.
                 </p>
 
                 <div class="cards-preview">
@@ -73,9 +73,9 @@
             <h2>Cadastro Profissional</h2>
 
             <p class="sub">
-                Crie sua conta profissional e comece
-                a atender pacientes com mais organização,
-                visibilidade e praticidade.
+                Crie sua conta profissional. Na próxima etapa,
+                você poderá ativar seu plano com 7 dias grátis
+                antes de completar o seu perfil.
             </p>
 
             <!-- GOOGLE -->
@@ -83,7 +83,8 @@
                class="btn-google">
 
                 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg"
-                     class="google-icon" />
+                     class="google-icon"
+                     alt="Google" />
 
                 <span>Continuar com Google</span>
 
@@ -123,16 +124,22 @@
                        placeholder="Confirmar senha"
                        required />
 
-                <button type="submit" class="btn-primary">
-                    Criar conta
+                <button type="submit"
+                        class="btn-primary">
+                    Criar conta e continuar
                 </button>
 
-                <input type="hidden" asp-for="CodigoVendedor" />
+                <input type="hidden"
+                       asp-for="CodigoVendedor" />
 
-                @if (!string.IsNullOrWhiteSpace(Model.NomeVendedorAtual))
+                @if (!string.IsNullOrWhiteSpace(
+                    Model.NomeVendedorAtual))
                 {
                     <div class="alerta-vendedor">
-                        Indicação vinculada ao vendedor: <strong>@Model.NomeVendedorAtual</strong>
+                        Indicação vinculada ao vendedor:
+                        <strong>
+                            @Model.NomeVendedorAtual
+                        </strong>
                     </div>
                 }
 
@@ -176,7 +183,6 @@
         padding: 40px;
         background: linear-gradient( 135deg, #06121f, #0b1b2b, #10263a );
     }
-
 
     .auth-wrapper {
         width: 100%;
@@ -251,7 +257,6 @@
         margin-right: 10px;
     }
 
-
     .btn-google {
         display: flex;
         align-items: center;
@@ -325,7 +330,7 @@
         padding: 16px;
         border: none;
         border-radius: 14px;
-        background: linear-gradient(135deg, #7c3aed, #2563eb, #06b6d4);
+        background: linear-gradient( 135deg, #7c3aed, #2563eb, #06b6d4 );
         color: white;
         font-size: 16px;
         font-weight: 600;
@@ -355,7 +360,6 @@
                 text-decoration: underline;
             }
 
-
     .side-image {
         width: 55%;
         position: relative;
@@ -384,20 +388,20 @@
         margin-bottom: 14px;
     }
 
-@@keyframes float {
+    @@keyframes float {
 
-    0% {
-        transform: translateY(0px);
-    }
+        0% {
+            transform: translateY(0px);
+        }
 
-    50% {
-        transform: translateY(-12px);
-    }
+        50% {
+            transform: translateY(-12px);
+        }
 
-    100% {
-        transform: translateY(0px);
+        100% {
+            transform: translateY(0px);
+        }
     }
-}
 
     @@media(max-width: 900px) {
 
@@ -520,5 +524,4 @@
     .icon-card {
         font-size: 28px;
     }
-
 </style>

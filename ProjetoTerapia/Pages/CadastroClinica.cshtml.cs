@@ -40,7 +40,6 @@ namespace ProjetoTerapia.Pages
         // =====================================================
         // GET
         // =====================================================
-
         public IActionResult OnGet(string? vendedor)
         {
             CapturarCodigoVendedor(vendedor);
@@ -50,35 +49,63 @@ namespace ProjetoTerapia.Pages
                     "ClinicaLogada"
                 );
 
-            if (!string.IsNullOrWhiteSpace(id) &&
-                int.TryParse(id, out int clinicaId))
+            if (string.IsNullOrWhiteSpace(id) ||
+                !int.TryParse(
+                    id,
+                    out int clinicaId))
             {
-                var clinica =
-                    _context.Clinicas
-                        .FirstOrDefault(
-                            c => c.Id == clinicaId
-                        );
+                return RedirectToPage(
+                    "/LoginClinica"
+                );
+            }
 
-                if (clinica != null)
-                {
-                    NovaClinica = clinica;
+            var clinica =
+                _context.Clinicas
+                    .FirstOrDefault(
+                        c => c.Id == clinicaId
+                    );
 
-                    if (!string.IsNullOrWhiteSpace(
-                        clinica.Especialidades))
-                    {
-                        EspecialidadesSelecionadas =
-                            clinica.Especialidades
-                                .Split(',')
-                                .Select(
-                                    e => e.Trim()
-                                )
-                                .Where(
-                                    e =>
-                                        !string.IsNullOrWhiteSpace(e)
-                                )
-                                .ToList();
-                    }
-                }
+            if (clinica == null)
+            {
+                return RedirectToPage(
+                    "/LoginClinica"
+                );
+            }
+
+            /*
+             * O preenchimento do perfil só é liberado
+             * depois da ativação do plano.
+             *
+             * Durante os 7 dias gratuitos, Pago fica true
+             * para representar o direito de acesso.
+             */
+            if (!clinica.Pago)
+            {
+                TempData["Erro"] =
+                    "Ative seu plano profissional para liberar o preenchimento do perfil.";
+
+                return RedirectToPage(
+                    "/PagamentoClinica"
+                );
+            }
+
+            NovaClinica =
+                clinica;
+
+            if (!string.IsNullOrWhiteSpace(
+                clinica.Especialidades))
+            {
+                EspecialidadesSelecionadas =
+                    clinica.Especialidades
+                        .Split(',')
+                        .Select(
+                            e => e.Trim()
+                        )
+                        .Where(
+                            e =>
+                                !string.IsNullOrWhiteSpace(e)
+                        )
+                        .ToList();
             }
 
             return Page();
@@ -103,87 +130,60 @@ namespace ProjetoTerapia.Pages
                     "ClinicaLogada"
                 );
 
-            Clinica clinica;
-
-            var editandoPerfil =
-                !string.IsNullOrWhiteSpace(id);
-
-            // =================================================
-            // EDIÇÃO
-            // =================================================
-
-            if (editandoPerfil)
-            {
-                if (!int.TryParse(
+            if (string.IsNullOrWhiteSpace(id) ||
+                !int.TryParse(
                     id,
                     out int clinicaId))
-                {
-                    return RedirectToPage(
-                        "/LoginClinica"
-                    );
-                }
-
-                var clinicaExistente =
-                    _context.Clinicas
-                        .FirstOrDefault(
-                            c => c.Id == clinicaId
-                        );
-
-                if (clinicaExistente == null)
-                {
-                    return RedirectToPage(
-                        "/LoginClinica"
-                    );
-                }
-
-                clinica =
-                    clinicaExistente;
-
-                /*
-                 * Não existe mais aprovação manual.
-                 *
-                 * Mantemos Aprovado = true somente
-                 * por compatibilidade com partes antigas
-                 * do sistema.
-                 */
-                clinica.Aprovado =
-                    true;
-
-                clinica.ClinicaAlteracaoPendente =
-                    false;
-            }
-
-            // =================================================
-            // NOVO CADASTRO
-            // =================================================
-
-            else
             {
-                clinica =
-                    new Clinica
-                    {
-                        /*
-                         * Cadastro liberado automaticamente.
-                         * Não existe mais aprovação manual.
-                         */
-                        Aprovado = true,
-
-                        Pago = false,
-
-                        PerfilCompleto = false,
-
-                        ClinicaAlteracaoPendente =
-                            false
-                    };
-
-                AplicarVendedorNaClinica(
-                    clinica
-                );
-
-                _context.Clinicas.Add(
-                    clinica
+                return RedirectToPage(
+                    "/LoginClinica"
                 );
             }
+
+            var clinica =
+                _context.Clinicas
+                    .FirstOrDefault(
+                        c => c.Id == clinicaId
+                    );
+
+            if (clinica == null)
+            {
+                return RedirectToPage(
+                    "/LoginClinica"
+                );
+            }
+
+            /*
+             * Não permitimos completar ou alterar o perfil
+             * antes da ativação do plano.
+             */
+            if (!clinica.Pago)
+            {
+                TempData["Erro"] =
+                    "Ative seu plano profissional para liberar o preenchimento do perfil.";
+
+                return RedirectToPage(
+                    "/PagamentoClinica"
+                );
+            }
+
+            /*
+             * Precisamos saber se este é o primeiro
+             * preenchimento antes de marcar PerfilCompleto.
+             */
+            var primeiroPreenchimento =
+                !clinica.PerfilCompleto;
+
+            /*
+             * Não existe mais aprovação manual.
+             * Mantemos estes campos somente por
+             * compatibilidade com o banco atual.
+             */
+            clinica.Aprovado =
+                true;
+
+            clinica.ClinicaAlteracaoPendente =
+                false;
 
             // =================================================
             // TIPO DE ATENDIMENTO
@@ -242,13 +242,20 @@ namespace ProjetoTerapia.Pages
             var fotoNova =
                 SalvarFotoRecortada();
 
+            /*
+             * SalvarFotoRecortada pode adicionar um erro
+             * ao ModelState caso a imagem seja inválida.
+             */
+            if (!ModelState.IsValid)
+            {
+                RecarregarEspecialidadesSelecionadas();
+
+                return Page();
+            }
+
             // =================================================
             // SALVAR DIRETAMENTE
             // =================================================
-            //
-            // Não existe mais fluxo de alteração pendente
-            // ou aprovação pelo administrador.
-            //
 
             AtualizarClinicaDireto(
                 clinica,
@@ -256,10 +263,6 @@ namespace ProjetoTerapia.Pages
                 fotoNova
             );
 
-            /*
-             * Garante compatibilidade com qualquer
-             * código antigo que ainda consulte Aprovado.
-             */
             clinica.Aprovado =
                 true;
 
@@ -269,30 +272,21 @@ namespace ProjetoTerapia.Pages
             _context.SaveChanges();
 
             // =================================================
-            // NOVO CADASTRO
+            // PRIMEIRO PREENCHIMENTO
             // =================================================
 
-            if (!editandoPerfil)
+            if (primeiroPreenchimento)
             {
-                HttpContext.Session.Remove(
-                    "PacienteLogado"
-                );
-
-                HttpContext.Session.SetString(
-                    "ClinicaLogada",
-                    clinica.Id.ToString()
-                );
-
                 TempData["Sucesso"] =
-                    "Cadastro concluído. Agora ative seu plano para iniciar os 7 dias grátis.";
+                    "Perfil profissional concluído com sucesso.";
 
                 return RedirectToPage(
-                    "/PagamentoClinica"
+                    "/PainelClinica"
                 );
             }
 
             // =================================================
-            // EDIÇÃO
+            // EDIÇÃO POSTERIOR
             // =================================================
 
             TempData["Sucesso"] =
