@@ -1,8 +1,12 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using ProjetoTerapia.Models;
+using ProjetoTerapia.Services;
+using System;
 using System.Globalization;
+using System.Threading.Tasks;
 
 namespace ProjetoTerapia.Pages
 {
@@ -23,12 +27,9 @@ namespace ProjetoTerapia.Pages
 
         public Clinica? Clinica { get; set; }
 
-
         public int Visualizacoes { get; set; }
 
-
         public int CliquesWhatsapp { get; set; }
-
 
         public double TaxaConversao { get; set; }
 
@@ -51,44 +52,97 @@ namespace ProjetoTerapia.Pages
 
         public int? DiasRestantes { get; set; }
 
-
         public bool PlanoVencido { get; set; }
-
 
         public bool PerfilPublicoAtivo { get; set; }
 
 
+        public PlanoProfissionalTipo TipoPlanoAtual { get; set; } =
+            PlanoProfissionalTipo.Nenhum;
+
+
+        public int NivelPlanoAtual { get; set; }
+
+
+        // =====================================================
+        // ACESSO PRINCIPAL
+        // =====================================================
+
         public bool PlanoLiberado =>
-            Clinica != null &&
-            Clinica.Pago &&
-            !PlanoVencido;
+            PlanoProfissionalAcessoService
+                .PlanoEstaAtivo(
+                    Clinica
+                );
 
 
         /*
-         * O painel é liberado assim que
-         * o plano estiver ativo.
-         *
          * Perfil incompleto NÃO bloqueia
-         * mais o painel.
-         *
-         * O perfil público continua dependendo
-         * de PerfilCompleto.
+         * o painel.
          */
-
         public bool RecursosLiberados =>
             PlanoLiberado;
+
+
+        // =====================================================
+        // RECURSOS DO PLANO
+        // =====================================================
+
+        public bool TemAcesso(
+            RecursoPlanoProfissional recurso)
+        {
+            return PlanoProfissionalAcessoService
+                .TemAcesso(
+                    Clinica,
+                    recurso
+                );
+        }
+
+
+        public bool EstaEmBreve(
+            RecursoPlanoProfissional recurso)
+        {
+            return PlanoProfissionalAcessoService
+                .EstaEmBreve(
+                    Clinica,
+                    recurso
+                );
+        }
+
+
+        public bool EstaBloqueado(
+            RecursoPlanoProfissional recurso)
+        {
+            return PlanoProfissionalAcessoService
+                .EstaBloqueado(
+                    Clinica,
+                    recurso
+                );
+        }
+
+
+        public string TextoDisponibilidade(
+            RecursoPlanoProfissional recurso)
+        {
+            return PlanoProfissionalAcessoService
+                .ObterTextoDisponibilidade(
+                    Clinica,
+                    recurso
+                );
+        }
 
 
         // =====================================================
         // GET
         // =====================================================
 
-        public IActionResult OnGet()
+        public async Task<IActionResult> OnGetAsync()
         {
             var id =
-                HttpContext.Session.GetString(
-                    "ClinicaLogada"
-                );
+                HttpContext
+                    .Session
+                    .GetString(
+                        "ClinicaLogada"
+                    );
 
 
             if (string.IsNullOrWhiteSpace(id) ||
@@ -103,19 +157,25 @@ namespace ProjetoTerapia.Pages
 
 
             Clinica =
-                _context.Clinicas
-                    .FirstOrDefault(
+                await _context
+                    .Clinicas
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(
                         c =>
                             c.Id ==
-                            clinicaId
+                            clinicaId,
+                        HttpContext
+                            .RequestAborted
                     );
 
 
             if (Clinica == null)
             {
-                HttpContext.Session.Remove(
-                    "ClinicaLogada"
-                );
+                HttpContext
+                    .Session
+                    .Remove(
+                        "ClinicaLogada"
+                    );
 
 
                 return RedirectToPage(
@@ -132,7 +192,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // RESUMO DO PAINEL
+        // RESUMO
         // =====================================================
 
         private void CarregarResumo()
@@ -142,6 +202,10 @@ namespace ProjetoTerapia.Pages
                 return;
             }
 
+
+            // =================================================
+            // MÉTRICAS
+            // =================================================
 
             Visualizacoes =
                 Clinica.Visualizacoes;
@@ -153,62 +217,76 @@ namespace ProjetoTerapia.Pages
 
             TaxaConversao =
                 Visualizacoes > 0
-
                     ? Math.Round(
-                        (
-                            CliquesWhatsapp *
-                            100.0
-                        )
+                        CliquesWhatsapp
+                        *
+                        100.0
                         /
                         Visualizacoes,
                         1
                     )
-
                     : 0;
 
 
-            DiasRestantes =
-                null;
+            // =================================================
+            // TIPO DO PLANO
+            // =================================================
+
+            TipoPlanoAtual =
+                PlanoProfissionalAcessoService
+                    .ObterTipoPlano(
+                        Clinica
+                    );
+
+
+            NivelPlanoAtual =
+                PlanoProfissionalAcessoService
+                    .ObterNivelPlano(
+                        Clinica
+                    );
 
 
             PlanoVencido =
-                false;
+                PlanoProfissionalAcessoService
+                    .PlanoEstaVencido(
+                        Clinica
+                    );
 
 
             // =================================================
             // VENCIMENTO
             // =================================================
 
+            DiasRestantes = null;
+
+            DataVencimentoFormatada =
+                "Não informado";
+
+
             if (Clinica.DataVencimento.HasValue)
             {
-                DataVencimentoFormatada =
+                var vencimento =
                     Clinica
                         .DataVencimento
                         .Value
-                        .ToString(
-                            "dd/MM/yyyy"
-                        );
+                        .Date;
+
+
+                DataVencimentoFormatada =
+                    vencimento.ToString(
+                        "dd/MM/yyyy"
+                    );
 
 
                 DiasRestantes =
                     (int)Math.Ceiling(
                         (
-                            Clinica
-                                .DataVencimento
-                                .Value
-                                .Date
-
+                            vencimento
                             -
-
                             DateTime.Today
                         )
                         .TotalDays
                     );
-
-
-                PlanoVencido =
-                    DiasRestantes <
-                    0;
             }
 
 
@@ -217,26 +295,23 @@ namespace ProjetoTerapia.Pages
             // =================================================
 
             PerfilPublicoAtivo =
-                Clinica.Pago &&
-                !PlanoVencido &&
-                Clinica.PerfilCompleto &&
-                Clinica.ExibirPublicamente;
+                PlanoProfissionalAcessoService
+                    .PodeAparecerPublicamente(
+                        Clinica
+                    );
 
 
             // =================================================
-            // PLANO
+            // PLANO / VALOR
             // =================================================
 
-            if (Clinica.Pago)
+            if (PlanoLiberado)
             {
                 NomePlanoPrincipalFormatado =
-                    string.IsNullOrWhiteSpace(
-                        Clinica.NomePlano
-                    )
-
-                        ? "Plano profissional"
-
-                        : Clinica.NomePlano;
+                    PlanoProfissionalAcessoService
+                        .ObterNomePlano(
+                            Clinica
+                        );
 
 
                 if (Clinica.ValorPlano.HasValue)
@@ -254,18 +329,70 @@ namespace ProjetoTerapia.Pages
                 }
                 else
                 {
-                    ValorPlanoFormatado =
-                        "Plano ativo";
+                    var plano =
+                        PlanoProfissionalAcessoService
+                            .ObterPlano(
+                                Clinica
+                            );
+
+
+                    if (plano != null)
+                    {
+                        ValorPlanoFormatado =
+                            plano
+                                .ValorAnual
+                                .ToString(
+                                    "C",
+                                    new CultureInfo(
+                                        "pt-BR"
+                                    )
+                                );
+                    }
+                    else
+                    {
+                        ValorPlanoFormatado =
+                            "Plano ativo";
+                    }
                 }
             }
             else
             {
-                NomePlanoPrincipalFormatado =
-                    "Nenhum plano ativo";
+                if (
+                    Clinica.Pago
+                    &&
+                    PlanoVencido
+                )
+                {
+                    NomePlanoPrincipalFormatado =
+                        string.IsNullOrWhiteSpace(
+                            Clinica.NomePlano
+                        )
+                            ? "Plano profissional"
+                            : Clinica.NomePlano;
 
 
-                ValorPlanoFormatado =
-                    "Escolha um plano";
+                    ValorPlanoFormatado =
+                        Clinica.ValorPlano.HasValue
+                            ? Clinica
+                                .ValorPlano
+                                .Value
+                                .ToString(
+                                    "C",
+                                    new CultureInfo(
+                                        "pt-BR"
+                                    )
+                                )
+                            : "Plano vencido";
+                }
+                else
+                {
+                    NomePlanoPrincipalFormatado =
+                        "Nenhum plano ativo";
+
+
+                    ValorPlanoFormatado =
+                        "Escolha um plano";
+                }
             }
 
 

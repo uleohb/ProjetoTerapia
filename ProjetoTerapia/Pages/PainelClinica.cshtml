@@ -1,11 +1,149 @@
 ﻿@page "/profissional/painel"
 @model ProjetoTerapia.Pages.PainelClinicaModel
+@using ProjetoTerapia.Models
 
 @{
     ViewData["Title"] = "Painel profissional";
 
-    var planoLiberado = Model.PlanoLiberado;
-    var recursosLiberados = Model.RecursosLiberados;
+    var planoLiberado =
+        Model.PlanoLiberado;
+
+    var recursosLiberados =
+        Model.RecursosLiberados;
+
+    var podeVerVisualizacoes =
+        Model.TemAcesso(
+            RecursoPlanoProfissional.RelatorioVisualizacoes
+        );
+
+    var podeVerContatos =
+        Model.TemAcesso(
+            RecursoPlanoProfissional.RelatorioContatos
+        );
+
+    var podeVerConversao =
+        podeVerVisualizacoes
+        &&
+        podeVerContatos;
+
+    var podeUsarVideo =
+        Model.TemAcesso(
+            RecursoPlanoProfissional.VideoApresentacao
+        );
+
+    var galeriaLiberada =
+        Model.TemAcesso(
+            RecursoPlanoProfissional.GaleriaFotos
+        );
+
+    var galeriaEmBreve =
+        Model.EstaEmBreve(
+            RecursoPlanoProfissional.GaleriaFotos
+        );
+
+    var agendaLiberada =
+        Model.TemAcesso(
+            RecursoPlanoProfissional.AgendaInteligente
+        );
+
+    var perfilLiberado =
+        Model.TemAcesso(
+            RecursoPlanoProfissional.PerfilProfissional
+        );
+
+    var recursosResumo =
+        new[]
+        {
+            new
+            {
+                Recurso =
+                    RecursoPlanoProfissional.WhatsApp,
+
+                Icone =
+                    "fa-brands fa-whatsapp",
+
+                Titulo =
+                    "WhatsApp",
+
+                Descricao =
+                    "Contato direto a partir do perfil profissional."
+            },
+
+            new
+            {
+                Recurso =
+                    RecursoPlanoProfissional.CadastroPacientes,
+
+                Icone =
+                    "fa-solid fa-users",
+
+                Titulo =
+                    "Organização de pacientes",
+
+                Descricao =
+                    "Centralize informações e organização dos pacientes."
+            },
+
+            new
+            {
+                Recurso =
+                    RecursoPlanoProfissional.QrCodePersonalizado,
+
+                Icone =
+                    "fa-solid fa-qrcode",
+
+                Titulo =
+                    "QR Code personalizado",
+
+                Descricao =
+                    "Facilite o acesso ao seu perfil profissional."
+            },
+
+            new
+            {
+                Recurso =
+                    RecursoPlanoProfissional.RelatorioVisualizacoes,
+
+                Icone =
+                    "fa-solid fa-chart-column",
+
+                Titulo =
+                    "Relatórios do perfil",
+
+                Descricao =
+                    "Acompanhe visualizações e desempenho do seu perfil."
+            },
+
+            new
+            {
+                Recurso =
+                    RecursoPlanoProfissional.RelatoriosAvancados,
+
+                Icone =
+                    "fa-solid fa-chart-pie",
+
+                Titulo =
+                    "Relatórios avançados",
+
+                Descricao =
+                    "Tenha uma visão mais completa do desempenho profissional."
+            },
+
+            new
+            {
+                Recurso =
+                    RecursoPlanoProfissional.SuportePrioritario,
+
+                Icone =
+                    "fa-solid fa-headset",
+
+                Titulo =
+                    "Suporte prioritário",
+
+                Descricao =
+                    "Atendimento prioritário para profissionais Premium."
+            }
+        };
 }
 
 <div class="painel-page">
@@ -18,22 +156,29 @@
 
                 <div class="topo-esquerda">
 
-                    <img src="/imagem/AlinhaVIDA.png"
-                         class="logo-painel"
-                         alt="AlinhaVIDA"
-                         width="92"
-                         height="64" />
+                    <div class="logo-painel-box">
 
-                    <div>
+                        <img src="/imagem/AlinhaVIDA.png"
+                             class="logo-painel"
+                             alt="AlinhaVIDA" />
+
+                    </div>
+
+                    <div class="topo-identidade">
 
                         <span class="badge-painel">
                             Painel profissional
                         </span>
 
                         <h1>
-                            @(string.IsNullOrWhiteSpace(Model.Clinica.Nome)
+
+                            @(string.IsNullOrWhiteSpace(
+                                Model.Clinica.Nome)
+
                                 ? "Profissional"
+
                                 : Model.Clinica.Nome)
+
                         </h1>
 
                         <p>
@@ -69,7 +214,6 @@
 
             </header>
 
-
             @if (!Model.Clinica.Pago)
             {
                 <section class="alerta status-ativacao">
@@ -91,13 +235,13 @@
                         </h2>
 
                         <p>
-                            Conheça os recursos disponíveis e escolha
-                            o plano que melhor atende sua atuação profissional.
+                            Compare os recursos disponíveis e escolha
+                            o plano que combina melhor com sua atuação.
                         </p>
 
                     </div>
 
-                    <a href="/PagamentoClinica"
+                    <a href="/profissional/planos"
                        class="btn-alerta">
 
                         Escolher plano
@@ -127,8 +271,8 @@
                         </h2>
 
                         <p>
-                            Regularize sua assinatura para voltar
-                            a utilizar os recursos profissionais.
+                            Regularize sua assinatura para continuar
+                            utilizando os recursos profissionais.
                         </p>
 
                     </div>
@@ -163,8 +307,7 @@
                         </h2>
 
                         <p>
-                            Seu painel já está liberado.
-                            Continue configurando sua presença profissional
+                            Continue desenvolvendo sua presença profissional
                             e acompanhe seus resultados pela plataforma.
                         </p>
 
@@ -173,9 +316,11 @@
                 </section>
             }
 
-
-            @if (planoLiberado &&
-                 !Model.Clinica.PerfilCompleto)
+            @if (
+                planoLiberado
+                &&
+                !Model.Clinica.PerfilCompleto
+            )
             {
                 <section class="alerta-perfil">
 
@@ -196,7 +341,6 @@
                         </h2>
 
                         <p>
-                            Seu painel já está liberado.
                             Complete suas informações, especialidades,
                             localização e formas de atendimento para publicar
                             seu perfil profissional.
@@ -214,7 +358,6 @@
                 </section>
             }
 
-
             @if (recursosLiberados)
             {
                 <section class="dashboard-hero">
@@ -230,8 +373,8 @@
                         </h2>
 
                         <p>
-                            Acompanhe visualizações, contatos iniciados,
-                            status do perfil e informações da sua assinatura.
+                            Acompanhe seu perfil, recursos disponíveis
+                            e informações da sua assinatura.
                         </p>
 
                     </div>
@@ -247,86 +390,194 @@
                         </strong>
 
                         <small>
+                            @Model.NomePlanoPrincipalFormatado
+                        </small>
+
+                        <small class="hero-status-linha">
+
                             Perfil público:
+
                             @(Model.PerfilPublicoAtivo
                                 ? "ativo"
                                 : "não ativo")
+
                         </small>
 
                     </div>
 
                 </section>
 
-
                 <section class="kpi-grid">
 
-                    <div class="kpi-card">
+                    @if (podeVerVisualizacoes)
+                    {
+                        <div class="kpi-card">
 
-                        <div class="kpi-icon">
-                            <i class="fa-solid fa-eye"></i>
+                            <div class="kpi-icon">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </div>
+
+                            <span>
+                                Visualizações
+                            </span>
+
+                            <strong>
+                                @Model.Visualizacoes
+                            </strong>
+
+                            <p>
+                                Acessos ao seu perfil público.
+                            </p>
+
                         </div>
+                    }
+                    else
+                    {
+                        <div class="kpi-card recurso-restrito">
 
-                        <span>
-                            Visualizações
-                        </span>
+                            <div class="kpi-icon">
 
-                        <strong>
-                            @Model.Visualizacoes
-                        </strong>
+                                <i class="fa-solid fa-eye"></i>
 
-                        <p>
-                            Acessos ao seu perfil público.
-                        </p>
+                            </div>
 
-                    </div>
+                            <span>
+                                Visualizações
+                            </span>
 
+                            <strong class="valor-bloqueado">
 
-                    <div class="kpi-card">
+                                <i class="fa-solid fa-lock"></i>
 
-                        <div class="kpi-icon">
-                            <i class="fa-brands fa-whatsapp"></i>
+                            </strong>
+
+                            <p>
+
+                                @Model.TextoDisponibilidade(
+                                    RecursoPlanoProfissional
+                                        .RelatorioVisualizacoes
+                                )
+
+                            </p>
+
                         </div>
+                    }
 
-                        <span>
-                            Contatos iniciados
-                        </span>
+                    @if (podeVerContatos)
+                    {
+                        <div class="kpi-card">
 
-                        <strong>
-                            @Model.CliquesWhatsapp
-                        </strong>
+                            <div class="kpi-icon">
 
-                        <p>
-                            Contatos iniciados pelo seu perfil.
-                        </p>
+                                <i class="fa-brands fa-whatsapp"></i>
 
-                    </div>
+                            </div>
 
+                            <span>
+                                Contatos iniciados
+                            </span>
 
-                    <div class="kpi-card">
+                            <strong>
+                                @Model.CliquesWhatsapp
+                            </strong>
 
-                        <div class="kpi-icon">
-                            <i class="fa-solid fa-chart-line"></i>
+                            <p>
+                                Contatos iniciados pelo seu perfil.
+                            </p>
+
                         </div>
+                    }
+                    else
+                    {
+                        <div class="kpi-card recurso-restrito">
 
-                        <span>
-                            Conversão
-                        </span>
+                            <div class="kpi-icon">
 
-                        <strong>
-                            @Model.TaxaConversao%
-                        </strong>
+                                <i class="fa-brands fa-whatsapp"></i>
 
-                        <p>
-                            Relação entre visualizações e contatos.
-                        </p>
+                            </div>
 
-                    </div>
+                            <span>
+                                Contatos iniciados
+                            </span>
 
+                            <strong class="valor-bloqueado">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                            </strong>
+
+                            <p>
+
+                                @Model.TextoDisponibilidade(
+                                    RecursoPlanoProfissional
+                                        .RelatorioContatos
+                                )
+
+                            </p>
+
+                        </div>
+                    }
+
+                    @if (podeVerConversao)
+                    {
+                        <div class="kpi-card">
+
+                            <div class="kpi-icon">
+
+                                <i class="fa-solid fa-chart-line"></i>
+
+                            </div>
+
+                            <span>
+                                Conversão
+                            </span>
+
+                            <strong>
+                                @Model.TaxaConversao%
+                            </strong>
+
+                            <p>
+                                Relação entre visualizações e contatos.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="kpi-card recurso-restrito">
+
+                            <div class="kpi-icon">
+
+                                <i class="fa-solid fa-chart-line"></i>
+
+                            </div>
+
+                            <span>
+                                Conversão
+                            </span>
+
+                            <strong class="valor-bloqueado">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                            </strong>
+
+                            <p>
+                                Disponível a partir do plano Intermediário.
+                            </p>
+
+                        </div>
+                    }
 
                     <div class="kpi-card">
 
                         <div class="kpi-icon">
+
                             <i class="fa-solid fa-circle-check"></i>
+
                         </div>
 
                         <span>
@@ -334,9 +585,11 @@
                         </span>
 
                         <strong>
+
                             @(Model.PerfilPublicoAtivo
                                 ? "Ativo"
                                 : "Pendente")
+
                         </strong>
 
                         <p>
@@ -347,8 +600,7 @@
 
                 </section>
 
-
-                <section class="painel-bloco conteudos-perfil">
+                <section class="painel-bloco">
 
                     <div class="bloco-topo">
 
@@ -363,8 +615,8 @@
                             </h2>
 
                             <p>
-                                Publique imagens e vídeos para enriquecer
-                                seu perfil profissional.
+                                Os recursos de mídia seguem as permissões
+                                do seu plano profissional.
                             </p>
 
                         </div>
@@ -377,62 +629,155 @@
 
                     </div>
 
-
                     <div class="conteudos-acoes">
 
-                        <a href="/profissional/conteudos?novo=Imagem"
-                           class="card-conteudo">
+                        @if (galeriaLiberada)
+                        {
+                            <a href="/profissional/conteudos?novo=Imagem"
+                               class="card-conteudo">
 
-                            <i class="fa-regular fa-image"></i>
+                                <i class="fa-regular fa-image"></i>
 
-                            <strong>
-                                Adicionar post
-                            </strong>
+                                <strong>
+                                    Adicionar imagem
+                                </strong>
 
-                            <span>
-                                Publique uma imagem com título e legenda.
-                            </span>
+                                <span>
+                                    Publique imagens no seu perfil profissional.
+                                </span>
 
-                        </a>
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="card-conteudo recurso-card-bloqueado">
 
+                                <i class="fa-regular fa-image"></i>
 
-                        <a href="/profissional/conteudos?novo=Video"
-                           class="card-conteudo">
+                                <strong>
+                                    Galeria de fotos
+                                </strong>
 
-                            <i class="fa-solid fa-video"></i>
+                                <span>
+                                    Adicione fotos para enriquecer sua apresentação.
+                                </span>
 
-                            <strong>
-                                Adicionar vídeo
-                            </strong>
+                                <div class="
+                                    status-recurso
+                                    @(galeriaEmBreve
+                                        ? "em-breve"
+                                        : "bloqueado")
+                                ">
 
-                            <span>
-                                Apresente seu trabalho por meio de vídeos.
-                            </span>
+                                    <i class="
+                                        fa-solid
+                                        @(galeriaEmBreve
+                                            ? "fa-clock"
+                                            : "fa-lock")
+                                    "></i>
 
-                        </a>
+                                    @Model.TextoDisponibilidade(
+                                        RecursoPlanoProfissional
+                                            .GaleriaFotos
+                                    )
 
+                                </div>
 
-                        <a href="/profissional/conteudos"
-                           class="card-conteudo">
+                            </div>
+                        }
 
-                            <i class="fa-solid fa-list"></i>
+                        @if (podeUsarVideo)
+                        {
+                            <a href="/profissional/conteudos?novo=Video"
+                               class="card-conteudo">
 
-                            <strong>
-                                Gerenciar conteúdos
-                            </strong>
+                                <i class="fa-solid fa-video"></i>
 
-                            <span>
-                                Organize os conteúdos publicados no seu perfil.
-                            </span>
+                                <strong>
+                                    Adicionar vídeo
+                                </strong>
 
-                        </a>
+                                <span>
+                                    Apresente seu trabalho por meio de vídeos.
+                                </span>
+
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="card-conteudo recurso-card-bloqueado">
+
+                                <i class="fa-solid fa-video"></i>
+
+                                <strong>
+                                    Vídeo de apresentação
+                                </strong>
+
+                                <span>
+                                    Apresente seu trabalho por meio de vídeos.
+                                </span>
+
+                                <div class="status-recurso bloqueado">
+
+                                    <i class="fa-solid fa-lock"></i>
+
+                                    @Model.TextoDisponibilidade(
+                                        RecursoPlanoProfissional
+                                            .VideoApresentacao
+                                    )
+
+                                </div>
+
+                            </div>
+                        }
+
+                        @if (galeriaLiberada || podeUsarVideo)
+                        {
+                            <a href="/profissional/conteudos"
+                               class="card-conteudo">
+
+                                <i class="fa-solid fa-list"></i>
+
+                                <strong>
+                                    Gerenciar conteúdos
+                                </strong>
+
+                                <span>
+                                    Organize os conteúdos publicados no seu perfil.
+                                </span>
+
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="card-conteudo recurso-card-bloqueado">
+
+                                <i class="fa-solid fa-list"></i>
+
+                                <strong>
+                                    Gerenciar conteúdos
+                                </strong>
+
+                                <span>
+                                    Os recursos de mídia são liberados conforme o plano.
+                                </span>
+
+                                <div class="status-recurso bloqueado">
+
+                                    <i class="fa-solid fa-lock"></i>
+
+                                    Disponível no Intermediário
+
+                                </div>
+
+                            </div>
+                        }
 
                     </div>
 
                 </section>
 
-
-                <section class="painel-bloco financeiro">
+                <section class="painel-bloco">
 
                     <div class="bloco-topo">
 
@@ -447,7 +792,7 @@
                             </h2>
 
                             <p>
-                                Acompanhe as informações principais
+                                Consulte as principais informações
                                 do seu plano profissional.
                             </p>
 
@@ -460,7 +805,6 @@
                         </div>
 
                     </div>
-
 
                     <div class="financeiro-grid">
 
@@ -476,7 +820,6 @@
 
                         </div>
 
-
                         <div>
 
                             <small>
@@ -489,7 +832,6 @@
 
                         </div>
 
-
                         <div>
 
                             <small>
@@ -497,15 +839,17 @@
                             </small>
 
                             <strong>
+
                                 @(Model.Clinica.DataPagamento.HasValue
-                                    ? Model.Clinica.DataPagamento
+                                    ? Model.Clinica
+                                        .DataPagamento
                                         .Value
                                         .ToString("dd/MM/yyyy")
                                     : "Pendente")
+
                             </strong>
 
                         </div>
-
 
                         <div>
 
@@ -520,7 +864,6 @@
                         </div>
 
                     </div>
-
 
                     <div class="bloco-acoes">
 
@@ -542,7 +885,6 @@
 
                 </section>
 
-
                 <section class="titulo-secao">
 
                     <span>
@@ -554,145 +896,272 @@
                     </h2>
 
                     <p>
-                        Acesse os principais recursos da sua conta profissional.
+                        Acesse os recursos disponíveis na sua conta.
                     </p>
 
                 </section>
 
-
                 <section class="grid-operacional">
 
-                    <a asp-page="/AgendaClinica"
-                       class="card-operacional">
+                    @if (agendaLiberada)
+                    {
+                        <a asp-page="/AgendaClinica"
+                           class="card-operacional">
 
-                        <div class="topo-operacional">
+                            <div class="topo-operacional">
 
-                            <i class="fa-regular fa-calendar"></i>
+                                <i class="fa-regular fa-calendar"></i>
 
-                        </div>
+                            </div>
 
-                        <h3>
-                            Agenda
-                        </h3>
+                            <h3>
+                                Agenda
+                            </h3>
 
-                        <p>
-                            Gerencie consultas, horários disponíveis
-                            e atendimentos.
-                        </p>
+                            <p>
+                                Gerencie consultas, horários disponíveis
+                                e atendimentos.
+                            </p>
 
-                    </a>
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="card-operacional recurso-card-bloqueado">
 
+                            <div class="topo-operacional">
 
-                    <a href="/profissional/perfil"
-                       class="card-operacional">
+                                <i class="fa-regular fa-calendar"></i>
 
-                        <div class="topo-operacional">
+                            </div>
 
-                            <i class="fa-regular fa-id-card"></i>
+                            <h3>
+                                Agenda
+                            </h3>
 
-                        </div>
+                            <p>
+                                Gerencie consultas, horários disponíveis
+                                e atendimentos.
+                            </p>
 
-                        <h3>
-                            Perfil profissional
-                        </h3>
+                            <div class="status-recurso bloqueado">
 
-                        <p>
-                            Visualize seu perfil exatamente como ele aparece
-                            na plataforma.
-                        </p>
+                                <i class="fa-solid fa-lock"></i>
 
-                    </a>
+                                @Model.TextoDisponibilidade(
+                                    RecursoPlanoProfissional
+                                        .AgendaInteligente
+                                )
 
-
-                    <a href="/CadastroClinica"
-                       class="card-operacional">
-
-                        <div class="topo-operacional">
-
-                            <i class="fa-regular fa-pen-to-square"></i>
-
-                        </div>
-
-                        <h3>
-                            Editar informações
-                        </h3>
-
-                        <p>
-                            Atualize especialidades, localização,
-                            contato e demais dados profissionais.
-                        </p>
-
-                    </a>
-
-
-                    <a href="/Clinicas"
-                       class="card-operacional">
-
-                        <div class="topo-operacional">
-
-                            <i class="fa-solid fa-store"></i>
+                            </div>
 
                         </div>
+                    }
 
-                        <h3>
-                            Vitrine pública
-                        </h3>
+                    @if (perfilLiberado)
+                    {
+                        <a href="/profissional/perfil"
+                           class="card-operacional">
 
-                        <p>
-                            Veja os profissionais disponíveis para pacientes
-                            em todo o Brasil.
-                        </p>
+                            <div class="topo-operacional">
 
-                    </a>
+                                <i class="fa-regular fa-id-card"></i>
+
+                            </div>
+
+                            <h3>
+                                Perfil profissional
+                            </h3>
+
+                            <p>
+                                Visualize seu perfil exatamente como ele aparece
+                                na plataforma.
+                            </p>
+
+                        </a>
+
+                        <a href="/CadastroClinica"
+                           class="card-operacional">
+
+                            <div class="topo-operacional">
+
+                                <i class="fa-regular fa-pen-to-square"></i>
+
+                            </div>
+
+                            <h3>
+                                Editar informações
+                            </h3>
+
+                            <p>
+                                Atualize especialidades, localização,
+                                contato e demais dados profissionais.
+                            </p>
+
+                        </a>
+
+                        <a href="/Clinicas"
+                           class="card-operacional">
+
+                            <div class="topo-operacional">
+
+                                <i class="fa-solid fa-globe"></i>
+
+                            </div>
+
+                            <h3>
+                                Vitrine pública
+                            </h3>
+
+                            <p>
+                                Seu perfil pode ser encontrado por pacientes
+                                de diferentes regiões do Brasil.
+                            </p>
+
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="card-operacional recurso-card-bloqueado">
+
+                            <div class="topo-operacional">
+
+                                <i class="fa-regular fa-id-card"></i>
+
+                            </div>
+
+                            <h3>
+                                Perfil profissional
+                            </h3>
+
+                            <p>
+                                Construa sua presença profissional no AlinhaVIDA.
+                            </p>
+
+                            <div class="status-recurso bloqueado">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                                @Model.TextoDisponibilidade(
+                                    RecursoPlanoProfissional
+                                        .PerfilProfissional
+                                )
+
+                            </div>
+
+                        </div>
+                    }
 
                 </section>
 
+                <section class="titulo-secao">
 
-                <section class="presenca-nacional">
+                    <span>
+                        Seu plano
+                    </span>
 
-                    <div class="presenca-icone">
+                    <h2>
+                        Recursos e possibilidades
+                    </h2>
 
-                        <i class="fa-solid fa-earth-americas"></i>
-
-                    </div>
-
-                    <div>
-
-                        <span>
-                            AlinhaVIDA em todo o Brasil
-                        </span>
-
-                        <h2>
-                            Sua atuação não fica limitada a cidades pagas
-                        </h2>
-
-                        <p>
-                            A localização continua importante para que pacientes
-                            encontrem profissionais próximos ou disponíveis para
-                            atendimento online, mas não existe mais cobrança por
-                            cidade adicional.
-                        </p>
-
-                    </div>
+                    <p>
+                        Veja o que já está liberado, o que pertence
+                        a planos superiores e o que ainda está em preparação.
+                    </p>
 
                 </section>
 
+                <section class="recursos-plano-grid">
+
+                    @foreach (var item in recursosResumo)
+                    {
+                        var liberado =
+                            Model.TemAcesso(
+                                item.Recurso
+                            );
+
+                        var emBreve =
+                            Model.EstaEmBreve(
+                                item.Recurso
+                            );
+
+                        <div class="
+                            recurso-plano-card
+                            @(liberado
+                                ? "liberado"
+                                : emBreve
+                                    ? "em-breve"
+                                    : "bloqueado")
+                        ">
+
+                            <div class="recurso-plano-icone">
+
+                                <i class="@item.Icone"></i>
+
+                            </div>
+
+                            <h3>
+                                @item.Titulo
+                            </h3>
+
+                            <p>
+                                @item.Descricao
+                            </p>
+
+                            <div class="
+                                status-recurso
+                                @(liberado
+                                    ? "liberado"
+                                    : emBreve
+                                        ? "em-breve"
+                                        : "bloqueado")
+                            ">
+
+                                @if (liberado)
+                                {
+                                    <i class="fa-solid fa-check"></i>
+                                }
+                                else if (emBreve)
+                                {
+                                    <i class="fa-solid fa-clock"></i>
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-lock"></i>
+                                }
+
+                                @Model.TextoDisponibilidade(
+                                    item.Recurso
+                                )
+
+                            </div>
+
+                        </div>
+                    }
+
+                </section>
 
                 <section class="acoes-dashboard">
 
-                    <a href="/CadastroClinica"
-                       class="btn-dashboard principal">
+                    @if (perfilLiberado)
+                    {
+                        <a href="/CadastroClinica"
+                           class="btn-dashboard principal">
 
-                        Editar perfil
+                            Editar perfil
 
-                    </a>
+                        </a>
+                    }
 
-                    <a asp-page="/AgendaClinica"
-                       class="btn-dashboard secundario">
+                    @if (agendaLiberada)
+                    {
+                        <a asp-page="/AgendaClinica"
+                           class="btn-dashboard secundario">
 
-                        Abrir agenda
+                            Abrir agenda
 
-                    </a>
+                        </a>
+                    }
 
                     <a href="/Suporte"
                        class="btn-dashboard secundario">
@@ -718,7 +1187,7 @@
                         <div class="bloqueio-textos">
 
                             <span>
-                                Prévia do painel profissional
+                                Painel profissional
                             </span>
 
                             @if (!Model.Clinica.Pago)
@@ -728,9 +1197,8 @@
                                 </h2>
 
                                 <p>
-                                    Você pode visualizar uma prévia do painel.
-                                    Os recursos serão liberados após a ativação
-                                    de um plano.
+                                    Escolha seu plano para liberar os recursos
+                                    profissionais do AlinhaVIDA.
                                 </p>
                             }
                             else
@@ -740,15 +1208,14 @@
                                 </h2>
 
                                 <p>
-                                    Regularize seu plano para voltar a utilizar
-                                    os recursos profissionais.
+                                    Regularize seu plano para voltar
+                                    a utilizar seus recursos.
                                 </p>
                             }
 
                         </div>
 
                     </div>
-
 
                     <div class="preview-recursos-grid">
 
@@ -779,7 +1246,6 @@
 
                         </div>
 
-
                         <div class="preview-recurso-card">
 
                             <i class="fa-regular fa-calendar"></i>
@@ -806,7 +1272,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="preview-recurso-card">
 
@@ -835,7 +1300,6 @@
 
                         </div>
 
-
                         <div class="preview-recurso-card">
 
                             <i class="fa-solid fa-layer-group"></i>
@@ -845,7 +1309,7 @@
                             </span>
 
                             <strong>
-                                Divulgue seu trabalho
+                                Apresente seu trabalho
                             </strong>
 
                             <p>
@@ -865,25 +1329,29 @@
 
                     </div>
 
-
                     <div class="bloqueio-acao">
 
                         <div>
 
                             <strong>
+
                                 @(!Model.Clinica.Pago
                                     ? "Escolha o plano ideal para sua atuação"
                                     : "Regularize seu acesso")
+
                             </strong>
 
                             <p>
-                                Na próxima fase, esta página será conectada
-                                aos planos Básico, Intermediário e Premium.
+                                Conheça os planos Básico, Intermediário
+                                e Premium e escolha os recursos que fazem
+                                sentido para sua atuação.
                             </p>
 
                         </div>
 
-                        <a href="/PagamentoClinica"
+                        <a href="@(!Model.Clinica.Pago
+                                ? "/profissional/planos"
+                                : "/PagamentoClinica")"
                            class="btn-desbloquear">
 
                             @(!Model.Clinica.Pago
@@ -925,59 +1393,68 @@
 
 </div>
 
-
 <style>
 
     .painel-page {
-        position: relative;
         min-height: 100vh;
-        padding: 46px 22px 60px;
+        padding: 38px 22px 60px;
+
         background:
             radial-gradient(
                 circle at top left,
-                rgba(14,165,233,.12),
+                rgba(14,165,233,.11),
                 transparent 30%
             ),
             radial-gradient(
                 circle at bottom right,
-                rgba(124,58,237,.10),
+                rgba(124,58,237,.09),
                 transparent 34%
             ),
             #f8fcff;
     }
 
-
     .painel-shell {
-        width: min(1220px, 100%);
+        width: min(1400px, 100%);
         margin: 0 auto;
     }
 
-
     .topo-painel {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto;
         align-items: center;
-        gap: 24px;
-        margin-bottom: 26px;
-        flex-wrap: wrap;
+        gap: 28px;
+        margin-bottom: 25px;
     }
-
 
     .topo-esquerda {
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 310px minmax(0,1fr);
+        align-items: center;
+        gap: 26px;
+    }
+
+    .logo-painel-box {
+        width: 310px;
+        height: 190px;
         display: flex;
         align-items: center;
-        gap: 18px;
-        min-width: 0;
+        justify-content: center;
+        overflow: visible;
     }
-
 
     .logo-painel {
-        width: 92px;
-        height: 64px;
+        width: 275px;
+        height: 175px;
+        display: block;
         object-fit: contain;
-        flex-shrink: 0;
+        transform: scale(1.20);
+        transform-origin: center;
     }
 
+    .topo-identidade {
+        min-width: 0;
+    }
 
     .badge-painel,
     .hero-info > span,
@@ -985,46 +1462,39 @@
     .titulo-secao > span,
     .alerta-conteudo > span,
     .alerta-perfil-conteudo > span,
-    .bloqueio-textos > span,
-    .presenca-nacional span {
-
+    .bloqueio-textos > span {
         display: inline-block;
         color: #0ea5e9;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: .5px;
+        letter-spacing: .4px;
     }
-
 
     .topo-painel h1 {
-        margin: 5px 0 5px;
+        margin: 5px 0;
         color: #334155;
-        font-size: 28px;
+        font-size: 30px;
         line-height: 1.2;
         font-weight: 600;
-        letter-spacing: -.4px;
+        letter-spacing: -.5px;
     }
-
 
     .topo-painel p {
-        max-width: 650px;
+        max-width: 700px;
         margin: 0;
         color: #64748b;
-        font-size: 14px;
+        font-size: 13px;
         line-height: 1.6;
     }
-
 
     .topo-acoes,
     .bloco-acoes,
     .acoes-dashboard {
-
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
     }
-
 
     .btn-topo,
     .btn-alerta,
@@ -1032,40 +1502,27 @@
     .btn-bloco,
     .btn-dashboard,
     .btn-desbloquear {
-
+        min-height: 44px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-
-        min-height: 44px;
-
-        padding: 11px 16px;
-
-        border-radius: 14px;
-
-        text-decoration: none;
-
-        font-size: 13px;
-
+        padding: 10px 16px;
+        border-radius: 13px;
+        font-size: 11px;
         font-weight: 600;
-
-        transition: .2s ease;
+        text-decoration: none;
+        transition: transform .2s ease, box-shadow .2s ease;
     }
-
 
     .btn-topo:hover,
     .btn-alerta:hover,
     .btn-completar:hover,
     .btn-bloco:hover,
     .btn-dashboard:hover,
-    .btn-desbloquear:hover,
-    .card-operacional:hover,
-    .card-conteudo:hover {
-
+    .btn-desbloquear:hover {
         transform: translateY(-2px);
     }
-
 
     .btn-topo.principal,
     .btn-alerta,
@@ -1073,8 +1530,7 @@
     .btn-bloco.principal,
     .btn-dashboard.principal,
     .btn-desbloquear {
-
-        color: white;
+        color: #fff;
 
         background:
             linear-gradient(
@@ -1085,23 +1541,16 @@
 
         box-shadow:
             0 12px 26px
-            rgba(14,165,233,.14);
+            rgba(14,165,233,.13);
     }
-
 
     .btn-topo.secundario,
     .btn-bloco.secundario,
     .btn-dashboard.secundario {
-
         color: #0284c7;
-
-        background: white;
-
-        border:
-            1px solid
-            #dbeafe;
+        background: #fff;
+        border: 1px solid #dbeafe;
     }
-
 
     .alerta,
     .alerta-perfil,
@@ -1110,61 +1559,43 @@
     .painel-bloco,
     .card-operacional,
     .recursos-bloqueados,
-    .presenca-nacional,
     .erro-card {
-
-        background:
-            rgba(255,255,255,.92);
-
         border:
             1px solid
             rgba(226,232,240,.95);
 
+        background:
+            rgba(255,255,255,.93);
+
         box-shadow:
-            0 18px 48px
-            rgba(15,23,42,.06);
-
-        backdrop-filter: blur(14px);
+            0 16px 44px
+            rgba(15,23,42,.05);
     }
-
 
     .alerta,
     .alerta-perfil {
-
         display: flex;
-
         align-items: center;
-
-        gap: 18px;
-
-        padding: 22px;
-
+        gap: 17px;
         margin-bottom: 20px;
-
-        border-radius: 22px;
+        padding: 21px;
+        border-radius: 21px;
     }
-
 
     .alerta-icone,
     .alerta-perfil-icone,
     .kpi-icon,
     .icone-bloco,
-    .topo-operacional,
-    .presenca-icone {
-
-        width: 50px;
-
-        height: 50px;
-
-        min-width: 50px;
+    .topo-operacional {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
 
         display: flex;
-
         align-items: center;
-
         justify-content: center;
 
-        border-radius: 16px;
+        border-radius: 15px;
 
         color: #0ea5e9;
 
@@ -1172,174 +1603,90 @@
             linear-gradient(
                 135deg,
                 rgba(14,165,233,.12),
-                rgba(124,58,237,.10)
+                rgba(124,58,237,.09)
             );
 
-        font-size: 19px;
+        font-size: 17px;
     }
-
 
     .alerta-conteudo,
     .alerta-perfil-conteudo {
-
         flex: 1;
     }
 
-
     .alerta h2,
     .alerta-perfil h2 {
-
-        margin: 5px 0 6px;
-
+        margin: 5px 0;
         color: #334155;
-
-        font-size: 20px;
-
+        font-size: 19px;
         font-weight: 600;
     }
 
-
     .alerta p,
     .alerta-perfil p {
-
         margin: 0;
-
         color: #64748b;
-
-        font-size: 13px;
-
+        font-size: 12px;
         line-height: 1.6;
     }
-
 
     .status-ativacao {
         border-color: #bfdbfe;
     }
 
-
     .status-ativo {
         border-color: #bbf7d0;
     }
-
 
     .status-vencido {
         border-color: #fecaca;
     }
 
-
     .status-vencido .alerta-icone {
-
         color: #dc2626;
-
         background: #fee2e2;
     }
 
-
     .alerta-perfil {
-
         border-color: #ddd6fe;
 
         background:
             linear-gradient(
                 135deg,
-                #ffffff,
+                #fff,
                 #faf8ff
             );
     }
 
-
-    .alerta-perfil-conteudo > span {
-        color: #7c3aed;
-    }
-
-
-    .btn-completar {
-
-        background:
-            linear-gradient(
-                135deg,
-                #7c3aed,
-                #0ea5e9
-            );
-    }
-
-
     .dashboard-hero {
-
         display: grid;
-
-        grid-template-columns:
-            1fr
-            290px;
-
-        gap: 24px;
-
+        grid-template-columns: minmax(0,1fr) 290px;
         align-items: center;
-
-        padding: 28px;
-
+        gap: 24px;
         margin-bottom: 18px;
-
-        border-radius: 26px;
+        padding: 27px;
+        border-radius: 24px;
     }
-
-
-    .hero-info h2,
-    .bloco-topo h2,
-    .titulo-secao h2,
-    .presenca-nacional h2 {
-
-        margin: 6px 0 8px;
-
-        color: #1e293b;
-
-        font-weight: 600;
-
-        letter-spacing: -.35px;
-    }
-
 
     .hero-info h2 {
-        font-size: 30px;
+        margin: 5px 0 7px;
+        color: #1e293b;
+        font-size: 29px;
+        font-weight: 600;
+        letter-spacing: -.4px;
     }
 
-
-    .bloco-topo h2 {
-        font-size: 23px;
-    }
-
-
-    .titulo-secao h2 {
-        font-size: 25px;
-    }
-
-
-    .presenca-nacional h2 {
-        font-size: 22px;
-    }
-
-
-    .hero-info p,
-    .bloco-topo p,
-    .presenca-nacional p {
-
+    .hero-info p {
         margin: 0;
-
         color: #64748b;
-
-        font-size: 13px;
-
+        font-size: 12px;
         line-height: 1.65;
     }
 
-
     .hero-status {
-
-        padding: 20px;
-
-        border-radius: 20px;
-
-        color: white;
+        padding: 19px;
+        border-radius: 19px;
+        color: #fff;
 
         background:
             linear-gradient(
@@ -1349,722 +1696,702 @@
             );
     }
 
-
     .hero-status > span,
     .hero-status small {
-
-        color:
-            rgba(
-                255,
-                255,
-                255,
-                .70
-            );
-
-        font-size: 11px;
+        display: block;
+        color: rgba(255,255,255,.70);
+        font-size: 10px;
     }
 
-
     .hero-status strong {
-
         display: block;
-
-        margin: 8px 0;
-
+        margin: 7px 0;
         color: #86efac;
-
-        font-size: 22px;
-
+        font-size: 21px;
         font-weight: 600;
     }
 
+    .hero-status-linha {
+        margin-top: 4px;
+    }
 
     .kpi-grid {
-
         display: grid;
-
-        grid-template-columns:
-            repeat(
-                4,
-                1fr
-            );
-
-        gap: 14px;
-
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 13px;
         margin-bottom: 18px;
     }
 
-
     .kpi-card {
-
-        padding: 20px;
-
-        border-radius: 22px;
+        padding: 18px;
+        border-radius: 19px;
     }
-
 
     .kpi-card > span {
-
         display: block;
-
+        margin-top: 13px;
         color: #64748b;
-
-        font-size: 11px;
-
-        font-weight: 600;
-
-        text-transform: uppercase;
+        font-size: 9px;
+        font-weight: 500;
     }
-
 
     .kpi-card > strong {
-
         display: block;
-
-        margin: 7px 0;
-
+        margin: 3px 0 5px;
         color: #1e293b;
-
-        font-size: 28px;
-
+        font-size: 26px;
         font-weight: 600;
     }
 
-
     .kpi-card > p {
-
         margin: 0;
-
-        color: #64748b;
-
-        font-size: 12px;
-
+        color: #94a3b8;
+        font-size: 9px;
         line-height: 1.5;
     }
 
-
-    .painel-bloco {
-
-        padding: 26px;
-
-        margin-bottom: 18px;
-
-        border-radius: 24px;
-    }
-
-
-    .bloco-topo {
-
-        display: flex;
-
-        justify-content: space-between;
-
-        align-items: flex-start;
-
-        gap: 18px;
-
-        margin-bottom: 18px;
-    }
-
-
-    .conteudos-acoes {
-
-        display: grid;
-
-        grid-template-columns:
-            repeat(
-                3,
-                1fr
+    .recurso-restrito {
+        background:
+            linear-gradient(
+                135deg,
+                rgba(248,250,252,.96),
+                rgba(245,243,255,.86)
             );
-
-        gap: 13px;
     }
 
-
-    .card-conteudo {
-
-        min-width: 0;
-
-        padding: 18px;
-
-        border:
-            1px solid
-            #e2e8f0;
-
-        border-radius: 18px;
-
-        color: inherit;
-
-        background: #f8fafc;
-
-        text-decoration: none;
-
-        transition: .2s ease;
-    }
-
-
-    .card-conteudo > i {
-
-        color: #0ea5e9;
-
-        font-size: 20px;
-    }
-
-
-    .card-conteudo strong {
-
-        display: block;
-
-        margin: 11px 0 5px;
-
-        color: #334155;
-
-        font-size: 14px;
-
-        font-weight: 600;
-    }
-
-
-    .card-conteudo span {
-
-        color: #64748b;
-
-        font-size: 12px;
-
-        line-height: 1.55;
-    }
-
-
-    .financeiro-grid {
-
-        display: grid;
-
-        grid-template-columns:
-            repeat(
-                4,
-                1fr
-            );
-
-        gap: 12px;
-
-        margin-bottom: 18px;
-    }
-
-
-    .financeiro-grid > div {
-
-        padding: 15px;
-
-        border:
-            1px solid
-            #e2e8f0;
-
-        border-radius: 16px;
-
-        background: #f8fafc;
-    }
-
-
-    .financeiro-grid small {
-
-        display: block;
-
-        margin-bottom: 6px;
-
+    .recurso-restrito .kpi-icon {
         color: #94a3b8;
-
-        font-size: 11px;
-
-        font-weight: 600;
-    }
-
-
-    .financeiro-grid strong {
-
-        color: #334155;
-
-        font-size: 13px;
-
-        font-weight: 600;
-    }
-
-
-    .titulo-secao {
-
-        margin:
-            30px
-            0
-            15px;
-    }
-
-
-    .titulo-secao p {
-
-        margin: 0;
-
-        color: #64748b;
-
-        font-size: 13px;
-    }
-
-
-    .grid-operacional {
-
-        display: grid;
-
-        grid-template-columns:
-            repeat(
-                4,
-                1fr
-            );
-
-        gap: 14px;
-
-        margin-bottom: 20px;
-    }
-
-
-    .card-operacional {
-
-        padding: 20px;
-
-        border-radius: 21px;
-
-        color: inherit;
-
-        text-decoration: none;
-
-        transition: .2s ease;
-    }
-
-
-    .card-operacional h3 {
-
-        margin:
-            13px
-            0
-            6px;
-
-        color: #334155;
-
-        font-size: 16px;
-
-        font-weight: 600;
-    }
-
-
-    .card-operacional p {
-
-        margin: 0;
-
-        color: #64748b;
-
-        font-size: 12px;
-
-        line-height: 1.55;
-    }
-
-
-    .presenca-nacional {
-
-        display: flex;
-
-        align-items: flex-start;
-
-        gap: 16px;
-
-        padding: 22px;
-
-        margin-bottom: 20px;
-
-        border-radius: 22px;
-    }
-
-
-    .recursos-bloqueados {
-
-        padding: 26px;
-
-        border-radius: 25px;
-    }
-
-
-    .bloqueio-cabecalho {
-
-        display: flex;
-
-        gap: 16px;
-
-        align-items: flex-start;
-
-        margin-bottom: 18px;
-    }
-
-
-    .bloqueio-icone-principal {
-
-        width: 50px;
-
-        height: 50px;
-
-        min-width: 50px;
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        border-radius: 16px;
-
-        color: #64748b;
-
         background: #f1f5f9;
     }
 
+    .valor-bloqueado {
+        color: #94a3b8 !important;
+        font-size: 20px !important;
+    }
 
-    .bloqueio-textos h2 {
+    .painel-bloco {
+        margin-bottom: 18px;
+        padding: 25px;
+        border-radius: 23px;
+    }
 
-        margin:
-            5px
-            0
-            6px;
+    .bloco-topo {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
 
-        color: #334155;
-
-        font-size: 21px;
-
+    .bloco-topo h2 {
+        margin: 5px 0 6px;
+        color: #1e293b;
+        font-size: 22px;
         font-weight: 600;
     }
 
-
-    .bloqueio-textos p {
-
+    .bloco-topo p {
+        max-width: 650px;
         margin: 0;
-
         color: #64748b;
-
-        font-size: 13px;
-
+        font-size: 11px;
         line-height: 1.6;
     }
 
-
-    .preview-recursos-grid {
-
+    .conteudos-acoes {
         display: grid;
-
-        grid-template-columns:
-            repeat(
-                4,
-                1fr
-            );
-
+        grid-template-columns: repeat(3,minmax(0,1fr));
         gap: 12px;
     }
 
-
-    .preview-recurso-card {
-
+    .card-conteudo {
+        min-width: 0;
         padding: 17px;
-
-        border:
-            1px solid
-            #e2e8f0;
-
-        border-radius: 18px;
-
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        color: inherit;
         background: #f8fafc;
 
-        opacity: .84;
+        transition:
+            transform .2s,
+            border-color .2s,
+            box-shadow .2s;
     }
 
+    .card-conteudo:hover {
+        border-color: #bae6fd;
 
-    .preview-recurso-card > i {
-
-        color: #94a3b8;
-
-        font-size: 18px;
+        box-shadow:
+            0 10px 24px
+            rgba(15,23,42,.05);
     }
 
+    .card-conteudo > i {
+        color: #0ea5e9;
+        font-size: 20px;
+    }
 
-    .preview-recurso-card > span {
-
+    .card-conteudo strong,
+    .card-conteudo span {
         display: block;
-
-        margin:
-            10px
-            0
-            4px;
-
-        color: #64748b;
-
-        font-size: 10px;
-
-        font-weight: 600;
-
-        text-transform: uppercase;
     }
 
-
-    .preview-recurso-card > strong {
-
-        display: block;
-
+    .card-conteudo strong {
+        margin: 11px 0 5px;
         color: #334155;
-
-        font-size: 14px;
-
+        font-size: 13px;
         font-weight: 600;
     }
 
-
-    .preview-recurso-card > p {
-
-        min-height: 55px;
-
-        margin:
-            6px
-            0
-            10px;
-
+    .card-conteudo span {
         color: #64748b;
-
-        font-size: 11px;
-
-        line-height: 1.5;
+        font-size: 10px;
+        line-height: 1.55;
     }
 
-
-    .preview-bloqueado {
-
-        display: inline-flex;
-
-        align-items: center;
-
-        gap: 5px;
-
-        padding:
-            5px
-            8px;
-
-        border-radius: 999px;
-
-        color: #64748b;
-
-        background: #e2e8f0;
-
-        font-size: 9px;
-
-        font-weight: 600;
-    }
-
-
-    .bloqueio-acao {
-
-        display: flex;
-
-        justify-content: space-between;
-
-        align-items: center;
-
-        gap: 18px;
-
-        margin-top: 18px;
-
-        padding: 18px;
-
-        border-radius: 18px;
+    .recurso-card-bloqueado {
+        cursor: default;
+        border-style: dashed;
 
         background:
             linear-gradient(
                 135deg,
-                #eff6ff,
-                #f5f3ff
+                #f8fafc,
+                #faf8ff
             );
-
-        border:
-            1px solid
-            #dbeafe;
     }
 
+    .recurso-card-bloqueado:hover {
+        transform: none;
+        border-color: #e2e8f0;
+        box-shadow: none;
+    }
 
-    .bloqueio-acao strong {
+    .status-recurso {
+        width: fit-content;
 
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+
+        margin-top: 12px;
+
+        padding: 5px 8px;
+
+        border-radius: 999px;
+
+        font-size: 8px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .status-recurso.liberado {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .status-recurso.em-breve {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .status-recurso.bloqueado {
+        color: #64748b;
+        background: #e2e8f0;
+    }
+
+    .financeiro-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .financeiro-grid > div {
+        min-width: 0;
+        padding: 14px;
+        border-radius: 14px;
+        background: #f8fafc;
+    }
+
+    .financeiro-grid small,
+    .financeiro-grid strong {
         display: block;
+    }
 
+    .financeiro-grid small {
         margin-bottom: 4px;
+        color: #94a3b8;
+        font-size: 8px;
+    }
 
+    .financeiro-grid strong {
         color: #334155;
+        font-size: 11px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
 
-        font-size: 14px;
+    .titulo-secao {
+        margin: 30px 0 14px;
+    }
 
+    .titulo-secao h2 {
+        margin: 4px 0;
+        color: #1e293b;
+        font-size: 24px;
         font-weight: 600;
     }
 
-
-    .bloqueio-acao p {
-
+    .titulo-secao p {
         margin: 0;
-
         color: #64748b;
-
         font-size: 11px;
     }
 
-
-    .erro-card {
-
-        padding: 38px 24px;
-
-        border-radius: 24px;
-
-        text-align: center;
+    .grid-operacional {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 13px;
+        margin-bottom: 21px;
     }
 
+    .card-operacional {
+        min-width: 0;
+        padding: 18px;
+        border-radius: 19px;
+        color: inherit;
 
-    .erro-card > i {
-
-        margin-bottom: 12px;
-
-        color: #ef4444;
-
-        font-size: 28px;
+        transition:
+            transform .2s,
+            border-color .2s,
+            box-shadow .2s;
     }
 
+    .card-operacional:hover {
+        border-color: #bae6fd;
 
-    .erro-card h2 {
+        box-shadow:
+            0 16px 34px
+            rgba(15,23,42,.07);
+    }
 
-        margin:
-            0
-            0
-            6px;
-
+    .card-operacional h3 {
+        margin: 12px 0 5px;
         color: #334155;
-
-        font-size: 21px;
-
+        font-size: 15px;
         font-weight: 600;
     }
 
-
-    .erro-card p {
-
+    .card-operacional p {
+        margin: 0;
         color: #64748b;
+        font-size: 10px;
+        line-height: 1.55;
     }
 
+    .recursos-plano-grid {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 13px;
+        margin-bottom: 21px;
+    }
 
-    @@media (max-width: 1000px) {
+    .recurso-plano-card {
+        min-width: 0;
+        padding: 18px;
+
+        border: 1px solid #e2e8f0;
+        border-radius: 19px;
+
+        background: rgba(255,255,255,.93);
+
+        box-shadow:
+            0 12px 30px
+            rgba(15,23,42,.04);
+    }
+
+    .recurso-plano-card.liberado {
+        border-color: #bbf7d0;
+    }
+
+    .recurso-plano-card.em-breve {
+        border-color: #fde68a;
+
+        background:
+            linear-gradient(
+                135deg,
+                #fff,
+                #fffbeb
+            );
+    }
+
+    .recurso-plano-card.bloqueado {
+        background:
+            linear-gradient(
+                135deg,
+                #f8fafc,
+                #faf8ff
+            );
+    }
+
+    .recurso-plano-icone {
+        width: 44px;
+        height: 44px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 14px;
+
+        color: #0ea5e9;
+
+        background:
+            linear-gradient(
+                135deg,
+                rgba(14,165,233,.12),
+                rgba(124,58,237,.09)
+            );
+
+        font-size: 17px;
+    }
+
+    .recurso-plano-card.bloqueado
+    .recurso-plano-icone {
+        color: #94a3b8;
+        background: #f1f5f9;
+    }
+
+    .recurso-plano-card.em-breve
+    .recurso-plano-icone {
+        color: #d97706;
+        background: #fef3c7;
+    }
+
+    .recurso-plano-card h3 {
+        margin: 12px 0 5px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .recurso-plano-card p {
+        min-height: 45px;
+        margin: 0;
+        color: #64748b;
+        font-size: 9px;
+        line-height: 1.55;
+    }
+
+    .recursos-bloqueados {
+        padding: 25px;
+        border-radius: 24px;
+    }
+
+    .bloqueio-cabecalho {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .bloqueio-icone-principal {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 15px;
+
+        color: #7c3aed;
+        background: #ede9fe;
+
+        font-size: 17px;
+    }
+
+    .bloqueio-textos h2 {
+        margin: 5px 0;
+        color: #334155;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .bloqueio-textos p {
+        margin: 0;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .preview-recursos-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 11px;
+        margin-bottom: 18px;
+    }
+
+    .preview-recurso-card {
+        position: relative;
+        min-width: 0;
+        padding: 17px;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        background: #f8fafc;
+    }
+
+    .preview-recurso-card > i {
+        color: #94a3b8;
+        font-size: 18px;
+    }
+
+    .preview-recurso-card > span,
+    .preview-recurso-card > strong {
+        display: block;
+    }
+
+    .preview-recurso-card > span {
+        margin-top: 10px;
+        color: #94a3b8;
+        font-size: 8px;
+        text-transform: uppercase;
+    }
+
+    .preview-recurso-card > strong {
+        margin: 3px 0 5px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .preview-recurso-card > p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 9px;
+        line-height: 1.5;
+    }
+
+    .preview-bloqueado {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 12px;
+        padding: 5px 8px;
+        border-radius: 999px;
+        color: #64748b;
+        background: #e2e8f0;
+        font-size: 8px;
+        font-weight: 500;
+    }
+
+    .bloqueio-acao {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 17px;
+        border-radius: 16px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #f8fafc,
+                #f5f3ff
+            );
+    }
+
+    .bloqueio-acao strong {
+        display: block;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .bloqueio-acao p {
+        max-width: 650px;
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 9px;
+        line-height: 1.55;
+    }
+
+    .acoes-dashboard {
+        margin-top: 20px;
+    }
+
+    .erro-card {
+        max-width: 620px;
+        margin: 40px auto;
+        padding: 34px;
+        border-radius: 22px;
+        text-align: center;
+    }
+
+    .erro-card > i {
+        color: #ef4444;
+        font-size: 30px;
+    }
+
+    .erro-card h2 {
+        margin: 12px 0 6px;
+        color: #334155;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .erro-card p {
+        margin: 0 0 16px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    @@media (max-width: 1100px) {
+
+        .topo-painel {
+            grid-template-columns: 1fr;
+        }
+
+        .topo-esquerda {
+            grid-template-columns: 245px minmax(0,1fr);
+        }
+
+        .logo-painel-box {
+            width: 245px;
+            height: 155px;
+        }
+
+        .logo-painel {
+            width: 220px;
+            height: 145px;
+            transform: scale(1.15);
+        }
+
+        .topo-acoes {
+            justify-content: flex-start;
+        }
 
         .kpi-grid,
         .grid-operacional,
-        .financeiro-grid,
+        .recursos-plano-grid,
         .preview-recursos-grid {
-
-            grid-template-columns:
-                repeat(
-                    2,
-                    1fr
-                );
+            grid-template-columns: repeat(2,minmax(0,1fr));
         }
 
-
         .conteudos-acoes {
-
             grid-template-columns: 1fr;
+        }
+
+        .financeiro-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
         }
     }
 
-
-    @@media (max-width: 760px) {
+    @@media (max-width: 767px) {
 
         .painel-page {
-
-            padding:
-                30px
-                14px
-                46px;
+            padding: 25px 14px 46px;
         }
 
-
-        .dashboard-hero {
-
-            grid-template-columns: 1fr;
+        .topo-painel {
+            display: block;
         }
 
+        .topo-esquerda {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            text-align: center;
+        }
+
+        .logo-painel-box {
+            width: 190px;
+            height: 125px;
+        }
+
+        .logo-painel {
+            width: 175px;
+            height: 115px;
+            transform: scale(1.10);
+        }
+
+        .topo-painel h1 {
+            font-size: 24px;
+        }
+
+        .topo-painel p {
+            font-size: 11px;
+        }
+
+        .topo-acoes {
+            justify-content: center;
+            margin-top: 17px;
+        }
 
         .alerta,
         .alerta-perfil {
-
+            align-items: flex-start;
             flex-wrap: wrap;
         }
 
-
-        .btn-alerta,
-        .btn-completar {
-
+        .alerta .btn-alerta,
+        .alerta-perfil .btn-completar {
             width: 100%;
         }
-    }
 
-
-    @@media (max-width: 560px) {
-
-        .topo-esquerda {
-
-            align-items: flex-start;
-        }
-
-
-        .logo-painel {
-
-            width: 72px;
-
-            height: 52px;
-        }
-
-
-        .topo-painel h1 {
-
-            font-size: 22px;
-        }
-
-
-        .topo-acoes,
-        .acoes-dashboard {
-
-            width: 100%;
-
-            display: grid;
-
+        .dashboard-hero {
             grid-template-columns: 1fr;
+            padding: 20px;
         }
-
 
         .kpi-grid,
         .grid-operacional,
         .financeiro-grid,
-        .preview-recursos-grid {
-
+        .preview-recursos-grid,
+        .recursos-plano-grid {
             grid-template-columns: 1fr;
         }
 
-
         .painel-bloco,
-        .recursos-bloqueados,
-        .dashboard-hero,
-        .presenca-nacional {
-
+        .recursos-bloqueados {
             padding: 19px;
         }
 
-
-        .bloqueio-acao,
-        .presenca-nacional {
-
+        .bloco-topo {
             flex-direction: column;
+        }
 
+        .bloqueio-acao {
+            flex-direction: column;
             align-items: stretch;
+        }
+
+        .btn-desbloquear {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 430px) {
+
+        .topo-acoes {
+            flex-direction: column;
+        }
+
+        .topo-acoes .btn-topo {
+            width: 100%;
+        }
+
+        .logo-painel-box {
+            width: 170px;
+            height: 110px;
+        }
+
+        .logo-painel {
+            width: 158px;
+            height: 103px;
         }
     }
 

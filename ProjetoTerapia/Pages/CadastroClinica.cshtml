@@ -1,447 +1,847 @@
 ﻿@page
 @model ProjetoTerapia.Pages.CadastroClinicaModel
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+@using System
+@using System.Linq
+@using System.Collections.Generic
 
-<div style="margin-bottom:20px;">
-    <a href="/profissional/painel" class="btn-voltar">
-       ← Voltar ao Painel
-    </a>
-</div>
+@{
+    ViewData["Title"] = "Perfil profissional";
 
-<div class="topo-perfil">
+    var especialidadesFixas = new List<string>
+    {
+        "Ansiedade",
+        "Depressão",
+        "Infantil"
+    };
 
-    <img src="/imagem/AlinhaVIDA.png"
-         class="logo-perfil"
-         alt="AlinhaVida" />
+    var especialidadesExtrasSalvas =
+        Model.EspecialidadesSelecionadas
+            .Where(e => !especialidadesFixas.Contains(e))
+            .Take(17)
+            .ToList();
 
-    <div>
+    var nomePlano =
+        !string.IsNullOrWhiteSpace(Model.NovaClinica.NomePlano)
+            ? Model.NovaClinica.NomePlano
+            : Model.NovaClinica.Pago
+                ? "Plano profissional"
+                : "Sem plano ativo";
+}
 
-        <span class="badge-perfil">
-            Perfil Profissional
-        </span>
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
 
-        <h1>Meu Perfil Profissional</h1>
 
-        <p>
-            Atualize suas informações profissionais,
-            especialidades e formas de atendimento.
-        </p>
+<div class="perfil-edicao-page">
 
-    </div>
+    <div class="perfil-edicao-shell">
 
-</div>
+        <!-- =====================================================
+             CABEÇALHO DA PÁGINA
+        ====================================================== -->
 
-<div class="foto-clinica">
+        <section class="perfil-edicao-topo">
 
-    <div class="perfil-dashboard">
+            <div>
 
-        <div class="perfil-card">
-
-            <div class="avatar-clinica">
-
-                @if (!string.IsNullOrEmpty(Model.NovaClinica.FotoPerfil))
-                {
-                    <img src="@Model.NovaClinica.FotoPerfil" />
-                }
-                else
-                {
-                    @(string.IsNullOrEmpty(Model.NovaClinica.Nome)
-                                    ? "A"
-                                    : Model.NovaClinica.Nome.Substring(0, 1).ToUpper())
-                                }
-
-                <label for="foto-upload" class="editar-avatar">
-                    <i class="fa-solid fa-pen"></i>
-                </label>
-
-            </div>
-
-            <div class="perfil-info">
-
-                <h3>
-                    @(string.IsNullOrEmpty(Model.NovaClinica.Nome)
-                                        ? "Perfil Profissional"
-                                        : Model.NovaClinica.Nome)
-                </h3>
-
-                <span>
-                    @(Model.NovaClinica.Aprovado
-                                        ? "Perfil Aprovado"
-                                        : "Aguardando Aprovação")
+                <span class="perfil-edicao-badge">
+                    Perfil profissional
                 </span>
 
+                <h1>
+                    Organize suas informações profissionais
+                </h1>
+
+                <p>
+                    Mantenha seus dados, especialidades,
+                    localização e formas de atendimento atualizados.
+                </p>
+
             </div>
 
-        </div>
+        </section>
 
-        <div class="stats-card">
 
-            <div class="stat-item">
-                <span>Plano</span>
+        <!-- =====================================================
+             RESUMO
+        ====================================================== -->
 
-                <strong class="@(Model.NovaClinica.Pago ? "plano-ativo" : "plano-pendente")">
-                    @(Model.NovaClinica.Pago ? "Profissional" : "Pendente")
-                </strong>
+        <section class="perfil-resumo">
+
+            <div class="perfil-resumo-identidade">
+
+                <div class="avatar-clinica">
+
+                    @if (!string.IsNullOrWhiteSpace(
+                        Model.NovaClinica.FotoPerfil))
+                    {
+                        <img src="@Model.NovaClinica.FotoPerfil"
+                             alt="Foto profissional" />
+                    }
+                    else
+                    {
+                        @(string.IsNullOrWhiteSpace(
+                            Model.NovaClinica.Nome)
+
+                            ? "A"
+
+                            : Model.NovaClinica
+                                .Nome
+                                .Substring(0, 1)
+                                .ToUpper())
+                    }
+
+                    <label for="foto-upload"
+                           class="editar-avatar"
+                           title="Alterar foto">
+
+                        <i class="fa-solid fa-pen"></i>
+
+                    </label>
+
+                </div>
+
+
+                <div class="perfil-resumo-texto">
+
+                    <span>
+                        Seu perfil
+                    </span>
+
+                    <h2>
+                        @(string.IsNullOrWhiteSpace(
+                            Model.NovaClinica.Nome)
+
+                            ? "Profissional"
+
+                            : Model.NovaClinica.Nome)
+                    </h2>
+
+                    <p>
+                        @(Model.NovaClinica.PerfilCompleto
+                            ? "Perfil preenchido"
+                            : "Complete suas informações")
+                    </p>
+
+                </div>
+
             </div>
 
-            <div class="stat-item">
-                <span>Início</span>
-                <strong>
-                    @(Model.NovaClinica.DataPagamento?.ToString("dd/MM/yyyy") ?? "--/--/----")
-                </strong>
+
+            <div class="perfil-resumo-status">
+
+                <div>
+
+                    <span>
+                        Plano
+                    </span>
+
+                    <strong>
+                        @nomePlano
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Início
+                    </span>
+
+                    <strong>
+                        @(Model.NovaClinica
+                            .DataPagamento?
+                            .ToString("dd/MM/yyyy")
+                            ?? "--/--/----")
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Vencimento
+                    </span>
+
+                    <strong>
+                        @(Model.NovaClinica
+                            .DataVencimento?
+                            .ToString("dd/MM/yyyy")
+                            ?? "--/--/----")
+                    </strong>
+
+                </div>
+
             </div>
 
-            <div class="stat-item">
-                <span>Vencimento</span>
-                <strong>
-                    @(Model.NovaClinica.DataVencimento?.ToString("dd/MM/yyyy") ?? "--/--/----")
-                </strong>
-            </div>
+        </section>
 
-        </div>
-
-    </div>
-
-</div>
-
-<div class="container-cadastro">
-
-    <div class="card-cadastro">
 
         @if (TempData["Sucesso"] != null)
         {
-            <div class="alerta-sucesso">
-                @TempData["Sucesso"]
+            <div class="perfil-alerta-sucesso">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                <span>
+                    @TempData["Sucesso"]
+                </span>
+
             </div>
         }
 
-        @if (Model.NovaClinica.ClinicaAlteracaoPendente)
-        {
-            <div class="aviso-analise">
-                Suas alterações estão em análise pela nossa equipe.
-            </div>
-        }
 
-        <h3>Cadastro Profissional</h3>
+        <!-- =====================================================
+             FORMULÁRIO
+        ====================================================== -->
 
-        <p class="subtexto">
-            Preencha suas informações para análise e aprovação da plataforma.
-        </p>
+        <form method="post"
+              enctype="multipart/form-data"
+              class="perfil-form">
 
-        <form method="post" enctype="multipart/form-data">
+            <input type="hidden"
+                   asp-for="CodigoVendedor" />
 
-            <input type="hidden" asp-for="CodigoVendedor" />
 
             <input type="file"
                    id="foto-upload"
                    accept="image/*"
                    style="display:none;" />
 
+
             <input type="hidden"
                    id="fotoFinal"
                    name="FotoFinal" />
 
-            <div id="modalFoto" class="modal-foto">
 
-                <div class="modal-conteudo">
+            <!-- =================================================
+                 ERROS
+            ================================================== -->
 
-                    <h3>Ajuste sua foto</h3>
+            <div asp-validation-summary="All"
+                 class="perfil-validacao"></div>
 
-                    <div class="area-crop">
-                        <img id="imagemCrop" />
-                    </div>
 
-                    <button type="button"
-                            id="confirmarFoto"
-                            class="btn-cadastrar">
-                        Usar esta foto
-                    </button>
+            <!-- =================================================
+                 LINHA 1
+            ================================================== -->
+
+            <div class="row g-4">
+
+                <!-- IDENTIDADE -->
+
+                <div class="col-xl-7">
+
+                    <section class="form-section h-100">
+
+                        <div class="form-section-title">
+
+                            <div class="form-section-icon">
+
+                                <i class="fa-regular fa-user"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Apresentação
+                                </span>
+
+                                <h2>
+                                    Informações profissionais
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label asp-for="NovaClinica.Nome">
+                                Nome da clínica ou profissional
+                            </label>
+
+                            <input type="text"
+                                   asp-for="NovaClinica.Nome"
+                                   required />
+
+                            <span asp-validation-for="NovaClinica.Nome"
+                                  class="campo-erro"></span>
+
+                        </div>
+
+
+                        <div class="campo campo-sem-margem">
+
+                            <label asp-for="NovaClinica.Descricao">
+                                Descrição profissional
+                            </label>
+
+                            <textarea asp-for="NovaClinica.Descricao"
+                                      maxlength="1000"
+                                      rows="6"
+                                      placeholder="Conte brevemente sobre sua atuação, experiência e forma de atendimento."
+                                      required></textarea>
+
+                            <small>
+                                Máximo de 1000 caracteres.
+                            </small>
+
+                            <span asp-validation-for="NovaClinica.Descricao"
+                                  class="campo-erro"></span>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- DADOS PROFISSIONAIS -->
+
+                <div class="col-xl-5">
+
+                    <section class="form-section h-100">
+
+                        <div class="form-section-title">
+
+                            <div class="form-section-icon">
+
+                                <i class="fa-regular fa-id-card"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Identificação
+                                </span>
+
+                                <h2>
+                                    Dados profissionais
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label asp-for="NovaClinica.Documento">
+                                Registro profissional
+                            </label>
+
+                            <input asp-for="NovaClinica.Documento"
+                                   placeholder="Ex: CRP 00/000000" />
+
+                            <small>
+                                CRP, CRM ou outro registro aplicável.
+                            </small>
+
+                        </div>
+
+
+                        <div class="campo campo-sem-margem">
+
+                            <label asp-for="NovaClinica.CPF">
+                                CPF
+                            </label>
+
+                            <input type="text"
+                                   asp-for="NovaClinica.CPF"
+                                   inputmode="numeric"
+                                   placeholder="000.000.000-00"
+                                   required />
+
+                            <span asp-validation-for="NovaClinica.CPF"
+                                  class="campo-erro"></span>
+
+                        </div>
+
+                    </section>
 
                 </div>
 
             </div>
 
-            <div class="campo">
-                <label>Nome da clínica ou profissional</label>
 
-                <input type="text"
-                       asp-for="NovaClinica.Nome"
-                       required />
+            <!-- =================================================
+                 LINHA 2
+            ================================================== -->
 
-                <span asp-validation-for="NovaClinica.Nome" class="campo-erro"></span>
-            </div>
+            <div class="row g-4 mt-0">
 
-            <div class="campo">
-                <label>Descrição profissional</label>
+                <!-- LOCALIZAÇÃO -->
 
-                <textarea asp-for="NovaClinica.Descricao"
-                          maxlength="1000"
-                          required></textarea>
+                <div class="col-xl-7">
 
-                <span asp-validation-for="NovaClinica.Descricao" class="campo-erro"></span>
+                    <section class="form-section h-100">
 
-                <small>Máximo de 1000 caracteres</small>
-            </div>
+                        <div class="form-section-title">
 
-            <div class="campo">
-                <label>CEP</label>
+                            <div class="form-section-icon">
 
-                <input type="text"
-                       id="cep"
-                       asp-for="NovaClinica.CEP"
-                       required />
+                                <i class="fa-solid fa-location-dot"></i>
 
-                <span asp-validation-for="NovaClinica.CEP" class="campo-erro"></span>
-            </div>
+                            </div>
 
-            <div class="campo">
-                <label>Cidade principal de atendimento</label>
+                            <div>
 
-                <input type="text"
-                       asp-for="NovaClinica.Cidade"
-                       id="cidadeClinica"
-                       list="listaCidades"
-                       placeholder="Ex: Osasco"
-                       required />
+                                <span>
+                                    Localização
+                                </span>
 
-                <span asp-validation-for="NovaClinica.Cidade" class="campo-erro"></span>
+                                <h2>
+                                    Onde você atende
+                                </h2>
 
-                <datalist id="listaCidades">
-                    <option value="São Paulo"></option>
-                    <option value="Osasco"></option>
-                    <option value="Barueri"></option>
-                    <option value="Carapicuíba"></option>
-                    <option value="Cotia"></option>
-                    <option value="Taboão da Serra"></option>
-                    <option value="Embu das Artes"></option>
-                    <option value="Itapevi"></option>
-                    <option value="Jandira"></option>
-                    <option value="Santana de Parnaíba"></option>
-                    <option value="Guarulhos"></option>
-                    <option value="Santo André"></option>
-                    <option value="São Bernardo do Campo"></option>
-                    <option value="São Caetano do Sul"></option>
-                    <option value="Diadema"></option>
-                    <option value="Mauá"></option>
-                    <option value="Ribeirão Pires"></option>
-                    <option value="Mogi das Cruzes"></option>
-                    <option value="Suzano"></option>
-                    <option value="Poá"></option>
-                    <option value="Itaquaquecetuba"></option>
-                    <option value="Santos"></option>
-                    <option value="São Vicente"></option>
-                    <option value="Praia Grande"></option>
-                    <option value="Guarujá"></option>
-                    <option value="Cubatão"></option>
-                    <option value="Itanhaém"></option>
-                    <option value="Mongaguá"></option>
-                    <option value="Peruíbe"></option>
-                </datalist>
+                            </div>
 
-                <small>
-                    Essa será sua cidade principal na vitrine. Ela já fica inclusa no plano profissional.
-                </small>
-            </div>
+                        </div>
 
-            <div class="campo">
-                <label>Endereço</label>
 
-                <input type="text"
-                       asp-for="NovaClinica.Endereco"
-                       required />
+                        <div class="row g-3">
 
-                <span asp-validation-for="NovaClinica.Endereco" class="campo-erro"></span>
-            </div>
+                            <div class="col-md-4">
 
-            <div class="campo">
-                <label>Telefone / WhatsApp</label>
+                                <div class="campo campo-sem-margem">
 
-                <input type="text"
-                       asp-for="NovaClinica.Telefone"
-                       required />
+                                    <label asp-for="NovaClinica.CEP">
+                                        CEP
+                                    </label>
 
-                <span asp-validation-for="NovaClinica.Telefone" class="campo-erro"></span>
-            </div>
+                                    <input type="text"
+                                           id="cep"
+                                           asp-for="NovaClinica.CEP"
+                                           inputmode="numeric"
+                                           placeholder="00000-000"
+                                           required />
 
-            <div class="campo">
-                <label>
-                    Instagram
-                    <span class="opcional">(opcional)</span>
-                </label>
+                                </div>
 
-                <input type="text"
-                       asp-for="NovaClinica.Instagram"
-                       placeholder="@@usuario ou link completo" />
+                            </div>
 
-                <span asp-validation-for="NovaClinica.Instagram" class="campo-erro"></span>
-            </div>
 
-            <div class="campo">
-                <label>
-                    Site/Portfólio
-                    <span class="opcional">(opcional)</span>
-                </label>
+                            <div class="col-md-8">
 
-                <input type="text"
-                       asp-for="NovaClinica.Site"
-                       placeholder="https://..." />
+                                <div class="campo campo-sem-margem">
 
-                <span asp-validation-for="NovaClinica.Site" class="campo-erro"></span>
-            </div>
+                                    <label asp-for="NovaClinica.Cidade">
+                                        Cidade principal
+                                    </label>
 
-            <div class="campo">
-                <label>Registro profissional (CRP, CRM...)</label>
+                                    <input type="text"
+                                           asp-for="NovaClinica.Cidade"
+                                           id="cidadeClinica"
+                                           placeholder="Ex: Osasco"
+                                           required />
 
-                <input type="text"
-                       asp-for="NovaClinica.Documento" />
+                                    <small>
+                                        Cidade principal exibida aos pacientes.
+                                    </small>
 
-                <span asp-validation-for="NovaClinica.Documento" class="campo-erro"></span>
-            </div>
+                                </div>
 
-            <div class="campo">
-                <label>CPF</label>
+                            </div>
 
-                <input type="text"
-                       asp-for="NovaClinica.CPF"
-                       required />
 
-                <span asp-validation-for="NovaClinica.CPF" class="campo-erro"></span>
-            </div>
+                            <div class="col-12">
 
-            @{
-                var especialidadesFixas = new List<string>
-                        {
-                        "Ansiedade",
-                        "Depressão",
-                        "Infantil"
-                        };
+                                <div class="campo campo-sem-margem">
 
-                var especialidadesExtrasSalvas = Model.EspecialidadesSelecionadas
-                .Where(e => !especialidadesFixas.Contains(e))
-                .Take(17)
-                .ToList();
-            }
+                                    <label asp-for="NovaClinica.Endereco">
+                                        Endereço
+                                    </label>
 
-            <div class="campo grupo-opcoes">
+                                    <input type="text"
+                                           asp-for="NovaClinica.Endereco"
+                                           placeholder="Rua, número e bairro"
+                                           required />
 
-                <label class="label-principal">
-                    Especialidades
-                </label>
+                                </div>
 
-                <p class="ajuda-campo">
-                    Selecione as principais especialidades ou adicione outras. Limite máximo: 20 especialidades.
-                </p>
+                            </div>
 
-                <div class="checkbox-grid">
+                        </div>
 
-                    <label class="checkbox-item">
-                        <input type="checkbox"
-                               name="Especialidades"
-                               value="Ansiedade"
-                               @(Model.EspecialidadesSelecionadas.Contains("Ansiedade") ? "checked" : "") />
-                        <span>Ansiedade</span>
-                    </label>
-
-                    <label class="checkbox-item">
-                        <input type="checkbox"
-                               name="Especialidades"
-                               value="Depressão"
-                               @(Model.EspecialidadesSelecionadas.Contains("Depressão") ? "checked" : "") />
-                        <span>Depressão</span>
-                    </label>
-
-                    <label class="checkbox-item">
-                        <input type="checkbox"
-                               name="Especialidades"
-                               value="Infantil"
-                               @(Model.EspecialidadesSelecionadas.Contains("Infantil") ? "checked" : "") />
-                        <span>Infantil</span>
-                    </label>
+                    </section>
 
                 </div>
 
-                <div class="especialidade-extra-box">
 
-                    <label class="label-extra">
-                        Outra especialidade
-                    </label>
+                <!-- CONTATO -->
 
-                    <div class="linha-especialidade-extra">
-                        <input type="text"
-                               id="especialidadeExtraInput"
-                               placeholder="Ex: Burnout, TDAH, Luto, Casal..." />
+                <div class="col-xl-5">
 
-                        <button type="button"
-                                id="btnAdicionarEspecialidade">
-                            Adicionar
-                        </button>
-                    </div>
+                    <section class="form-section h-100">
 
-                    <small>
-                        Adicione uma por vez. O restante pode ser detalhado na descrição profissional.
-                    </small>
+                        <div class="form-section-title">
 
-                    <div id="listaEspecialidadesExtras" class="chips-especialidades">
+                            <div class="form-section-icon">
 
-                        @foreach (var espExtra in especialidadesExtrasSalvas)
-                        {
-                            <span class="chip-especialidade" data-valor="@espExtra">
-                                @espExtra
-                                <button type="button" class="remover-chip">×</button>
-                                <input type="hidden" name="Especialidades" value="@espExtra" />
-                            </span>
-                        }
+                                <i class="fa-regular fa-message"></i>
 
-                    </div>
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Contato
+                                </span>
+
+                                <h2>
+                                    Canais profissionais
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label asp-for="NovaClinica.Telefone">
+                                Telefone / WhatsApp
+                            </label>
+
+                            <input type="text"
+                                   asp-for="NovaClinica.Telefone"
+                                   placeholder="(11) 99999-9999"
+                                   required />
+
+                            <span asp-validation-for="NovaClinica.Telefone"
+                                  class="campo-erro"></span>
+
+                        </div>
+
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6 col-xl-12">
+
+                                <div class="campo">
+
+                                    <label asp-for="NovaClinica.Instagram">
+                                        Instagram
+                                        <span class="opcional">
+                                            opcional
+                                        </span>
+                                    </label>
+
+                                    <input type="text"
+                                           asp-for="NovaClinica.Instagram"
+                                           placeholder="@@usuario" />
+
+                                    <span asp-validation-for="NovaClinica.Instagram"
+                                          class="campo-erro"></span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6 col-xl-12">
+
+                                <div class="campo campo-sem-margem">
+
+                                    <label asp-for="NovaClinica.Site">
+                                        Site / Portfólio
+                                        <span class="opcional">
+                                            opcional
+                                        </span>
+                                    </label>
+
+                                    <input type="text"
+                                           asp-for="NovaClinica.Site"
+                                           placeholder="https://..." />
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
 
                 </div>
 
             </div>
 
-            <div class="campo grupo-opcoes">
 
-                <label class="label-principal">
-                    Tipo de atendimento
-                </label>
+            <!-- =================================================
+                 LINHA 3
+            ================================================== -->
 
-                <div class="checkbox-grid atendimento-grid">
+            <div class="row g-4 mt-0">
 
-                    <label class="checkbox-item">
-                        <input asp-for="NovaClinica.AtendimentoPresencial" />
-                        <span>Presencial</span>
-                    </label>
+                <!-- ESPECIALIDADES -->
 
-                    <label class="checkbox-item">
-                        <input asp-for="NovaClinica.AtendimentoOnline" />
-                        <span>Online</span>
-                    </label>
+                <div class="col-xl-8">
+
+                    <section class="form-section h-100">
+
+                        <div class="form-section-title">
+
+                            <div class="form-section-icon">
+
+                                <i class="fa-solid fa-brain"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Atuação
+                                </span>
+
+                                <h2>
+                                    Especialidades
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="section-help">
+                            Escolha as principais áreas ou adicione outras.
+                            Você pode cadastrar até 20.
+                        </p>
+
+
+                        <div class="especialidades-fixas">
+
+                            <label class="opcao-card">
+
+                                <input type="checkbox"
+                                       name="Especialidades"
+                                       value="Ansiedade"
+                                       @(Model.EspecialidadesSelecionadas.Contains("Ansiedade")
+                                           ? "checked"
+                                           : "") />
+
+                                <span>
+                                    Ansiedade
+                                </span>
+
+                            </label>
+
+
+                            <label class="opcao-card">
+
+                                <input type="checkbox"
+                                       name="Especialidades"
+                                       value="Depressão"
+                                       @(Model.EspecialidadesSelecionadas.Contains("Depressão")
+                                           ? "checked"
+                                           : "") />
+
+                                <span>
+                                    Depressão
+                                </span>
+
+                            </label>
+
+
+                            <label class="opcao-card">
+
+                                <input type="checkbox"
+                                       name="Especialidades"
+                                       value="Infantil"
+                                       @(Model.EspecialidadesSelecionadas.Contains("Infantil")
+                                           ? "checked"
+                                           : "") />
+
+                                <span>
+                                    Infantil
+                                </span>
+
+                            </label>
+
+                        </div>
+
+
+                        <div class="especialidade-extra">
+
+                            <label for="especialidadeExtraInput">
+                                Outra especialidade
+                            </label>
+
+
+                            <div class="especialidade-extra-linha">
+
+                                <input type="text"
+                                       id="especialidadeExtraInput"
+                                       placeholder="Ex: Burnout, TDAH, Luto, Casal..." />
+
+
+                                <button type="button"
+                                        id="btnAdicionarEspecialidade">
+
+                                    <i class="fa-solid fa-plus"></i>
+
+                                    Adicionar
+
+                                </button>
+
+                            </div>
+
+
+                            <div id="listaEspecialidadesExtras"
+                                 class="chips-especialidades">
+
+                                @foreach (var espExtra
+                                    in especialidadesExtrasSalvas)
+                                {
+                                    <span class="chip-especialidade"
+                                          data-valor="@espExtra">
+
+                                        @espExtra
+
+                                        <button type="button"
+                                                class="remover-chip"
+                                                aria-label="Remover especialidade">
+                                            ×
+                                        </button>
+
+                                        <input type="hidden"
+                                               name="Especialidades"
+                                               value="@espExtra" />
+
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- ATENDIMENTO -->
+
+                <div class="col-xl-4">
+
+                    <section class="form-section h-100">
+
+                        <div class="form-section-title">
+
+                            <div class="form-section-icon">
+
+                                <i class="fa-regular fa-calendar-check"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    Atendimento
+                                </span>
+
+                                <h2>
+                                    Modalidade e valor
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="atendimento-opcoes">
+
+                            <label class="opcao-card">
+
+                                <input asp-for="NovaClinica.AtendimentoPresencial" />
+
+                                <span>
+                                    Presencial
+                                </span>
+
+                            </label>
+
+
+                            <label class="opcao-card">
+
+                                <input asp-for="NovaClinica.AtendimentoOnline" />
+
+                                <span>
+                                    Online
+                                </span>
+
+                            </label>
+
+                        </div>
+
+
+                        <div class="campo campo-sem-margem mt-4">
+
+                            <label asp-for="NovaClinica.Valor">
+                                Valor da consulta inicial
+                            </label>
+
+                            <div class="campo-dinheiro">
+
+                                <span>
+                                    R$
+                                </span>
+
+                                <input type="text"
+                                       asp-for="NovaClinica.Valor"
+                                       id="valorConsulta"
+                                       inputmode="decimal"
+                                       required />
+
+                            </div>
+
+                        </div>
+
+                    </section>
 
                 </div>
 
             </div>
 
-            <div class="campo">
-                <label>Valor da consulta inicial (R$)</label>
 
-                <input type="text"
-                       asp-for="NovaClinica.Valor"
-                       id="valorConsulta"
-                       inputmode="decimal"
-                       required />
+            <!-- =================================================
+                 AÇÕES
+            ================================================== -->
 
-                <span asp-validation-for="NovaClinica.Valor" class="campo-erro"></span>
-            </div>
+            <section class="form-actions">
 
-            <button class="btn-cadastrar">
-                @(Model.NovaClinica.PerfilCompleto
-                                ? "Salvar Alterações"
-                                : "Enviar para Análise")
-            </button>
+                <div>
 
-            <div class="aviso-final">
-                Cadastros e alterações passam por análise da nossa equipe antes de serem publicados.
-            </div>
+                    <strong>
+                        Tudo pronto?
+                    </strong>
+
+                    <p>
+                        As alterações são aplicadas diretamente
+                        ao seu perfil profissional.
+                    </p>
+
+                </div>
+
+
+                <button type="submit"
+                        class="btn-salvar-perfil">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    @(Model.NovaClinica.PerfilCompleto
+                        ? "Salvar alterações"
+                        : "Salvar perfil")
+
+                </button>
+
+            </section>
 
         </form>
 
@@ -449,815 +849,1778 @@
 
 </div>
 
+
+<!-- =========================================================
+     MODAL FOTO
+========================================================= -->
+
+<div id="modalFoto"
+     class="foto-modal">
+
+    <div class="foto-modal-card">
+
+        <div class="foto-modal-header">
+
+            <div>
+
+                <span>
+                    Foto profissional
+                </span>
+
+                <h2>
+                    Ajuste sua foto
+                </h2>
+
+            </div>
+
+
+            <button type="button"
+                    id="fecharFoto"
+                    class="foto-fechar">
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="foto-crop-area">
+
+            <img id="imagemCrop"
+                 alt="" />
+
+        </div>
+
+
+        <div class="foto-modal-actions">
+
+            <button type="button"
+                    id="cancelarFoto"
+                    class="btn-foto-cancelar">
+
+                Cancelar
+
+            </button>
+
+
+            <button type="button"
+                    id="confirmarFoto"
+                    class="btn-foto-confirmar">
+
+                Usar esta foto
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 <style>
+
     body {
-        background: radial-gradient(circle at top, rgba(0,194,255,.08), transparent 40%), #f8fafc;
+        background:
+            radial-gradient(
+                circle at top,
+                rgba(14,165,233,.08),
+                transparent 34%
+            ),
+            #f8fbff;
     }
 
-    .container-cadastro {
-        max-width: 850px;
-        margin: 10px auto 40px;
-        padding: 20px;
-    }
 
-    .card-cadastro {
-        background: white;
-        padding: 35px;
-        border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-    }
-
-        .card-cadastro h3 {
-            font-size: 28px;
-            margin-bottom: 10px;
-            color: #0f172a;
-        }
-
-    .subtexto {
-        color: #64748b;
-        margin-bottom: 30px;
-    }
-
-    .campo {
-        margin-bottom: 22px;
-    }
-
-        .campo small {
-            display: block;
-            color: #94a3b8;
-            margin-top: 8px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .campo label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #334155;
-        }
-
-        .campo input,
-        .campo textarea {
-            width: 100%;
-            padding: 15px;
-            border: 1px solid #dbeafe;
-            border-radius: 14px;
-            font-size: 15px;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        .campo textarea {
-            min-height: 130px;
-            resize: vertical;
-        }
-
-            .campo input:focus,
-            .campo textarea:focus {
-                border-color: #009ee3;
-                box-shadow: 0 0 0 4px rgba(0, 158, 227, 0.08);
-            }
-
-    .campo-erro,
-    .field-validation-error {
-        display: block;
-        color: #dc2626;
-        font-size: 13px;
-        font-weight: 500;
-        margin-top: 6px;
-        line-height: 1.4;
-    }
-
-    .field-validation-valid {
-        display: none;
-    }
-
-    .input-validation-error {
-        border-color: #fecaca !important;
-        background: #fffafa !important;
-    }
-
-    .btn-cadastrar {
+    .perfil-edicao-page {
         width: 100%;
-        padding: 16px;
-        border: none;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #00c2ff, #00a3ff);
-        color: white;
-        font-size: 17px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: 0.2s;
+
+        padding: 28px 0 52px;
     }
 
-        .btn-cadastrar:hover {
-            transform: scale(1.01);
-        }
 
-    .aviso-final {
-        margin-top: 18px;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        padding: 14px 16px;
-        border-radius: 14px;
-        color: #1e3a8a;
-        font-size: 13.5px;
-        font-weight: 600;
-        line-height: 1.5;
-    }
+    .perfil-edicao-shell {
+        width: calc(100% - 64px);
 
-    .topo-perfil {
-        max-width: 1100px;
-        margin: 40px auto 20px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
+        max-width: 1540px;
 
-        .topo-perfil h1 {
-            font-size: 42px;
-            font-weight: 700;
-            color: #2563eb;
-        }
-
-    .logo-perfil {
-        width: 340px;
-        margin-bottom: 10px;
-    }
-
-    .badge-perfil {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 6px 14px;
-        border-radius: 999px;
-        background: linear-gradient(135deg, rgba(0,194,255,.18), rgba(99,102,241,.18));
-        color: #2563eb;
-        border: 1px solid rgba(0,194,255,.30);
-        box-shadow: 0 0 15px rgba(0,194,255,.12);
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .topo-perfil p {
-        color: #64748b;
-        max-width: 700px;
-        font-size: 18px;
-        line-height: 1.7;
         margin: 0 auto;
     }
 
-    .foto-clinica {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        margin-bottom: 35px;
+
+    /* =====================================================
+       TOPO
+    ===================================================== */
+
+    .perfil-edicao-topo {
+        margin-bottom: 20px;
     }
 
-    .perfil-dashboard {
-        max-width: 1100px;
-        margin: 25px auto 25px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
+
+    .perfil-edicao-badge {
+        display: inline-flex;
+
+        margin-bottom: 7px;
+
+        padding: 5px 10px;
+
+        border-radius: 999px;
+
+        color: #0369a1;
+
+        background: #e0f2fe;
+
+        font-size: 11px;
+
+        font-weight: 500;
+
+        text-transform: uppercase;
+
+        letter-spacing: .35px;
     }
 
-    .perfil-card {
-        background: white;
-        border-radius: 24px;
-        padding: 25px;
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        box-shadow: 0 20px 40px rgba(15,23,42,.06);
-        border: 1px solid #edf2f7;
-    }
 
-    .avatar-clinica {
-        position: relative;
-        width: 90px;
-        height: 90px;
-        border-radius: 50%;
-        background: linear-gradient(135deg,#2563eb,#0ea5e9);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 34px;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
+    .perfil-edicao-topo h1 {
+        margin: 0;
 
-        .avatar-clinica img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-        }
+        color: #172033;
 
-    .editar-avatar {
-        position: absolute;
-        bottom: -2px;
-        right: -2px;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        background: #ffffff;
-        color: #2563eb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        border: 3px solid white;
-        box-shadow: 0 8px 18px rgba(0,0,0,.18);
-        z-index: 10;
-        transition: .25s;
-    }
+        font-size: clamp(28px, 3vw, 38px);
 
-        .editar-avatar:hover {
-            transform: scale(1.12);
-        }
-
-    .perfil-info h3 {
-        font-size: 18px;
         font-weight: 600;
+
+        letter-spacing: -.7px;
     }
 
-    .perfil-info span {
+
+    .perfil-edicao-topo p {
+        max-width: 720px;
+
+        margin: 8px 0 0;
+
         color: #64748b;
+
         font-size: 14px;
-    }
 
-    .stats-card {
-        background: white;
-        border-radius: 24px;
-        padding: 22px;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-        box-shadow: 0 20px 40px rgba(15,23,42,.06);
-        border: 1px solid #edf2f7;
-    }
-
-    .stat-item {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 18px;
-        padding: 16px;
-        min-width: 0;
-    }
-
-        .stat-item span {
-            display: block;
-            color: #94a3b8;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .stat-item strong {
-            display: block;
-            color: #0f172a;
-            font-size: 16px;
-            line-height: 1.3;
-            word-break: break-word;
-        }
-
-    .plano-ativo {
-        color: #16a34a;
-        font-weight: 700;
-    }
-
-    .plano-pendente {
-        color: #f59e0b;
-        font-weight: 700;
-    }
-
-    .aviso-analise {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-        border-radius: 16px;
-        padding: 14px 18px;
-        margin-bottom: 36px;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.5;
-    }
-
-    .alerta-sucesso {
-        background: #dcfce7;
-        color: #166534;
-        border: 1px solid #bbf7d0;
-        padding: 14px 18px;
-        border-radius: 16px;
-        margin-bottom: 24px;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.5;
-        transition: .4s ease;
-        animation: none;
-    }
-
-    .opcional {
-        color: #94a3b8;
-        font-size: 12px;
-        font-weight: 400;
-    }
-
-    .btn-voltar {
-        display: inline-block;
-        padding: 10px 18px;
-        background: #eff6ff;
-        color: #2563eb;
-        text-decoration: none;
-        border-radius: 12px;
-        font-weight: 600;
-    }
-
-        .btn-voltar:hover {
-            background: #dbeafe;
-        }
-
-    .modal-foto {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,.65);
-        z-index: 9999;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .modal-conteudo {
-        background: white;
-        padding: 30px;
-        border-radius: 25px;
-        width: 450px;
-        max-width: 90%;
-        text-align: center;
-    }
-
-    .area-crop {
-        width: 260px;
-        height: 260px;
-        overflow: hidden;
-        border-radius: 50%;
-        margin: 20px auto;
-        background: #eee;
-    }
-
-        .area-crop img {
-            max-width: 100%;
-        }
-
-    .grupo-opcoes {
-        margin-bottom: 26px;
-    }
-
-    .label-principal {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 700;
-        color: #334155;
-    }
-
-    .ajuda-campo {
-        margin: 0 0 14px;
-        color: #64748b;
-        font-size: 14px;
         line-height: 1.6;
     }
 
-    .checkbox-grid {
+
+    /* =====================================================
+       RESUMO
+    ===================================================== */
+
+    .perfil-resumo {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(420px, .8fr);
+
+        gap: 16px;
+
+        margin-bottom: 22px;
     }
 
-    .campo label.checkbox-item {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 12px;
-        width: 100%;
-        margin: 0;
-        padding: 14px 16px;
-        border-radius: 16px;
-        border: 1px solid #dbeafe;
-        background: #f8fafc;
-        cursor: pointer;
-        transition: .25s;
-    }
 
-        .campo label.checkbox-item:hover {
-            background: #eff6ff;
-            border-color: #0ea5e9;
-        }
+    .perfil-resumo-identidade,
+    .perfil-resumo-status {
+        min-width: 0;
 
-        .campo label.checkbox-item input[type="checkbox"] {
-            width: 20px !important;
-            height: 20px !important;
-            min-width: 20px;
-            margin: 0;
-            padding: 0;
-            accent-color: #0ea5e9;
-        }
-
-        .campo label.checkbox-item span {
-            color: #334155;
-            font-weight: 700;
-            line-height: 1.3;
-        }
-
-    .atendimento-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .especialidade-extra-box {
-        margin-top: 16px;
-        padding: 18px;
-        border-radius: 18px;
-        background: #f8fafc;
         border: 1px solid #e2e8f0;
+
+        border-radius: 18px;
+
+        background: rgba(255,255,255,.9);
     }
 
-    .label-extra {
-        display: block;
-        margin-bottom: 8px;
-        color: #334155;
-        font-weight: 700;
+
+    .perfil-resumo-identidade {
+        display: flex;
+
+        align-items: center;
+
+        gap: 15px;
+
+        padding: 18px 20px;
     }
 
-    .linha-especialidade-extra {
+
+    .avatar-clinica {
+        position: relative;
+
+        width: 76px;
+
+        height: 76px;
+
+        min-width: 76px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        overflow: visible;
+
+        border-radius: 50%;
+
+        color: #fff;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #0ea5e9
+            );
+
+        font-size: 27px;
+
+        font-weight: 600;
+    }
+
+
+    .avatar-clinica > img {
+        width: 100%;
+
+        height: 100%;
+
+        border-radius: 50%;
+
+        object-fit: cover;
+    }
+
+
+    .editar-avatar {
+        position: absolute;
+
+        right: -2px;
+
+        bottom: -2px;
+
+        width: 29px;
+
+        height: 29px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        border: 2px solid #fff;
+
+        border-radius: 50%;
+
+        color: #2563eb;
+
+        background: #fff;
+
+        box-shadow:
+            0 4px 12px
+            rgba(15,23,42,.16);
+
+        cursor: pointer;
+
+        font-size: 10px;
+    }
+
+
+    .perfil-resumo-texto span {
+        color: #0ea5e9;
+
+        font-size: 10px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+
+    .perfil-resumo-texto h2 {
+        margin: 3px 0 2px;
+
+        color: #1e293b;
+
+        font-size: 20px;
+
+        font-weight: 600;
+    }
+
+
+    .perfil-resumo-texto p {
+        margin: 0;
+
+        color: #64748b;
+
+        font-size: 12px;
+    }
+
+
+    .perfil-resumo-status {
         display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 10px;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 8px;
+
+        padding: 10px;
     }
 
-        .linha-especialidade-extra input {
-            width: 100%;
-            padding: 14px;
-            border-radius: 14px;
-            border: 1px solid #dbeafe;
-            outline: none;
-        }
 
-        .linha-especialidade-extra button {
-            border: none;
-            border-radius: 14px;
-            padding: 0 18px;
-            background: linear-gradient(135deg,#14b8a6,#0ea5e9);
-            color: white;
-            font-weight: 800;
-            cursor: pointer;
-        }
+    .perfil-resumo-status > div {
+        min-width: 0;
+
+        padding: 12px;
+
+        border-radius: 13px;
+
+        background: #f8fafc;
+    }
+
+
+    .perfil-resumo-status span,
+    .perfil-resumo-status strong {
+        display: block;
+    }
+
+
+    .perfil-resumo-status span {
+        margin-bottom: 4px;
+
+        color: #94a3b8;
+
+        font-size: 9px;
+
+        font-weight: 400;
+    }
+
+
+    .perfil-resumo-status strong {
+        color: #334155;
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        overflow-wrap: anywhere;
+    }
+
+
+    /* =====================================================
+       FORMULÁRIO
+    ===================================================== */
+
+    .perfil-form {
+        width: 100%;
+    }
+
+
+    .form-section {
+        padding: 22px;
+
+        border: 1px solid #e2e8f0;
+
+        border-radius: 19px;
+
+        background: rgba(255,255,255,.92);
+
+        box-shadow:
+            0 8px 24px
+            rgba(15,23,42,.035);
+    }
+
+
+    .form-section-title {
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin-bottom: 19px;
+    }
+
+
+    .form-section-icon {
+        width: 36px;
+
+        height: 36px;
+
+        min-width: 36px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        border-radius: 11px;
+
+        color: #0284c7;
+
+        background: #e0f2fe;
+
+        font-size: 13px;
+    }
+
+
+    .form-section-title span {
+        display: block;
+
+        color: #94a3b8;
+
+        font-size: 9px;
+
+        font-weight: 500;
+
+        text-transform: uppercase;
+    }
+
+
+    .form-section-title h2 {
+        margin: 2px 0 0;
+
+        color: #334155;
+
+        font-size: 16px;
+
+        font-weight: 600;
+    }
+
+
+    .campo {
+        margin-bottom: 16px;
+    }
+
+
+    .campo-sem-margem {
+        margin-bottom: 0;
+    }
+
+
+    .campo label,
+    .especialidade-extra > label {
+        display: block;
+
+        margin-bottom: 6px;
+
+        color: #475569;
+
+        font-size: 11px;
+
+        font-weight: 500;
+    }
+
+
+    .campo input,
+    .campo textarea,
+    .especialidade-extra input {
+        width: 100%;
+
+        padding: 11px 12px;
+
+        border: 1px solid #dbe3ec;
+
+        border-radius: 11px;
+
+        outline: none;
+
+        color: #334155;
+
+        background: #fff;
+
+        font: inherit;
+
+        font-size: 12px;
+
+        transition:
+            border-color .2s,
+            box-shadow .2s;
+    }
+
+
+    .campo textarea {
+        min-height: 118px;
+
+        resize: vertical;
+    }
+
+
+    .campo input:focus,
+    .campo textarea:focus,
+    .especialidade-extra input:focus {
+        border-color: #38bdf8;
+
+        box-shadow:
+            0 0 0 3px
+            rgba(56,189,248,.09);
+    }
+
+
+    .campo small {
+        display: block;
+
+        margin-top: 5px;
+
+        color: #94a3b8;
+
+        font-size: 9px;
+
+        line-height: 1.5;
+    }
+
+
+    .opcional {
+        color: #94a3b8;
+
+        font-size: 9px;
+
+        font-weight: 400;
+    }
+
+
+    .campo-erro {
+        display: block;
+
+        margin-top: 5px;
+
+        color: #dc2626;
+
+        font-size: 10px;
+
+        font-weight: 500;
+    }
+
+
+    /* =====================================================
+       OPÇÕES
+    ===================================================== */
+
+    .section-help {
+        margin: -6px 0 15px;
+
+        color: #64748b;
+
+        font-size: 10px;
+    }
+
+
+    .especialidades-fixas,
+    .atendimento-opcoes {
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 9px;
+    }
+
+
+    .opcao-card {
+        min-height: 42px;
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        padding: 9px 12px;
+
+        border: 1px solid #dbe3ec;
+
+        border-radius: 11px;
+
+        color: #475569;
+
+        background: #f8fafc;
+
+        font-size: 11px;
+
+        font-weight: 500;
+
+        cursor: pointer;
+    }
+
+
+    .opcao-card input {
+        width: 16px;
+
+        height: 16px;
+
+        margin: 0;
+
+        accent-color: #0ea5e9;
+    }
+
+
+    .especialidade-extra {
+        margin-top: 17px;
+
+        padding-top: 16px;
+
+        border-top: 1px solid #edf2f7;
+    }
+
+
+    .especialidade-extra-linha {
+        display: flex;
+
+        gap: 8px;
+    }
+
+
+    .especialidade-extra-linha input {
+        flex: 1;
+
+        min-width: 0;
+    }
+
+
+    .especialidade-extra-linha button {
+        min-width: 110px;
+
+        border: 0;
+
+        border-radius: 11px;
+
+        color: #fff;
+
+        background:
+            linear-gradient(
+                135deg,
+                #14b8a6,
+                #0ea5e9
+            );
+
+        font-size: 10px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+    }
+
 
     .chips-especialidades {
         display: flex;
+
         flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 14px;
+
+        gap: 7px;
+
+        margin-top: 12px;
     }
+
 
     .chip-especialidade {
         display: inline-flex;
+
         align-items: center;
-        gap: 8px;
-        padding: 9px 12px;
+
+        gap: 6px;
+
+        padding: 7px 9px;
+
         border-radius: 999px;
-        background: #e0f2fe;
+
         color: #0369a1;
-        font-size: 13px;
-        font-weight: 800;
+
+        background: #e0f2fe;
+
+        font-size: 10px;
+
+        font-weight: 500;
     }
 
+
     .remover-chip {
-        width: 22px;
-        height: 22px;
-        border: none;
+        width: 18px;
+
+        height: 18px;
+
+        padding: 0;
+
+        border: 0;
+
         border-radius: 50%;
-        background: white;
+
         color: #0369a1;
-        font-weight: 900;
+
+        background: #fff;
+
+        line-height: 16px;
+
         cursor: pointer;
     }
 
-    @@media(max-width:900px) {
-        .perfil-dashboard
 
-    {
-        grid-template-columns: 1fr;
+    /* =====================================================
+       VALOR
+    ===================================================== */
+
+    .campo-dinheiro {
+        display: flex;
+
+        align-items: stretch;
     }
 
-    .stats-card {
-        grid-template-columns: 1fr;
+
+    .campo-dinheiro > span {
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 0 12px;
+
+        border: 1px solid #dbe3ec;
+
+        border-right: 0;
+
+        border-radius: 11px 0 0 11px;
+
+        color: #64748b;
+
+        background: #f8fafc;
+
+        font-size: 11px;
+    }
+
+
+    .campo-dinheiro input {
+        border-radius: 0 11px 11px 0;
+    }
+
+
+    /* =====================================================
+       AÇÕES
+    ===================================================== */
+
+    .form-actions {
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
         gap: 20px;
+
+        margin-top: 24px;
+
+        padding: 19px 22px;
+
+        border: 1px solid #bae6fd;
+
+        border-radius: 18px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #f8fdff,
+                #f0f9ff
+            );
     }
 
+
+    .form-actions strong {
+        display: block;
+
+        color: #334155;
+
+        font-size: 12px;
+
+        font-weight: 600;
     }
 
-    @@media(max-width:768px) {
-        .topo-perfil h1
 
-    {
-        font-size: 32px;
+    .form-actions p {
+        margin: 3px 0 0;
+
+        color: #64748b;
+
+        font-size: 10px;
     }
 
-    .topo-perfil p {
-        font-size: 15px;
-        padding: 0 15px;
+
+    .btn-salvar-perfil {
+        min-width: 220px;
+
+        min-height: 44px;
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 10px 18px;
+
+        border: 0;
+
+        border-radius: 12px;
+
+        color: #fff;
+
+        background:
+            linear-gradient(
+                135deg,
+                #0ea5e9,
+                #2563eb
+            );
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        cursor: pointer;
     }
 
-    .perfil-card {
-        flex-direction: column;
-        text-align: center;
+
+    /* =====================================================
+       AVISOS
+    ===================================================== */
+
+    .perfil-alerta-sucesso {
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        margin-bottom: 18px;
+
+        padding: 11px 14px;
+
+        border: 1px solid #bbf7d0;
+
+        border-radius: 12px;
+
+        color: #166534;
+
+        background: #f0fdf4;
+
+        font-size: 11px;
     }
 
-    .avatar-clinica {
-        width: 75px;
-        height: 75px;
-        font-size: 28px;
+
+    .perfil-validacao.validation-summary-errors {
+        margin-bottom: 18px;
+
+        padding: 12px 15px;
+
+        border: 1px solid #fecaca;
+
+        border-radius: 12px;
+
+        color: #991b1b;
+
+        background: #fef2f2;
+
+        font-size: 11px;
     }
 
-    .card-cadastro {
+
+    .perfil-validacao.validation-summary-valid {
+        display: none;
+    }
+
+
+    /* =====================================================
+       FOTO
+    ===================================================== */
+
+    .foto-modal {
+        display: none;
+
+        position: fixed;
+
+        inset: 0;
+
+        z-index: 10000;
+
+        align-items: center;
+
+        justify-content: center;
+
         padding: 20px;
+
+        background:
+            rgba(15,23,42,.68);
     }
 
-    .campo input,
-    .campo textarea {
+
+    .foto-modal-card {
+        width: min(460px, 100%);
+
+        padding: 22px;
+
+        border-radius: 20px;
+
+        background: #fff;
+    }
+
+
+    .foto-modal-header {
+        display: flex;
+
+        justify-content: space-between;
+
+        gap: 15px;
+
+        margin-bottom: 14px;
+    }
+
+
+    .foto-modal-header span {
+        color: #0ea5e9;
+
+        font-size: 9px;
+
+        text-transform: uppercase;
+    }
+
+
+    .foto-modal-header h2 {
+        margin: 2px 0 0;
+
+        color: #334155;
+
+        font-size: 18px;
+
+        font-weight: 600;
+    }
+
+
+    .foto-fechar {
+        width: 32px;
+
+        height: 32px;
+
+        border: 0;
+
+        border-radius: 9px;
+
+        color: #64748b;
+
+        background: #f1f5f9;
+
+        cursor: pointer;
+    }
+
+
+    .foto-crop-area {
         width: 100%;
-        box-sizing: border-box;
+
+        height: 330px;
+
+        overflow: hidden;
+
+        border-radius: 15px;
+
+        background: #0f172a;
     }
 
-    .btn-cadastrar {
-        font-size: 16px;
+
+    .foto-crop-area img {
+        display: block;
+
+        max-width: 100%;
     }
 
+
+    .foto-modal-actions {
+        display: flex;
+
+        justify-content: flex-end;
+
+        gap: 8px;
+
+        margin-top: 15px;
     }
 
-    @@media(max-width:650px) {
-        .checkbox-grid, .atendimento-grid
 
-    {
-        grid-template-columns: 1fr;
+    .btn-foto-cancelar,
+    .btn-foto-confirmar {
+        min-height: 40px;
+
+        padding: 8px 14px;
+
+        border: 0;
+
+        border-radius: 10px;
+
+        font-size: 10px;
+
+        font-weight: 600;
+
+        cursor: pointer;
     }
 
-    .linha-especialidade-extra {
-        grid-template-columns: 1fr;
+
+    .btn-foto-cancelar {
+        color: #475569;
+
+        background: #f1f5f9;
     }
 
-        .linha-especialidade-extra button {
-            padding: 14px;
-        }
 
+    .btn-foto-confirmar {
+        color: #fff;
+
+        background: #2563eb;
     }
+
 </style>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 
+
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
 
-        // =====================
-        // SCROLL ATÉ O PRIMEIRO ERRO
-        // =====================
-        const primeiroErro = document.querySelector(".field-validation-error:not(:empty), .campo-erro:not(:empty)");
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
 
-        if (primeiroErro) {
-            setTimeout(function () {
-                primeiroErro.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center"
-                });
-            }, 150);
-        }
+            // =================================================
+            // ELEMENTOS
+            // =================================================
 
-        // =====================
-        // CEP
-        // =====================
-        const cep = document.getElementById("cep");
+            const cep =
+                document.getElementById(
+                    "cep"
+                );
 
-        if (cep) {
-            cep.addEventListener("blur", function () {
-                let valor = this.value.replace(/\D/g, '');
+            const inputFoto =
+                document.getElementById(
+                    "foto-upload"
+                );
 
-                if (valor.length === 8) {
-                    fetch(`https://viacep.com.br/ws/${valor}/json/`)
-                        .then(res => res.json())
-                        .then(data => {
-                            if (!data.erro) {
-                                const campoEndereco = document.querySelector("[name='NovaClinica.Endereco']");
-                                const campoCidade = document.querySelector("[name='NovaClinica.Cidade']");
+            const imagemCrop =
+                document.getElementById(
+                    "imagemCrop"
+                );
+
+            const modalFoto =
+                document.getElementById(
+                    "modalFoto"
+                );
+
+            const confirmarFoto =
+                document.getElementById(
+                    "confirmarFoto"
+                );
+
+            const cancelarFoto =
+                document.getElementById(
+                    "cancelarFoto"
+                );
+
+            const fecharFoto =
+                document.getElementById(
+                    "fecharFoto"
+                );
+
+            const valorInput =
+                document.getElementById(
+                    "valorConsulta"
+                );
+
+            const inputExtra =
+                document.getElementById(
+                    "especialidadeExtraInput"
+                );
+
+            const btnAdicionar =
+                document.getElementById(
+                    "btnAdicionarEspecialidade"
+                );
+
+            const listaExtras =
+                document.getElementById(
+                    "listaEspecialidadesExtras"
+                );
+
+
+            let cropper =
+                null;
+
+
+            // =================================================
+            // CEP
+            // =================================================
+
+            if (cep) {
+
+                cep.addEventListener(
+                    "blur",
+                    function () {
+
+                        const valor =
+                            this.value
+                                .replace(
+                                    /\D/g,
+                                    ""
+                                );
+
+
+                        if (valor.length !== 8) {
+                            return;
+                        }
+
+
+                        fetch(
+                            `https://viacep.com.br/ws/${valor}/json/`
+                        )
+                        .then(
+                            res =>
+                                res.json()
+                        )
+                        .then(
+                            data => {
+
+                                if (data.erro) {
+                                    return;
+                                }
+
+
+                                const campoEndereco =
+                                    document.querySelector(
+                                        "[name='NovaClinica.Endereco']"
+                                    );
+
+
+                                const campoCidade =
+                                    document.querySelector(
+                                        "[name='NovaClinica.Cidade']"
+                                    );
+
 
                                 if (campoEndereco) {
-                                    campoEndereco.value = data.logradouro + ", " + data.bairro;
+
+                                    const enderecoPartes =
+                                        [
+                                            data.logradouro,
+                                            data.bairro
+                                        ]
+                                        .filter(Boolean);
+
+
+                                    campoEndereco.value =
+                                        enderecoPartes.join(
+                                            ", "
+                                        );
+
                                 }
+
 
                                 if (campoCidade) {
-                                    campoCidade.value = data.localidade;
+
+                                    campoCidade.value =
+                                        data.localidade
+                                        ||
+                                        "";
+
                                 }
+
                             }
-                        });
-                }
-            });
-        }
+                        )
+                        .catch(
+                            () => {
+                            }
+                        );
 
-        // =====================
-        // FOTO CROP
-        // =====================
-        let cropper = null;
-
-        const inputFoto = document.getElementById("foto-upload");
-        const imagemCrop = document.getElementById("imagemCrop");
-        const modal = document.getElementById("modalFoto");
-        const confirmar = document.getElementById("confirmarFoto");
-
-        if (inputFoto) {
-            inputFoto.addEventListener("change", function (e) {
-                let arquivo = e.target.files[0];
-
-                if (!arquivo) {
-                    return;
-                }
-
-                let reader = new FileReader();
-
-                reader.onload = function (event) {
-                    imagemCrop.src = event.target.result;
-                    modal.style.display = "flex";
-
-                    if (cropper) {
-                        cropper.destroy();
                     }
+                );
 
-                    cropper = new Cropper(imagemCrop, {
-                        aspectRatio: 1,
-                        viewMode: 1,
-                        dragMode: "move",
-                        autoCropArea: 1,
-                        zoomable: true,
-                        rotatable: true,
-                        scalable: true
-                    });
-                };
-
-                reader.readAsDataURL(arquivo);
-            });
-        }
-
-        if (confirmar) {
-            confirmar.addEventListener("click", function () {
-                if (!cropper) {
-                    return;
-                }
-
-                let canvas = cropper.getCroppedCanvas({
-                    width: 500,
-                    height: 500
-                });
-
-                let imagem = canvas.toDataURL("image/jpeg");
-
-                document.getElementById("fotoFinal").value = imagem;
-
-                document.querySelector(".avatar-clinica").innerHTML = `
-                    <img src="${imagem}" />
-
-                    <label for="foto-upload" class="editar-avatar">
-                        <i class="fa-solid fa-pen"></i>
-                    </label>
-                `;
-
-                modal.style.display = "none";
-            });
-        }
-
-        // =====================
-        // VALOR DINHEIRO
-        // =====================
-        const valorInput = document.getElementById("valorConsulta");
-
-        if (valorInput) {
-            valorInput.addEventListener("input", function () {
-                let valor = this.value.replace(/\D/g, '');
-
-                if (!valor) {
-                    this.value = "";
-                    return;
-                }
-
-                valor = (valor / 100).toFixed(2);
-                valor = valor.replace(".", ",");
-                valor = valor.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-
-                this.value = valor;
-            });
-        }
-
-        // =====================
-        // ESPECIALIDADES EXTRAS
-        // =====================
-        const inputExtra = document.getElementById("especialidadeExtraInput");
-        const btnAdicionar = document.getElementById("btnAdicionarEspecialidade");
-        const listaExtras = document.getElementById("listaEspecialidadesExtras");
-
-        function contarEspecialidades() {
-            return document.querySelectorAll("input[name='Especialidades']:checked").length +
-                document.querySelectorAll("#listaEspecialidadesExtras input[name='Especialidades']").length;
-        }
-
-        function especialidadeJaExiste(valor) {
-            const valorNormalizado = valor.trim().toLowerCase();
-            const existentes = document.querySelectorAll("input[name='Especialidades']");
-
-            for (let i = 0; i < existentes.length; i++) {
-                if (existentes[i].value.trim().toLowerCase() === valorNormalizado) {
-                    return true;
-                }
             }
 
-            return false;
-        }
 
-        function criarChip(valor) {
-            const chip = document.createElement("span");
-            chip.className = "chip-especialidade";
-            chip.dataset.valor = valor;
+            // =================================================
+            // FOTO
+            // =================================================
 
-            chip.innerHTML = `
-                ${valor}
-                <button type="button" class="remover-chip">×</button>
-                <input type="hidden" name="Especialidades" value="${valor}" />
-            `;
+            function fecharModalFoto() {
 
-            listaExtras.appendChild(chip);
-        }
+                if (modalFoto) {
 
-        if (btnAdicionar) {
-            btnAdicionar.addEventListener("click", function () {
-                const valor = inputExtra.value.trim();
+                    modalFoto.style.display =
+                        "none";
 
-                if (!valor) {
-                    return;
                 }
 
-                if (contarEspecialidades() >= 20) {
-                    alert("Você pode cadastrar no máximo 20 especialidades.");
-                    return;
+
+                if (cropper) {
+
+                    cropper.destroy();
+
+                    cropper =
+                        null;
+
                 }
 
-                if (especialidadeJaExiste(valor)) {
-                    alert("Essa especialidade já foi adicionada.");
-                    return;
-                }
-
-                criarChip(valor);
-                inputExtra.value = "";
-                inputExtra.focus();
-            });
-        }
-
-        if (inputExtra) {
-            inputExtra.addEventListener("keydown", function (e) {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    btnAdicionar.click();
-                }
-            });
-        }
-
-        document.addEventListener("click", function (e) {
-            if (e.target.classList.contains("remover-chip")) {
-                e.target.closest(".chip-especialidade").remove();
             }
-        });
 
-        document.querySelectorAll("input[name='Especialidades']").forEach(function (checkbox) {
-            checkbox.addEventListener("change", function () {
-                if (contarEspecialidades() > 20) {
-                    this.checked = false;
-                    alert("Você pode cadastrar no máximo 20 especialidades.");
+
+            if (inputFoto) {
+
+                inputFoto.addEventListener(
+                    "change",
+                    function (e) {
+
+                        const arquivo =
+                            e.target.files[0];
+
+
+                        if (!arquivo) {
+                            return;
+                        }
+
+
+                        const reader =
+                            new FileReader();
+
+
+                        reader.onload =
+                            function (event) {
+
+                                if (!imagemCrop ||
+                                    !modalFoto) {
+                                    return;
+                                }
+
+
+                                imagemCrop.src =
+                                    event.target.result;
+
+
+                                modalFoto.style.display =
+                                    "flex";
+
+
+                                if (cropper) {
+
+                                    cropper.destroy();
+
+                                }
+
+
+                                cropper =
+                                    new Cropper(
+                                        imagemCrop,
+                                        {
+                                            aspectRatio:
+                                                1,
+
+                                            viewMode:
+                                                1,
+
+                                            dragMode:
+                                                "move",
+
+                                            autoCropArea:
+                                                1,
+
+                                            zoomable:
+                                                true,
+
+                                            rotatable:
+                                                true,
+
+                                            scalable:
+                                                true
+                                        }
+                                    );
+
+                            };
+
+
+                        reader.readAsDataURL(
+                            arquivo
+                        );
+
+                    }
+                );
+
+            }
+
+
+            if (confirmarFoto) {
+
+                confirmarFoto.addEventListener(
+                    "click",
+                    function () {
+
+                        if (!cropper) {
+                            return;
+                        }
+
+
+                        const canvas =
+                            cropper.getCroppedCanvas(
+                                {
+                                    width:
+                                        500,
+
+                                    height:
+                                        500
+                                }
+                            );
+
+
+                        const imagem =
+                            canvas.toDataURL(
+                                "image/jpeg",
+                                .9
+                            );
+
+
+                        const fotoFinal =
+                            document.getElementById(
+                                "fotoFinal"
+                            );
+
+
+                        if (fotoFinal) {
+
+                            fotoFinal.value =
+                                imagem;
+
+                        }
+
+
+                        const avatar =
+                            document.querySelector(
+                                ".avatar-clinica"
+                            );
+
+
+                        if (avatar) {
+
+                            const imgExistente =
+                                avatar.querySelector(
+                                    "img"
+                                );
+
+
+                            if (imgExistente) {
+
+                                imgExistente.src =
+                                    imagem;
+
+                            }
+                            else {
+
+                                const novaImagem =
+                                    document.createElement(
+                                        "img"
+                                    );
+
+
+                                novaImagem.src =
+                                    imagem;
+
+                                novaImagem.alt =
+                                    "Foto profissional";
+
+
+                                avatar.insertBefore(
+                                    novaImagem,
+                                    avatar.firstChild
+                                );
+
+                            }
+
+                        }
+
+
+                        fecharModalFoto();
+
+                    }
+                );
+
+            }
+
+
+            if (cancelarFoto) {
+
+                cancelarFoto.addEventListener(
+                    "click",
+                    fecharModalFoto
+                );
+
+            }
+
+
+            if (fecharFoto) {
+
+                fecharFoto.addEventListener(
+                    "click",
+                    fecharModalFoto
+                );
+
+            }
+
+
+            // =================================================
+            // VALOR
+            // =================================================
+
+            if (valorInput) {
+
+                valorInput.addEventListener(
+                    "input",
+                    function () {
+
+                        let valor =
+                            this.value
+                                .replace(
+                                    /\D/g,
+                                    ""
+                                );
+
+
+                        if (!valor) {
+
+                            this.value =
+                                "";
+
+                            return;
+                        }
+
+
+                        valor =
+                            (
+                                Number(valor)
+                                /
+                                100
+                            )
+                            .toFixed(2);
+
+
+                        valor =
+                            valor.replace(
+                                ".",
+                                ","
+                            );
+
+
+                        valor =
+                            valor.replace(
+                                /\B(?=(\d{3})+(?!\d))/g,
+                                "."
+                            );
+
+
+                        this.value =
+                            valor;
+
+                    }
+                );
+
+            }
+
+
+            // =================================================
+            // ESPECIALIDADES
+            // =================================================
+
+            function contarEspecialidades() {
+
+                return document
+                    .querySelectorAll(
+                        "input[name='Especialidades']:checked"
+                    )
+                    .length
+
+                    +
+
+                    document
+                    .querySelectorAll(
+                        "#listaEspecialidadesExtras input[name='Especialidades']"
+                    )
+                    .length;
+
+            }
+
+
+            function especialidadeJaExiste(
+                valor)
+            {
+                const normalizado =
+                    valor
+                        .trim()
+                        .toLowerCase();
+
+
+                const existentes =
+                    document
+                    .querySelectorAll(
+                        "input[name='Especialidades']"
+                    );
+
+
+                for (
+                    let i = 0;
+                    i < existentes.length;
+                    i++)
+                {
+                    if (
+                        existentes[i]
+                            .value
+                            .trim()
+                            .toLowerCase()
+                        ===
+                        normalizado)
+                    {
+                        return true;
+                    }
                 }
-            });
-        });
 
-        // =====================
-        // SUMIR ALERTA DE SUCESSO
-        // =====================
-        const alerta = document.querySelector(".alerta-sucesso");
 
-        if (alerta) {
-            setTimeout(function () {
-                alerta.style.opacity = "0";
-                alerta.style.transform = "translateY(-8px)";
+                return false;
+            }
 
-                setTimeout(function () {
-                    alerta.style.display = "none";
-                }, 400);
-            }, 8000);
+
+            function criarChip(
+                valor)
+            {
+                if (!listaExtras) {
+                    return;
+                }
+
+
+                const chip =
+                    document.createElement(
+                        "span"
+                    );
+
+
+                chip.className =
+                    "chip-especialidade";
+
+
+                chip.dataset.valor =
+                    valor;
+
+
+                const texto =
+                    document.createTextNode(
+                        valor
+                    );
+
+
+                const remover =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                remover.type =
+                    "button";
+
+
+                remover.className =
+                    "remover-chip";
+
+
+                remover.textContent =
+                    "×";
+
+
+                remover.setAttribute(
+                    "aria-label",
+                    "Remover especialidade"
+                );
+
+
+                const hidden =
+                    document.createElement(
+                        "input"
+                    );
+
+
+                hidden.type =
+                    "hidden";
+
+
+                hidden.name =
+                    "Especialidades";
+
+
+                hidden.value =
+                    valor;
+
+
+                chip.appendChild(
+                    texto
+                );
+
+
+                chip.appendChild(
+                    remover
+                );
+
+
+                chip.appendChild(
+                    hidden
+                );
+
+
+                listaExtras.appendChild(
+                    chip
+                );
+
+            }
+
+
+            if (btnAdicionar &&
+                inputExtra)
+            {
+                btnAdicionar.addEventListener(
+                    "click",
+                    function () {
+
+                        const valor =
+                            inputExtra
+                                .value
+                                .trim();
+
+
+                        if (!valor) {
+                            return;
+                        }
+
+
+                        if (
+                            contarEspecialidades()
+                            >=
+                            20)
+                        {
+                            alert(
+                                "Você pode cadastrar no máximo 20 especialidades."
+                            );
+
+                            return;
+                        }
+
+
+                        if (
+                            especialidadeJaExiste(
+                                valor
+                            ))
+                        {
+                            alert(
+                                "Essa especialidade já foi adicionada."
+                            );
+
+                            return;
+                        }
+
+
+                        criarChip(
+                            valor
+                        );
+
+
+                        inputExtra.value =
+                            "";
+
+
+                        inputExtra.focus();
+
+                    }
+                );
+
+
+                inputExtra.addEventListener(
+                    "keydown",
+                    function (e) {
+
+                        if (e.key === "Enter") {
+
+                            e.preventDefault();
+
+                            btnAdicionar.click();
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            if (listaExtras) {
+
+                listaExtras.addEventListener(
+                    "click",
+                    function (e) {
+
+                        const botao =
+                            e.target.closest(
+                                ".remover-chip"
+                            );
+
+
+                        if (!botao) {
+                            return;
+                        }
+
+
+                        const chip =
+                            botao.closest(
+                                ".chip-especialidade"
+                            );
+
+
+                        if (chip) {
+
+                            chip.remove();
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            // =================================================
+            // ERROS
+            // =================================================
+
+            const campoComErro =
+                document.querySelector(
+                    ".field-validation-error, .validation-summary-errors, .campo-erro:not(:empty)"
+                );
+
+
+            if (campoComErro) {
+
+                setTimeout(
+                    function () {
+
+                        campoComErro
+                            .scrollIntoView(
+                                {
+                                    behavior:
+                                        "smooth",
+
+                                    block:
+                                        "center"
+                                }
+                            );
+
+                    },
+                    150
+                );
+
+            }
+
         }
-    });
+    );
+
 </script>

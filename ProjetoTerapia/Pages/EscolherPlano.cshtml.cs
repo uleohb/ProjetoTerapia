@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using ProjetoTerapia.Models;
 using System.Globalization;
 
@@ -9,7 +10,6 @@ namespace ProjetoTerapia.Pages
     public class EscolhaPlanoModel : PageModel
     {
         private readonly AppDbContext _context;
-
 
         private const string ChavePlanoSelecionado =
             "PlanoProfissionalSelecionado";
@@ -22,16 +22,11 @@ namespace ProjetoTerapia.Pages
             new();
 
 
-        public string? CodigoPlanoSelecionado { get; set; }
-
-
-        public PlanoCardViewModel? PlanoSelecionadoAtual { get; set; }
-
-
         public EscolhaPlanoModel(
             AppDbContext context)
         {
-            _context = context;
+            _context =
+                context;
         }
 
 
@@ -49,24 +44,15 @@ namespace ProjetoTerapia.Pages
             }
 
 
-            /*
-             * Quem possui plano vigente não precisa
-             * entrar novamente na seleção.
-             *
-             * Troca/upgrade de plano será criada depois.
-             */
             if (PlanoAtualEstaVigente())
             {
-                return RedirectToPage(
-                    "/PainelClinica"
+                return Redirect(
+                    "/profissional/painel"
                 );
             }
 
 
             CarregarPlanos();
-
-
-            CarregarPlanoSelecionado();
 
 
             return Page();
@@ -90,8 +76,8 @@ namespace ProjetoTerapia.Pages
 
             if (PlanoAtualEstaVigente())
             {
-                return RedirectToPage(
-                    "/PainelClinica"
+                return Redirect(
+                    "/profissional/painel"
                 );
             }
 
@@ -116,25 +102,35 @@ namespace ProjetoTerapia.Pages
                     "O plano selecionado não é válido.";
 
 
-                return RedirectToPage(
-                    "/EscolhaPlano"
+                return Redirect(
+                    "/profissional/planos"
                 );
             }
 
 
+            /*
+             * Guardamos apenas o código.
+             *
+             * A página de pagamento recupera
+             * os preços pelo catálogo oficial.
+             */
             HttpContext.Session.SetString(
                 ChavePlanoSelecionado,
                 plano.Codigo
             );
 
 
-            TempData["SucessoPlano"] =
-                $"{plano.Nome} selecionado. " +
-                "Nenhuma cobrança foi realizada.";
-
-
+            /*
+             * NÃO criamos mais mensagem:
+             *
+             * "Plano selecionado.
+             * Nenhuma cobrança foi realizada."
+             *
+             * O profissional segue direto
+             * para o pagamento.
+             */
             return RedirectToPage(
-                "/EscolhaPlano"
+                "/PagamentoClinica"
             );
         }
 
@@ -161,10 +157,13 @@ namespace ProjetoTerapia.Pages
 
 
             Clinica =
-                _context.Clinicas
+                _context
+                    .Clinicas
+                    .AsNoTracking()
                     .FirstOrDefault(
                         c =>
-                            c.Id == clinicaId
+                            c.Id ==
+                            clinicaId
                     );
 
 
@@ -173,7 +172,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // PLANO VIGENTE
+        // PLANO ATUAL
         // =====================================================
 
         private bool PlanoAtualEstaVigente()
@@ -201,7 +200,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // CARREGAR PLANOS
+        // PLANOS
         // =====================================================
 
         private void CarregarPlanos()
@@ -213,40 +212,6 @@ namespace ProjetoTerapia.Pages
                         CriarPlanoCard
                     )
                     .ToList();
-        }
-
-
-        // =====================================================
-        // SELEÇÃO ATUAL
-        // =====================================================
-
-        private void CarregarPlanoSelecionado()
-        {
-            CodigoPlanoSelecionado =
-                HttpContext.Session.GetString(
-                    ChavePlanoSelecionado
-                );
-
-
-            if (string.IsNullOrWhiteSpace(
-                CodigoPlanoSelecionado))
-            {
-                PlanoSelecionadoAtual =
-                    null;
-
-                return;
-            }
-
-
-            PlanoSelecionadoAtual =
-                Planos.FirstOrDefault(
-                    p =>
-                        string.Equals(
-                            p.Codigo,
-                            CodigoPlanoSelecionado,
-                            StringComparison.OrdinalIgnoreCase
-                        )
-                );
         }
 
 
@@ -286,35 +251,43 @@ namespace ProjetoTerapia.Pages
                                 plano.Nome
                         },
 
-                    Subtitulo =
-                        plano.Subtitulo,
-
                     Chamada =
                         plano.Chamada,
 
+                    Subtitulo =
+                        plano.Subtitulo,
+
                     ValorMensalFormatado =
-                        plano.ValorMensal.ToString(
-                            "C",
-                            cultura
-                        ),
+                        plano
+                            .ValorMensal
+                            .ToString(
+                                "C",
+                                cultura
+                            ),
 
                     ValorAnualFormatado =
-                        plano.ValorAnual.ToString(
-                            "C",
-                            cultura
-                        ),
+                        plano
+                            .ValorAnual
+                            .ToString(
+                                "C",
+                                cultura
+                            ),
 
                     ValorPixFormatado =
-                        plano.ValorPixAVista.ToString(
-                            "C",
-                            cultura
-                        ),
+                        plano
+                            .ValorPixAVista
+                            .ToString(
+                                "C",
+                                cultura
+                            ),
 
                     EconomiaPixFormatada =
-                        plano.EconomiaPix.ToString(
-                            "C",
-                            cultura
-                        ),
+                        plano
+                            .EconomiaPix
+                            .ToString(
+                                "C",
+                                cultura
+                            ),
 
                     Destaque =
                         plano.Tipo ==
@@ -323,312 +296,249 @@ namespace ProjetoTerapia.Pages
                 };
 
 
-            // =================================================
-            // BÁSICO
-            // =================================================
+            /*
+             * Todos os planos recebem os mesmos
+             * 32 itens.
+             *
+             * O que muda é se o recurso está
+             * liberado ou bloqueado naquele plano.
+             */
 
-            card.Beneficios.Add(
-                CriarBeneficio(
-                    plano,
-                    RecursoPlanoProfissional.AcessoPlataforma,
-                    "Acesso à plataforma AlinhaVIDA"
-                )
-            );
+            var beneficios =
+                new (
+                    PlanoProfissionalTipo Minimo,
+                    string Grupo,
+                    string Texto
+                )[]
+                {
+                    // =========================================
+                    // BÁSICO - 6
+                    // =========================================
 
+                    (
+                        PlanoProfissionalTipo.Basico,
+                        "Base profissional",
+                        "Acesso à plataforma AlinhaVIDA"
+                    ),
 
-            card.Beneficios.Add(
-                CriarBeneficio(
-                    plano,
-                    RecursoPlanoProfissional.ComunidadeProfissionais,
-                    "Comunidade de profissionais associados"
-                )
-            );
+                    (
+                        PlanoProfissionalTipo.Basico,
+                        "Base profissional",
+                        "Comunidade de profissionais associados"
+                    ),
 
+                    (
+                        PlanoProfissionalTipo.Basico,
+                        "Base profissional",
+                        "Agenda inteligente"
+                    ),
 
-            card.Beneficios.Add(
-                CriarBeneficio(
-                    plano,
-                    RecursoPlanoProfissional.AgendaInteligente,
-                    "Agenda inteligente"
-                )
-            );
+                    (
+                        PlanoProfissionalTipo.Basico,
+                        "Base profissional",
+                        "Painel de gerenciamento profissional"
+                    ),
 
+                    (
+                        PlanoProfissionalTipo.Basico,
+                        "Base profissional",
+                        "Perfil profissional na plataforma"
+                    ),
 
-            card.Beneficios.Add(
-                CriarBeneficio(
-                    plano,
-                    RecursoPlanoProfissional.PainelGerenciamento,
-                    "Painel de gerenciamento profissional"
-                )
-            );
-
-
-            card.Beneficios.Add(
-                CriarBeneficio(
-                    plano,
-                    RecursoPlanoProfissional.PerfilProfissional,
-                    "Perfil profissional na plataforma"
-                )
-            );
-
-
-            card.Beneficios.Add(
-                CriarBeneficio(
-                    plano,
-                    RecursoPlanoProfissional.AvaliacaoBemEstarEmocional,
-                    "Ferramenta de avaliação de bem-estar emocional"
-                )
-            );
+                    (
+                        PlanoProfissionalTipo.Basico,
+                        "Base profissional",
+                        "Ferramenta de avaliação de bem-estar emocional"
+                    ),
 
 
-            // =================================================
-            // INTERMEDIÁRIO
-            // =================================================
+                    // =========================================
+                    // INTERMEDIÁRIO - +11 = 17
+                    // =========================================
 
-            if (plano.Tipo ==
-                    PlanoProfissionalTipo.Intermediario ||
-                plano.Tipo ==
-                    PlanoProfissionalTipo.Premium)
-            {
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.DestaqueBuscas,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Maior destaque nas buscas da plataforma"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.LinkPersonalizado,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Link personalizado do perfil profissional"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.WhatsApp,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Botão de contato pelo WhatsApp"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.CadastroPacientes,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Cadastro e organização de pacientes"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.LembretesConsultas,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Lembretes de consultas"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.VideoApresentacao,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Vídeo de apresentação profissional"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.GaleriaFotos,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Galeria de fotos do consultório"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.QrCodePersonalizado,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "QR Code personalizado"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.RelatorioVisualizacoes,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Relatório de visualizações do perfil"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.RelatorioContatos,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Relatório de solicitações de contato"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.MateriaisEducativos,
+                    (
+                        PlanoProfissionalTipo.Intermediario,
+                        "Visibilidade e gestão",
                         "Materiais educativos para pacientes"
-                    )
-                );
-            }
+                    ),
 
 
-            // =================================================
-            // PREMIUM
-            // =================================================
+                    // =========================================
+                    // PREMIUM - +15 = 32
+                    // =========================================
 
-            if (plano.Tipo ==
-                PlanoProfissionalTipo.Premium)
-            {
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.PrioridadeDestaquePublicitario,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Prioridade nos espaços de destaque publicitário"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.CampanhasAlinhaVida,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Participação em campanhas de divulgação do AlinhaVIDA"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.PaginaProfissionalPersonalizada,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Página profissional personalizada"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.DivulgacaoRedesSociais,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Divulgação nas redes sociais do AlinhaVIDA"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.PodcastsEntrevistas,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Possibilidade de participação em podcasts e entrevistas"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.Lives,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Possibilidade de participação em lives"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.ArtigosEducativos,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Publicação de artigos educativos"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.AulasPosicionamentoDigital,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Aulas sobre posicionamento digital médico"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.AulasTreinamentosExclusivos,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Aulas e treinamentos exclusivos"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.EncontrosOnline,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Encontros online com profissionais associados"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.OrientacoesPublicidadeMedica,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Orientações sobre publicidade médica"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.OrientacoesPlanosAcompanhamento,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Orientações para estruturação de planos de acompanhamento de pacientes"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.RelatoriosAvancados,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Relatórios avançados de desempenho"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.SuportePrioritario,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Suporte prioritário"
-                    )
-                );
+                    ),
 
-
-                card.Beneficios.Add(
-                    CriarBeneficio(
-                        plano,
-                        RecursoPlanoProfissional.AcessoAntecipado,
+                    (
+                        PlanoProfissionalTipo.Premium,
+                        "Autoridade e crescimento",
                         "Acesso antecipado a novos recursos"
                     )
+                };
+
+
+            foreach (var beneficio in beneficios)
+            {
+                card.Beneficios.Add(
+                    new BeneficioPlanoViewModel
+                    {
+                        Grupo =
+                            beneficio.Grupo,
+
+                        Texto =
+                            beneficio.Texto,
+
+                        Incluido =
+                            NivelPlano(
+                                plano.Tipo
+                            )
+                            >=
+                            NivelPlano(
+                                beneficio.Minimo
+                            )
+                    }
                 );
             }
 
@@ -638,24 +548,25 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // BENEFÍCIO
+        // NÍVEL DO PLANO
         // =====================================================
 
-        private static BeneficioPlanoViewModel
-            CriarBeneficio(
-                PlanoProfissionalDefinicao plano,
-                RecursoPlanoProfissional recurso,
-                string texto)
+        private static int NivelPlano(
+            PlanoProfissionalTipo tipo)
         {
-            return new BeneficioPlanoViewModel
+            return tipo switch
             {
-                Texto =
-                    texto,
+                PlanoProfissionalTipo.Basico =>
+                    1,
 
-                EmBreve =
-                    plano.RecursoEstaEmBreve(
-                        recurso
-                    )
+                PlanoProfissionalTipo.Intermediario =>
+                    2,
+
+                PlanoProfissionalTipo.Premium =>
+                    3,
+
+                _ =>
+                    0
             };
         }
 
@@ -709,16 +620,27 @@ namespace ProjetoTerapia.Pages
 
             public int TotalBeneficios =>
                 Beneficios.Count;
+
+
+            public int TotalIncluidos =>
+                Beneficios.Count(
+                    beneficio =>
+                        beneficio.Incluido
+                );
         }
 
 
         public class BeneficioPlanoViewModel
         {
+            public string Grupo { get; set; } =
+                "";
+
+
             public string Texto { get; set; } =
                 "";
 
 
-            public bool EmBreve { get; set; }
+            public bool Incluido { get; set; }
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using ProjetoTerapia.Models;
@@ -8,7 +9,8 @@ namespace ProjetoTerapia.Pages
 {
     public class TesteModel : PageModel
     {
-        private readonly AppDbContext _context;
+        private readonly AppDbContext
+            _context;
 
 
         // =====================================================
@@ -44,33 +46,36 @@ namespace ProjetoTerapia.Pages
         public TesteModel(
             AppDbContext context)
         {
-            _context = context;
+            _context =
+                context;
         }
 
 
         // =====================================================
-        // DADOS DA PÁGINA
+        // DADOS
         // =====================================================
 
         public bool PacienteLogado { get; set; }
 
 
-        public string NomePaciente { get; set; } = "";
+        public string NomePaciente { get; set; } =
+            "";
 
 
-        public List<Pergunta> Perguntas { get; set; }
-            = new();
+        public List<Pergunta> Perguntas { get; set; } =
+            new();
 
 
         [BindProperty]
-        public List<bool> Respostas { get; set; }
-            = new();
+        public List<bool> Respostas { get; set; } =
+            new();
 
 
         public bool MostrarResultado { get; set; }
 
 
-        public string Nivel { get; set; } = "";
+        public string Nivel { get; set; } =
+            "";
 
 
         public double ScoreFinal { get; set; }
@@ -82,10 +87,12 @@ namespace ProjetoTerapia.Pages
         public double PorcentagemDepressao { get; set; }
 
 
-        public string Mensagem { get; set; } = "";
+        public string Mensagem { get; set; } =
+            "";
 
 
-        public string Recomendacao { get; set; } = "";
+        public string Recomendacao { get; set; } =
+            "";
 
 
         public bool ResultadoSalvo { get; set; }
@@ -95,10 +102,14 @@ namespace ProjetoTerapia.Pages
         // GET
         // =====================================================
 
-        public async Task<IActionResult> OnGetAsync(
+        public IActionResult OnGet(
             bool resultado = false)
         {
-            await CarregarPacienteLogadoAsync();
+            /*
+             * A home não consulta o Azure SQL apenas para
+             * descobrir se existe uma sessão de paciente.
+             */
+            CarregarPacienteLogadoDaSessao();
 
 
             var teste =
@@ -109,48 +120,37 @@ namespace ProjetoTerapia.Pages
                 teste.Perguntas;
 
 
-            /*
-             * Se estamos entrando normalmente em /Teste,
-             * significa que o usuário quer iniciar/refazer
-             * o teste.
-             */
             if (!resultado)
             {
-                MostrarResultado = false;
+                MostrarResultado =
+                    false;
 
-                ResultadoSalvo = false;
+
+                ResultadoSalvo =
+                    false;
+
 
                 LimparResultadoDaSessao();
+
 
                 return Page();
             }
 
 
-            /*
-             * Se chegamos em:
-             *
-             * /Teste?resultado=true
-             *
-             * carregamos o resultado calculado no POST.
-             */
             var resultadoEncontrado =
                 CarregarResultadoDaSessao();
 
 
             if (!resultadoEncontrado)
             {
-                /*
-                 * Caso alguém tente acessar diretamente
-                 * ?resultado=true sem ter realizado o teste.
-                 */
-
                 return RedirectToPage(
                     "/Teste"
                 );
             }
 
 
-            MostrarResultado = true;
+            MostrarResultado =
+                true;
 
 
             return Page();
@@ -171,17 +171,14 @@ namespace ProjetoTerapia.Pages
                 teste.Perguntas;
 
 
-            // =================================================
-            // VALIDAR RESPOSTAS
-            // =================================================
-
             if (Respostas == null ||
                 Respostas.Count != Perguntas.Count)
             {
-                await CarregarPacienteLogadoAsync();
+                CarregarPacienteLogadoDaSessao();
 
 
-                MostrarResultado = false;
+                MostrarResultado =
+                    false;
 
 
                 ModelState.AddModelError(
@@ -194,22 +191,23 @@ namespace ProjetoTerapia.Pages
             }
 
 
-            // =================================================
-            // CALCULAR PONTUAÇÕES
-            // =================================================
+            int ansiedade =
+                0;
 
-            int ansiedade = 0;
+            int depressao =
+                0;
 
-            int depressao = 0;
+            int maxAnsiedade =
+                0;
 
-            int maxAnsiedade = 0;
+            int maxDepressao =
+                0;
 
-            int maxDepressao = 0;
 
-
-            for (int i = 0;
-                 i < Perguntas.Count;
-                 i++)
+            for (
+                int i = 0;
+                i < Perguntas.Count;
+                i++)
             {
                 int pontos =
                     Respostas[i]
@@ -219,28 +217,31 @@ namespace ProjetoTerapia.Pages
 
                 if (Perguntas[i].Tipo == "A")
                 {
-                    ansiedade += pontos;
+                    ansiedade +=
+                        pontos;
 
-                    maxAnsiedade += 10;
+                    maxAnsiedade +=
+                        10;
                 }
                 else
                 {
-                    depressao += pontos;
+                    depressao +=
+                        pontos;
 
-                    maxDepressao += 10;
+                    maxDepressao +=
+                        10;
                 }
             }
 
 
-            // =================================================
-            // PORCENTAGENS
-            // =================================================
-
             PorcentagemAnsiedade =
                 maxAnsiedade > 0
                     ? Math.Round(
-                        ansiedade * 100.0
-                        / maxAnsiedade,
+                        ansiedade
+                        *
+                        100.0
+                        /
+                        maxAnsiedade,
                         1
                     )
                     : 0;
@@ -249,8 +250,11 @@ namespace ProjetoTerapia.Pages
             PorcentagemDepressao =
                 maxDepressao > 0
                     ? Math.Round(
-                        depressao * 100.0
-                        / maxDepressao,
+                        depressao
+                        *
+                        100.0
+                        /
+                        maxDepressao,
                         1
                     )
                     : 0;
@@ -263,21 +267,14 @@ namespace ProjetoTerapia.Pages
                         +
                         PorcentagemDepressao
                     )
-                    / 2.0,
+                    /
+                    2.0,
                     1
                 );
 
 
-            // =================================================
-            // CLASSIFICAÇÃO
-            // =================================================
-
             DefinirClassificacao();
 
-
-            // =================================================
-            // SALVAR NO HISTÓRICO DO PACIENTE
-            // =================================================
 
             ResultadoSalvo =
                 await SalvarResultadoSePacienteLogadoAsync(
@@ -286,29 +283,15 @@ namespace ProjetoTerapia.Pages
                 );
 
 
-            // =================================================
-            // GUARDAR RESULTADO TEMPORARIAMENTE
-            // =================================================
-
             SalvarResultadoNaSessao();
 
-
-            /*
-             * =================================================
-             * POST → REDIRECT → GET
-             * =================================================
-             *
-             * ESSA É A PARTE QUE CORRIGE O ERR_CACHE_MISS.
-             *
-             * O navegador não fica mais parado em uma resposta
-             * de POST.
-             */
 
             return RedirectToPage(
                 "/Teste",
                 new
                 {
-                    resultado = true
+                    resultado =
+                        true
                 }
             );
         }
@@ -331,7 +314,7 @@ namespace ProjetoTerapia.Pages
 
 
                 Recomendacao =
-                    "Recomendamos buscar apoio profissional o quanto antes para avaliar sua situação e iniciar um acompanhamento adequado.";
+                    "Considere buscar apoio profissional o quanto antes para avaliar seu momento com mais profundidade e receber orientação adequada.";
 
 
                 return;
@@ -349,7 +332,7 @@ namespace ProjetoTerapia.Pages
 
 
                 Recomendacao =
-                    "Recomendamos iniciar um acompanhamento profissional o quanto antes para melhorar seu bem-estar emocional e evitar que os sintomas se intensifiquem.";
+                    "Buscar acompanhamento profissional pode ajudar você a compreender melhor esses sinais e construir estratégias de cuidado.";
 
 
                 return;
@@ -367,7 +350,7 @@ namespace ProjetoTerapia.Pages
 
 
                 Recomendacao =
-                    "Buscar orientação especializada agora pode ajudar a evitar que esses sinais evoluam e melhorar sua qualidade de vida.";
+                    "Uma conversa com um profissional pode ajudar a entender o que está acontecendo e orientar próximos passos.";
 
 
                 return;
@@ -385,7 +368,7 @@ namespace ProjetoTerapia.Pages
 
 
                 Recomendacao =
-                    "Pequenas mudanças na rotina e o suporte adequado podem ajudar a preservar seu equilíbrio emocional.";
+                    "Cuidados com a rotina, autocuidado e orientação profissional quando necessário podem ajudar a preservar seu bem-estar.";
 
 
                 return;
@@ -401,12 +384,12 @@ namespace ProjetoTerapia.Pages
 
 
             Recomendacao =
-                "Continue mantendo hábitos saudáveis, autocuidado e acompanhamento preventivo para preservar seu bem-estar.";
+                "Continue observando seu bem-estar, mantendo hábitos saudáveis e buscando apoio sempre que sentir necessidade.";
         }
 
 
         // =====================================================
-        // SALVAR RESULTADO NO BANCO
+        // SALVAR HISTÓRICO
         // =====================================================
 
         private async Task<bool>
@@ -415,16 +398,11 @@ namespace ProjetoTerapia.Pages
                 int depressao)
         {
             var pacienteIdSessao =
-                HttpContext.Session.GetString(
-                    "PacienteLogado"
-                );
-
-
-            if (string.IsNullOrWhiteSpace(
-                pacienteIdSessao))
-            {
-                return false;
-            }
+                HttpContext
+                    .Session
+                    .GetString(
+                        "PacienteLogado"
+                    );
 
 
             if (!int.TryParse(
@@ -436,22 +414,29 @@ namespace ProjetoTerapia.Pages
 
 
             var pacienteExiste =
-                await _context.Pacientes
+                await _context
+                    .Pacientes
                     .AsNoTracking()
                     .AnyAsync(
                         p =>
-                            p.Id == pacienteId
+                            p.Id ==
+                            pacienteId,
+                        HttpContext
+                            .RequestAborted
                     );
 
 
             if (!pacienteExiste)
             {
+                HttpContext
+                    .Session
+                    .Remove(
+                        "PacienteLogado"
+                    );
+
+
                 return false;
             }
-
-
-            var resultadoFinal =
-                DefinirResultadoFinal();
 
 
             var resultado =
@@ -477,7 +462,7 @@ namespace ProjetoTerapia.Pages
                         ),
 
                     ResultadoFinal =
-                        resultadoFinal,
+                        DefinirResultadoFinal(),
 
                     Nivel =
                         Nivel,
@@ -497,7 +482,11 @@ namespace ProjetoTerapia.Pages
                 );
 
 
-            await _context.SaveChangesAsync();
+            await _context
+                .SaveChangesAsync(
+                    HttpContext
+                        .RequestAborted
+                );
 
 
             return true;
@@ -505,7 +494,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // DEFINIR RESULTADO FINAL
+        // RESULTADO FINAL
         // =====================================================
 
         private string DefinirResultadoFinal()
@@ -642,18 +631,6 @@ namespace ProjetoTerapia.Pages
                 );
 
 
-            var mensagem =
-                HttpContext.Session.GetString(
-                    SessionMensagem
-                );
-
-
-            var recomendacao =
-                HttpContext.Session.GetString(
-                    SessionRecomendacao
-                );
-
-
             if (string.IsNullOrWhiteSpace(nivel) ||
                 string.IsNullOrWhiteSpace(score) ||
                 string.IsNullOrWhiteSpace(ansiedade) ||
@@ -710,11 +687,17 @@ namespace ProjetoTerapia.Pages
 
 
             Mensagem =
-                mensagem ?? "";
+                HttpContext.Session.GetString(
+                    SessionMensagem
+                )
+                ?? "";
 
 
             Recomendacao =
-                recomendacao ?? "";
+                HttpContext.Session.GetString(
+                    SessionRecomendacao
+                )
+                ?? "";
 
 
             ResultadoSalvo =
@@ -732,7 +715,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // LIMPAR RESULTADO DA SESSÃO
+        // LIMPAR RESULTADO
         // =====================================================
 
         private void LimparResultadoDaSessao()
@@ -777,65 +760,49 @@ namespace ProjetoTerapia.Pages
         // PACIENTE LOGADO
         // =====================================================
 
-        private async Task CarregarPacienteLogadoAsync()
+        private void CarregarPacienteLogadoDaSessao()
         {
             var pacienteIdSessao =
-                HttpContext.Session.GetString(
-                    "PacienteLogado"
-                );
-
-
-            if (string.IsNullOrWhiteSpace(
-                pacienteIdSessao))
-            {
-                PacienteLogado = false;
-
-                NomePaciente = "";
-
-                return;
-            }
+                HttpContext
+                    .Session
+                    .GetString(
+                        "PacienteLogado"
+                    );
 
 
             if (!int.TryParse(
                 pacienteIdSessao,
-                out int pacienteId))
+                out _))
             {
-                PacienteLogado = false;
+                PacienteLogado =
+                    false;
 
-                NomePaciente = "";
+
+                NomePaciente =
+                    "";
+
+
+                if (!string.IsNullOrWhiteSpace(
+                    pacienteIdSessao))
+                {
+                    HttpContext
+                        .Session
+                        .Remove(
+                            "PacienteLogado"
+                        );
+                }
+
 
                 return;
             }
 
 
-            var paciente =
-                await _context.Pacientes
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(
-                        x =>
-                            x.Id == pacienteId
-                    );
-
-
-            if (paciente == null)
-            {
-                PacienteLogado = false;
-
-                NomePaciente = "";
-
-                HttpContext.Session.Remove(
-                    "PacienteLogado"
-                );
-
-                return;
-            }
-
-
-            PacienteLogado = true;
+            PacienteLogado =
+                true;
 
 
             NomePaciente =
-                paciente.Nome ?? "";
+                "";
         }
     }
 }

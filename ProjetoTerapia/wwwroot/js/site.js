@@ -14,6 +14,8 @@ document.addEventListener(
 
         configurarBotaoVoltar();
 
+        configurarCabecalho();
+
     }
 );
 
@@ -109,7 +111,7 @@ function configurarBotaoVoltar() {
 
                     /*
                      * Ignora URL inválida
-                     * e usa fallback.
+                     * e utiliza fallback.
                      */
 
                 }
@@ -118,13 +120,82 @@ function configurarBotaoVoltar() {
 
 
             /*
-             * Caso não exista uma página anterior
+             * Caso não exista página anterior
              * do próprio site.
              */
 
             window.location.href =
                 fallback;
 
+        }
+    );
+
+}
+
+
+/*
+=========================================================
+CABEÇALHO GLOBAL
+=========================================================
+
+O cabeçalho permanece fixo durante a navegação.
+
+Quando o usuário rola a página, acrescentamos uma classe
+apenas para aumentar levemente o contraste e a sombra.
+=========================================================
+*/
+
+function configurarCabecalho() {
+
+    const cabecalho =
+        document.getElementById(
+            "avHeader"
+        );
+
+
+    if (!cabecalho) {
+
+        return;
+
+    }
+
+
+    function atualizarCabecalho() {
+
+        if (window.scrollY > 12) {
+
+            cabecalho.classList.add(
+                "av-header-scrolled"
+            );
+
+        }
+        else {
+
+            cabecalho.classList.remove(
+                "av-header-scrolled"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * Executa uma vez ao abrir a página.
+     */
+
+    atualizarCabecalho();
+
+
+    /*
+     * E acompanha a rolagem.
+     */
+
+    window.addEventListener(
+        "scroll",
+        atualizarCabecalho,
+        {
+            passive: true
         }
     );
 

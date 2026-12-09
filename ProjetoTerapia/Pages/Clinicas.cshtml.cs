@@ -1,48 +1,90 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using ProjetoTerapia.Models;
-using System.Globalization;
-using System.Text;
 
 namespace ProjetoTerapia.Pages
 {
     public class ClinicasModel : PageModel
     {
-        private readonly AppDbContext _context;
+        private readonly AppDbContext
+            _context;
 
-        public ClinicasModel(AppDbContext context)
+
+        // =====================================================
+        // PAGINAÇÃO
+        // =====================================================
+
+        private const int TAMANHO_PAGINA =
+            24;
+
+
+        public ClinicasModel(
+            AppDbContext context)
         {
-            _context = context;
+            _context =
+                context;
         }
 
+
         // =====================================================
-        // DADOS DA TELA
+        // DADOS
         // =====================================================
 
-        public List<Clinica> Clinicas { get; set; } = new();
+        public List<Clinica> Clinicas { get; set; } =
+            new();
 
-        [BindProperty(SupportsGet = true)]
-        public string Busca { get; set; } = "";
-
-        [BindProperty(SupportsGet = true)]
-        public string Perfil { get; set; } = "";
-
-        [BindProperty(SupportsGet = true)]
-        public string Cidade { get; set; } = "";
-
-        [BindProperty(SupportsGet = true)]
-        public string Atendimento { get; set; } = "";
-
-        [BindProperty(SupportsGet = true)]
-        public string Ordenar { get; set; } = "";
 
         public bool PacienteLogado { get; set; }
 
-        // ID do profissional atualmente logado.
-        // Permite que ele visualize o próprio card
-        // mesmo quando ExibirPublicamente estiver false.
-        public int? ClinicaLogadaId { get; set; }
+
+        public bool TemPaginaAnterior =>
+            Pagina > 1;
+
+
+        public bool TemProximaPagina { get; set; }
+
+
+        public int PaginaAnterior =>
+            Math.Max(
+                1,
+                Pagina - 1
+            );
+
+
+        public int ProximaPagina =>
+            Pagina + 1;
+
+
+        // =====================================================
+        // FILTROS
+        // =====================================================
+
+        [BindProperty(SupportsGet = true)]
+        public string Busca { get; set; } =
+            "";
+
+
+        [BindProperty(SupportsGet = true)]
+        public string Perfil { get; set; } =
+            "";
+
+
+        [BindProperty(SupportsGet = true)]
+        public string Cidade { get; set; } =
+            "";
+
+
+        [BindProperty(SupportsGet = true)]
+        public string Atendimento { get; set; } =
+            "";
+
+
+        [BindProperty(SupportsGet = true)]
+        public int Pagina { get; set; } =
+            1;
+
 
         // =====================================================
         // GET
@@ -50,63 +92,66 @@ namespace ProjetoTerapia.Pages
 
         public async Task OnGetAsync()
         {
+            /*
+             * Não consulta Pacientes no Azure apenas
+             * para descobrir se existe sessão.
+             */
             PacienteLogado =
-                !string.IsNullOrWhiteSpace(
-                    HttpContext.Session.GetString(
-                        "PacienteLogado"
-                    )
+                int.TryParse(
+                    HttpContext
+                        .Session
+                        .GetString(
+                            "PacienteLogado"
+                        ),
+                    out _
                 );
 
-            // =================================================
-            // PROFISSIONAL LOGADO
-            // =================================================
 
-            var clinicaLogadaSessao =
-                HttpContext.Session.GetString(
-                    "ClinicaLogada"
-                );
-
-            if (int.TryParse(
-                    clinicaLogadaSessao,
-                    out int idClinicaLogada))
+            if (Pagina < 1)
             {
-                ClinicaLogadaId =
-                    idClinicaLogada;
+                Pagina =
+                    1;
             }
 
-            var cancellationToken =
-                HttpContext.RequestAborted;
 
-            // =================================================
-            // CONSULTA BASE
-            // =================================================
-            //
-            // Não existe mais aprovação manual do ADM.
-            //
-            // Para aparecer publicamente:
-            // - precisa estar com plano ativo (Pago)
-            // - precisa estar marcado para exibição pública
-            //
-            // O próprio profissional continua podendo visualizar
-            // seu card mesmo quando ExibirPublicamente = false.
+            var hoje =
+                DateTime.Today;
 
+
+            /*
+             * O campo Aprovado não é mais uma trava
+             * do fluxo novo.
+             *
+             * Para aparecer publicamente:
+             *
+             * - plano ativo;
+             * - perfil completo;
+             * - exibição pública;
+             * - plano não vencido.
+             */
             IQueryable<Clinica> query =
-                _context.Clinicas
+                _context
+                    .Clinicas
                     .AsNoTracking()
                     .Where(
                         c =>
-                            c.Pago &&
+                            c.Pago
+                            &&
+                            c.PerfilCompleto
+                            &&
+                            c.ExibirPublicamente
+                            &&
                             (
-                                c.ExibirPublicamente ||
-                                (
-                                    ClinicaLogadaId.HasValue &&
-                                    c.Id == ClinicaLogadaId.Value
-                                )
+                                !c.DataVencimento.HasValue
+                                ||
+                                c.DataVencimento.Value >=
+                                    hoje
                             )
                     );
 
+
             // =================================================
-            // FILTRO DE ATENDIMENTO
+            // ATENDIMENTO
             // =================================================
 
             if (!string.IsNullOrWhiteSpace(
@@ -115,28 +160,32 @@ namespace ProjetoTerapia.Pages
                 var atendimento =
                     Atendimento.Trim();
 
+
                 if (atendimento.Equals(
-                    "online",
+                    "Online",
                     StringComparison.OrdinalIgnoreCase))
                 {
                     query =
                         query.Where(
-                            c => c.AtendimentoOnline
+                            c =>
+                                c.AtendimentoOnline
                         );
                 }
                 else if (atendimento.Equals(
-                    "presencial",
+                    "Presencial",
                     StringComparison.OrdinalIgnoreCase))
                 {
                     query =
                         query.Where(
-                            c => c.AtendimentoPresencial
+                            c =>
+                                c.AtendimentoPresencial
                         );
                 }
             }
 
+
             // =================================================
-            // FILTRO DE ESPECIALIDADE
+            // ESPECIALIDADE
             // =================================================
 
             if (!string.IsNullOrWhiteSpace(
@@ -145,10 +194,12 @@ namespace ProjetoTerapia.Pages
                 var perfil =
                     Perfil.Trim();
 
+
                 query =
                     query.Where(
                         c =>
-                            c.Especialidades != null &&
+                            c.Especialidades != null
+                            &&
                             EF.Functions.Like(
                                 c.Especialidades,
                                 $"%{perfil}%"
@@ -156,444 +207,191 @@ namespace ProjetoTerapia.Pages
                     );
             }
 
-            // =================================================
-            // BUSCA DAS CLÍNICAS
-            // =================================================
-
-            var clinicasAtivas =
-                await query
-                    .ToListAsync(
-                        cancellationToken
-                    );
 
             // =================================================
-            // CIDADES EXTRAS
-            // =================================================
-
-            var cidadesExtrasPorClinica =
-                new Dictionary<int, List<string>>();
-
-            var precisaConsultarDivulgacoes =
-                !string.IsNullOrWhiteSpace(Busca) ||
-                !string.IsNullOrWhiteSpace(Cidade);
-
-            if (precisaConsultarDivulgacoes &&
-                clinicasAtivas.Count > 0)
-            {
-                var hoje =
-                    DateTime.Today;
-
-                var idsClinicas =
-                    clinicasAtivas
-                        .Select(c => c.Id)
-                        .ToList();
-
-                /*
-                 * IMPORTANTE:
-                 * Aqui o Aprovado continua porque pertence
-                 * à DIVULGAÇÃO REGIONAL.
-                 *
-                 * Não tem relação com aprovação do cadastro
-                 * profissional.
-                 */
-
-                var divulgacoesAtivas =
-                    await _context
-                        .DivulgacoesRegionais
-                        .AsNoTracking()
-                        .Where(
-                            d =>
-                                idsClinicas.Contains(
-                                    d.ClinicaId
-                                )
-                                &&
-                                d.Ativo
-                                &&
-                                d.Aprovado
-                                &&
-                                d.Pago
-                                &&
-                                d.Status == "Ativo"
-                                &&
-                                (
-                                    !d.DataInicio.HasValue ||
-                                    d.DataInicio.Value.Date <= hoje
-                                )
-                                &&
-                                (
-                                    !d.DataFim.HasValue ||
-                                    d.DataFim.Value.Date >= hoje
-                                )
-                        )
-                        .Select(
-                            d => new
-                            {
-                                d.ClinicaId,
-                                d.CidadesSelecionadas
-                            }
-                        )
-                        .ToListAsync(
-                            cancellationToken
-                        );
-
-                foreach (var divulgacao
-                    in divulgacoesAtivas)
-                {
-                    var cidades =
-                        (divulgacao.CidadesSelecionadas ?? "")
-                            .Split(
-                                new[]
-                                {
-                                    ',',
-                                    ';',
-                                    '\n',
-                                    '\r'
-                                },
-                                StringSplitOptions
-                                    .RemoveEmptyEntries
-                            )
-                            .Select(
-                                cidade =>
-                                    cidade.Trim()
-                            )
-                            .Where(
-                                cidade =>
-                                    !string.IsNullOrWhiteSpace(
-                                        cidade
-                                    )
-                            )
-                            .ToList();
-
-                    if (cidades.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    if (!cidadesExtrasPorClinica
-                        .TryGetValue(
-                            divulgacao.ClinicaId,
-                            out var listaExistente))
-                    {
-                        listaExistente =
-                            new List<string>();
-
-                        cidadesExtrasPorClinica[
-                            divulgacao.ClinicaId
-                        ] = listaExistente;
-                    }
-
-                    listaExistente.AddRange(
-                        cidades
-                    );
-                }
-            }
-
-            // =================================================
-            // BUSCA POR TEXTO
-            // =================================================
-
-            if (!string.IsNullOrWhiteSpace(
-                Busca))
-            {
-                var buscaNormalizada =
-                    NormalizarTexto(
-                        Busca.Trim()
-                    );
-
-                clinicasAtivas =
-                    clinicasAtivas
-                        .Where(
-                            c =>
-                                TextoContemNormalizado(
-                                    c.Nome,
-                                    buscaNormalizada
-                                )
-                                ||
-                                TextoContemNormalizado(
-                                    c.Descricao,
-                                    buscaNormalizada
-                                )
-                                ||
-                                TextoContemNormalizado(
-                                    c.Endereco,
-                                    buscaNormalizada
-                                )
-                                ||
-                                TextoContemNormalizado(
-                                    c.Cidade,
-                                    buscaNormalizada
-                                )
-                                ||
-                                TextoContemNormalizado(
-                                    c.Especialidades,
-                                    buscaNormalizada
-                                )
-                                ||
-                                TemCidadeExtraAtiva(
-                                    c.Id,
-                                    buscaNormalizada,
-                                    cidadesExtrasPorClinica
-                                )
-                        )
-                        .ToList();
-            }
-
-            // =================================================
-            // FILTRO POR CIDADE
+            // CIDADE
             // =================================================
 
             if (!string.IsNullOrWhiteSpace(
                 Cidade))
             {
-                var cidadeNormalizada =
-                    NormalizarTexto(
-                        Cidade.Trim()
-                    );
+                var cidade =
+                    Cidade.Trim();
 
-                clinicasAtivas =
-                    clinicasAtivas
-                        .Where(
-                            c =>
-                                TextoContemNormalizado(
-                                    c.Cidade,
-                                    cidadeNormalizada
-                                )
-                                ||
-                                TextoContemNormalizado(
-                                    c.Endereco,
-                                    cidadeNormalizada
-                                )
-                                ||
-                                TemCidadeExtraAtiva(
-                                    c.Id,
-                                    cidadeNormalizada,
-                                    cidadesExtrasPorClinica
-                                )
-                        )
-                        .ToList();
+
+                query =
+                    query.Where(
+                        c =>
+                            EF.Functions.Like(
+                                c.Cidade,
+                                $"%{cidade}%"
+                            )
+                            ||
+                            EF.Functions.Like(
+                                c.Endereco,
+                                $"%{cidade}%"
+                            )
+                    );
             }
 
+
             // =================================================
-            // TERMO USADO PARA PRIORIZAR RESULTADOS
+            // BUSCA LIVRE
             // =================================================
 
-            var cidadeParaPriorizar =
-                !string.IsNullOrWhiteSpace(Cidade)
-                    ? NormalizarTexto(
-                        Cidade.Trim()
-                    )
-                    : !string.IsNullOrWhiteSpace(Busca)
-                        ? NormalizarTexto(
-                            Busca.Trim()
-                        )
-                        : "";
+            if (!string.IsNullOrWhiteSpace(
+                Busca))
+            {
+                var busca =
+                    Busca.Trim();
+
+
+                query =
+                    query.Where(
+                        c =>
+                            EF.Functions.Like(
+                                c.Nome,
+                                $"%{busca}%"
+                            )
+                            ||
+                            EF.Functions.Like(
+                                c.Descricao,
+                                $"%{busca}%"
+                            )
+                            ||
+                            EF.Functions.Like(
+                                c.Cidade,
+                                $"%{busca}%"
+                            )
+                            ||
+                            EF.Functions.Like(
+                                c.Endereco,
+                                $"%{busca}%"
+                            )
+                            ||
+                            EF.Functions.Like(
+                                c.Especialidades,
+                                $"%{busca}%"
+                            )
+                    );
+            }
+
 
             // =================================================
             // ORDENAÇÃO
             // =================================================
 
-            Clinicas =
-                Ordenar?.Trim().ToLowerInvariant()
-                switch
-                {
-                    "menor-preco" =>
-                        clinicasAtivas
-                            .OrderBy(
-                                c => c.Valor
-                            )
-                            .ThenBy(
-                                c => c.Nome
-                            )
-                            .ToList(),
-
-                    "maior-preco" =>
-                        clinicasAtivas
-                            .OrderByDescending(
-                                c => c.Valor
-                            )
-                            .ThenBy(
-                                c => c.Nome
-                            )
-                            .ToList(),
-
-                    "nome" =>
-                        clinicasAtivas
-                            .OrderBy(
-                                c => c.Nome
-                            )
-                            .ToList(),
-
-                    _ =>
-                        OrdenacaoPadrao(
-                            clinicasAtivas,
-                            cidadeParaPriorizar,
-                            cidadesExtrasPorClinica
-                        )
-                };
-        }
-
-        // =====================================================
-        // ORDENAÇÃO PADRÃO
-        // =====================================================
-
-        private List<Clinica> OrdenacaoPadrao(
-            List<Clinica> clinicas,
-            string cidadeParaPriorizar,
-            Dictionary<int, List<string>> cidadesExtrasPorClinica)
-        {
-            /*
-             * Quando não existe busca/cidade,
-             * não faz sentido testar divulgação regional.
-             */
-
-            if (string.IsNullOrWhiteSpace(
-                cidadeParaPriorizar))
-            {
-                return clinicas
+            query =
+                query
                     .OrderByDescending(
-                        c => c.AtendimentoOnline
+                        c =>
+                            c.AtendimentoOnline
                     )
                     .ThenBy(
-                        c => c.Nome
-                    )
-                    .ToList();
-            }
+                        c =>
+                            c.Nome
+                    );
+
+
+            // =================================================
+            // PAGINAÇÃO
+            // =================================================
 
             /*
-             * Quando existe cidade/busca,
-             * priorizamos profissionais que possuem
-             * divulgação regional naquela localidade.
+             * Carregamos somente 24 profissionais.
+             *
+             * O 25º serve para descobrir se existe
+             * próxima página.
+             *
+             * Isso evita carregar todos os profissionais
+             * do Brasil de uma vez.
              */
+            var pular =
+                (Pagina - 1)
+                *
+                TAMANHO_PAGINA;
 
-            return clinicas
-                .OrderByDescending(
-                    c =>
-                        TemCidadeExtraAtiva(
-                            c.Id,
-                            cidadeParaPriorizar,
-                            cidadesExtrasPorClinica
-                        )
-                )
-                .ThenByDescending(
-                    c =>
-                        TextoContemNormalizado(
-                            c.Cidade,
-                            cidadeParaPriorizar
-                        )
-                )
-                .ThenByDescending(
-                    c => c.AtendimentoOnline
-                )
-                .ThenBy(
-                    c => c.Nome
-                )
-                .ToList();
-        }
 
-        // =====================================================
-        // VERIFICAR CIDADE EXTRA
-        // =====================================================
+            var itens =
+                await query
 
-        private bool TemCidadeExtraAtiva(
-            int clinicaId,
-            string buscaNormalizada,
-            Dictionary<int, List<string>> cidadesExtrasPorClinica)
-        {
-            if (string.IsNullOrWhiteSpace(
-                buscaNormalizada))
-            {
-                return false;
-            }
-
-            if (!cidadesExtrasPorClinica
-                .TryGetValue(
-                    clinicaId,
-                    out var cidades))
-            {
-                return false;
-            }
-
-            foreach (var cidade in cidades)
-            {
-                if (TextoContemNormalizado(
-                    cidade,
-                    buscaNormalizada))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        // =====================================================
-        // TEXTO CONTÉM
-        // =====================================================
-
-        private bool TextoContemNormalizado(
-            string? texto,
-            string buscaNormalizada)
-        {
-            if (string.IsNullOrWhiteSpace(
-                    texto) ||
-                string.IsNullOrWhiteSpace(
-                    buscaNormalizada))
-            {
-                return false;
-            }
-
-            var textoNormalizado =
-                NormalizarTexto(
-                    texto
-                );
-
-            return textoNormalizado.Contains(
-                buscaNormalizada,
-                StringComparison.Ordinal
-            );
-        }
-
-        // =====================================================
-        // NORMALIZAR TEXTO
-        // =====================================================
-
-        private string NormalizarTexto(
-            string texto)
-        {
-            if (string.IsNullOrWhiteSpace(
-                texto))
-            {
-                return "";
-            }
-
-            var textoMinusculo =
-                texto
-                    .Trim()
-                    .ToLowerInvariant();
-
-            var textoDecomposto =
-                textoMinusculo.Normalize(
-                    NormalizationForm.FormD
-                );
-
-            var caracteres =
-                textoDecomposto
-                    .Where(
+                    /*
+                     * Busca somente campos utilizados
+                     * na tela.
+                     */
+                    .Select(
                         c =>
-                            CharUnicodeInfo
-                                .GetUnicodeCategory(c)
-                            !=
-                            UnicodeCategory
-                                .NonSpacingMark
-                    )
-                    .ToArray();
+                            new Clinica
+                            {
+                                Id =
+                                    c.Id,
 
-            return new string(
-                caracteres
-            )
-            .Normalize(
-                NormalizationForm.FormC
-            );
+                                Nome =
+                                    c.Nome,
+
+                                Descricao =
+                                    c.Descricao,
+
+                                Valor =
+                                    c.Valor,
+
+                                Endereco =
+                                    c.Endereco,
+
+                                Telefone =
+                                    c.Telefone,
+
+                                Especialidades =
+                                    c.Especialidades,
+
+                                Cidade =
+                                    c.Cidade,
+
+                                Instagram =
+                                    c.Instagram,
+
+                                Site =
+                                    c.Site,
+
+                                AtendimentoPresencial =
+                                    c.AtendimentoPresencial,
+
+                                AtendimentoOnline =
+                                    c.AtendimentoOnline,
+
+                                FotoPerfil =
+                                    c.FotoPerfil,
+
+                                ExibirPublicamente =
+                                    c.ExibirPublicamente,
+
+                                RegistroProfissionalValidado =
+                                    c.RegistroProfissionalValidado
+                            }
+                    )
+                    .Skip(
+                        pular
+                    )
+                    .Take(
+                        TAMANHO_PAGINA + 1
+                    )
+                    .ToListAsync(
+                        HttpContext
+                            .RequestAborted
+                    );
+
+
+            TemProximaPagina =
+                itens.Count >
+                TAMANHO_PAGINA;
+
+
+            Clinicas =
+                itens
+                    .Take(
+                        TAMANHO_PAGINA
+                    )
+                    .ToList();
         }
     }
 }

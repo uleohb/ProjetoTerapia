@@ -19,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<EmailService>();
 
+builder.Services.AddScoped<PagamentoPlanoAnualService>();
 
 // =============================================================
 // BANCO DE DADOS

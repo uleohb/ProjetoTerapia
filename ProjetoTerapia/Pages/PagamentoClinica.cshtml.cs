@@ -1,121 +1,182 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using ProjetoTerapia.Models;
+using ProjetoTerapia.Services;
+using System;
 using System.Globalization;
-using System.Net.Http.Headers;
+using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 namespace ProjetoTerapia.Pages
 {
     public class PagamentoClinicaModel : PageModel
     {
-        private const decimal VALOR_PLANO = 450m;
-        private const int DIAS_TRIAL = 7;
+        // =====================================================
+        // SESSÃO
+        // =====================================================
 
-        private const string NOME_PLANO_MP =
-            "AlinhaVIDA - Plano Profissional Anual";
+        private const string CHAVE_PLANO =
+            "PlanoProfissionalSelecionado";
 
-        private const string VERSAO_TERMOS = "1.0";
-        private const string VERSAO_PRIVACIDADE = "1.0";
+
+        private const string CHAVE_PIX =
+            "PixPlanoPendenteId";
+
+
+        // =====================================================
+        // TERMOS
+        // =====================================================
+
+        private const string VERSAO_TERMOS =
+            "1.0";
+
+
+        private const string VERSAO_PRIVACIDADE =
+            "1.0";
+
+
+        // =====================================================
+        // DEPENDÊNCIAS
+        // =====================================================
 
         private readonly AppDbContext _context;
-        private readonly IHttpClientFactory _httpClientFactory;
-        private readonly IConfiguration _config;
-        private readonly IWebHostEnvironment _environment;
+
+
+        private readonly PagamentoPlanoAnualService
+            _pagamentoService;
+
+
+        private readonly IConfiguration
+            _config;
+
+
+        private readonly IWebHostEnvironment
+            _environment;
+
+
+        // =====================================================
+        // CONSTRUTOR
+        // =====================================================
 
         public PagamentoClinicaModel(
             AppDbContext context,
-            IHttpClientFactory httpClientFactory,
+            PagamentoPlanoAnualService pagamentoService,
             IConfiguration config,
             IWebHostEnvironment environment)
         {
-            _context = context;
-            _httpClientFactory = httpClientFactory;
-            _config = config;
-            _environment = environment;
+            _context =
+                context;
+
+
+            _pagamentoService =
+                pagamentoService;
+
+
+            _config =
+                config;
+
+
+            _environment =
+                environment;
         }
 
+
         // =====================================================
-        // DADOS DA TELA
+        // PROPRIEDADES DA PÁGINA
         // =====================================================
 
         public Clinica? Clinica { get; set; }
 
-        public AssinaturaProfissional?
-            AssinaturaAtual
+
+        public PlanoProfissionalDefinicao?
+            PlanoSelecionado
         { get; set; }
 
-        public int? DiasRestantes { get; set; }
+
+        public bool PlanoAtualVigente { get; set; }
+
 
         public bool PlanoVencido { get; set; }
 
-        public bool PlanoPertoDeVencer { get; set; }
 
-        public string ValorPlanoFormatado { get; set; } =
-            VALOR_PLANO.ToString(
-                "C",
-                new CultureInfo("pt-BR")
-            );
+        public string NomePlanoAtual { get; set; } =
+            "";
+
+
+        public string ValorPlanoAtualFormatado { get; set; } =
+            "";
+
+
+        public string DataVencimentoFormatada { get; set; } =
+            "";
+
+
+        public string ValorAnualFormatado { get; set; } =
+            "";
+
+
+        public string ValorPixFormatado { get; set; } =
+            "";
+
+
+        public string EconomiaPixFormatada { get; set; } =
+            "";
+
 
         // =====================================================
-        // ACEITES
+        // FORMULÁRIO
         // =====================================================
 
         [BindProperty]
         public bool AceitouTermosEPrivacidade { get; set; }
 
+
         [BindProperty]
-        public bool AceitouCobrancaRecorrente { get; set; }
+        public bool AceitouCondicoesPagamento { get; set; }
+
+
+        [BindProperty]
+        public string NomePagador { get; set; } =
+            "";
+
+
+        [BindProperty]
+        public string CpfPagador { get; set; } =
+            "";
+
 
         // =====================================================
-        // STATUS DA ASSINATURA
+        // PIX
         // =====================================================
 
-        public bool AssinaturaAtiva =>
-            AssinaturaAtual != null &&
-            AssinaturaAtual.Ativa &&
-            string.Equals(
-                AssinaturaAtual.Status,
-                "authorized",
-                StringComparison.OrdinalIgnoreCase
-            );
+        public string PixPaymentId { get; set; } =
+            "";
 
-        public bool AssinaturaPendente =>
-            AssinaturaAtual != null &&
-            string.Equals(
-                AssinaturaAtual.Status,
-                "pending",
-                StringComparison.OrdinalIgnoreCase
-            ) &&
+
+        public string PixQrCode { get; set; } =
+            "";
+
+
+        public string PixQrCodeBase64 { get; set; } =
+            "";
+
+
+        public string PixTicketUrl { get; set; } =
+            "";
+
+
+        public bool PixGerado =>
             !string.IsNullOrWhiteSpace(
-                AssinaturaAtual.LinkAutorizacao
+                PixPaymentId
             );
 
-        public bool EmTesteGratis =>
-            AssinaturaAtiva &&
-            AssinaturaAtual?.FimTesteGratisUtc != null &&
-            AssinaturaAtual
-                .FimTesteGratisUtc
-                .Value > DateTime.UtcNow;
-
-        public DateTime? FimTesteGratisLocal =>
-            AssinaturaAtual?
-                .FimTesteGratisUtc?
-                .ToLocalTime();
-
-        public DateTime? ProximaCobrancaLocal =>
-            AssinaturaAtual?
-                .ProximaCobrancaUtc?
-                .ToLocalTime();
-
-        public bool PrecisaCompletarPerfil =>
-            Clinica != null &&
-            !Clinica.PerfilCompleto;
 
         // =====================================================
         // GET
@@ -123,92 +184,138 @@ namespace ProjetoTerapia.Pages
 
         public async Task<IActionResult> OnGetAsync()
         {
-            if (!await CarregarClinicaAsync())
+            var carregouClinica =
+                await CarregarClinicaAsync();
+
+
+            if (!carregouClinica)
             {
                 return RedirectToPage(
                     "/LoginClinica"
                 );
             }
 
-            var retornoMercadoPago =
-                string.Equals(
-                    Request.Query["assinatura"].ToString(),
-                    "retorno",
-                    StringComparison.OrdinalIgnoreCase
-                )
-                ||
-                !string.IsNullOrWhiteSpace(
-                    Request.Query["preapproval_id"].ToString()
-                )
-                ||
-                !string.IsNullOrWhiteSpace(
-                    Request.Query["preapproval_plan_id"].ToString()
-                );
 
-            if (retornoMercadoPago)
+            // =================================================
+            // RETORNO DO CHECKOUT PRO
+            // =================================================
+
+            var paymentId =
+                Request.Query[
+                    "payment_id"
+                ]
+                .ToString();
+
+
+            /*
+             * Alguns retornos também podem utilizar
+             * collection_id.
+             */
+            if (string.IsNullOrWhiteSpace(
+                paymentId))
             {
-                try
+                paymentId =
+                    Request.Query[
+                        "collection_id"
+                    ]
+                    .ToString();
+            }
+
+
+            if (!string.IsNullOrWhiteSpace(
+                paymentId))
+            {
+                var resultado =
+                    await _pagamentoService
+                        .ProcessarPagamentoPorIdAsync(
+                            paymentId
+                        );
+
+
+                if (resultado.ClinicaId.HasValue &&
+                    resultado.ClinicaId.Value ==
+                    Clinica!.Id)
                 {
-                    await SincronizarAssinaturaAtualAsync();
-
-                    if (AssinaturaAtiva)
+                    if (resultado.Aprovado)
                     {
+                        LimparPagamentoPendente();
+
+
                         TempData["Sucesso"] =
-                            PrecisaCompletarPerfil
-                                ? "Assinatura autorizada. Seus 7 dias gratuitos começaram. Agora complete seu perfil profissional."
-                                : "Assinatura autorizada. Seus 7 dias gratuitos começaram.";
+                            "Pagamento aprovado! Seu plano profissional foi ativado por 12 meses.";
+
+
+                        return RedirectToPage(
+                            "/PagamentoClinica"
+                        );
                     }
-                    else
+
+
+                    if (resultado.Pendente)
                     {
-                        TempData["Sucesso"] =
-                            "Recebemos seu retorno do Mercado Pago. A assinatura está sendo confirmada.";
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(
-                        "======================================"
-                    );
-
-                    Console.WriteLine(
-                        "ERRO AO SINCRONIZAR ASSINATURA"
-                    );
-
-                    Console.WriteLine(
-                        ex.ToString()
-                    );
-
-                    Console.WriteLine(
-                        "======================================"
-                    );
-
-                    if (_environment.IsDevelopment())
-                    {
-                        TempData["Erro"] =
-                            "ERRO MERCADO PAGO: " +
-                            ex.Message;
-                    }
-                    else
-                    {
-                        TempData["Erro"] =
-                            "O Mercado Pago retornou ao AlinhaVIDA, mas ainda não foi possível confirmar a assinatura.";
+                        TempData["Aviso"] =
+                            "Seu pagamento está sendo processado pelo Mercado Pago.";
                     }
                 }
             }
 
-            await CarregarAssinaturaAtualAsync();
+
+            // =================================================
+            // STATUS ATUAL
+            // =================================================
+
+            AtualizarStatusPlano();
+
+
+            if (PlanoAtualVigente)
+            {
+                return Page();
+            }
+
+
+            // =================================================
+            // PLANO ESCOLHIDO
+            // =================================================
+
+            if (!CarregarPlanoSelecionado())
+            {
+                return Redirect("/profissional/planos");
+            }
+
+
+            PrepararDadosFormulario();
+
+
+            // =================================================
+            // PIX PENDENTE
+            // =================================================
+
+            await CarregarPixPendenteAsync();
+
+
+            /*
+             * O processamento acima pode ter
+             * ativado o plano.
+             */
+            AtualizarStatusPlano();
+
 
             return Page();
         }
 
+
         // =====================================================
-        // INICIAR ASSINATURA
+        // POST - INICIAR PAGAMENTO
         // =====================================================
 
-        public async Task<IActionResult> OnPostPagarAsync()
+        public async Task<IActionResult> OnPostIniciarAsync(
+            string formaPagamento)
         {
-            if (!await CarregarClinicaAsync() ||
-                Clinica == null)
+            var carregouClinica =
+                await CarregarClinicaAsync();
+
+
+            if (!carregouClinica)
             {
                 return RedirectToPage(
                     "/LoginClinica"
@@ -216,181 +323,210 @@ namespace ProjetoTerapia.Pages
             }
 
 
-            await CarregarAssinaturaAtualAsync();
+            AtualizarStatusPlano();
 
-            if (AssinaturaAtiva)
+
+            /*
+             * Segurança:
+             * não cria nova cobrança para
+             * plano ainda vigente.
+             */
+            if (PlanoAtualVigente)
+            {
+                return RedirectToPage(
+                    "/PainelClinica"
+                );
+            }
+
+
+            if (!CarregarPlanoSelecionado())
+            {
+                return Redirect("/profissional/planos");
+            }
+
+
+            formaPagamento =
+                (
+                    formaPagamento
+                    ??
+                    ""
+                )
+                .Trim()
+                .ToUpperInvariant();
+
+
+            if (formaPagamento != "CARTAO" &&
+                formaPagamento != "PIX")
             {
                 TempData["Erro"] =
-                    "Sua assinatura recorrente já está ativa.";
+                    "Forma de pagamento inválida.";
+
 
                 return RedirectToPage(
                     "/PagamentoClinica"
                 );
             }
 
-            /*
-             * Se já existe um checkout pendente,
-             * reaproveitamos o link do plano.
-             */
-            if (AssinaturaPendente &&
-                !string.IsNullOrWhiteSpace(
-                    AssinaturaAtual!
-                        .LinkAutorizacao
-                ))
-            {
-                return Redirect(
-                    AssinaturaAtual
-                        .LinkAutorizacao
-                );
-            }
 
-            /*
-             * Evita assinatura duplicada para quem
-             * ainda está no plano antigo e longe
-             * do vencimento.
-             */
-            if (Clinica.Pago &&
-                !PlanoVencido &&
-                !PlanoPertoDeVencer)
-            {
-                TempData["Erro"] =
-                    "Seu plano atual ainda está ativo.";
-
-                return RedirectToPage(
-                    "/PagamentoClinica"
-                );
-            }
+            // =================================================
+            // ACEITES
+            // =================================================
 
             if (!AceitouTermosEPrivacidade ||
-                !AceitouCobrancaRecorrente)
+                !AceitouCondicoesPagamento)
             {
                 TempData["Erro"] =
-                    "Leia e aceite os Termos de Uso, a Política de Privacidade e a cobrança recorrente anual.";
+                    "Leia e aceite os Termos de Uso, a Política de Privacidade e as condições de pagamento.";
+
 
                 return RedirectToPage(
                     "/PagamentoClinica"
                 );
             }
+
+
+            // =================================================
+            // CPF PARA PIX
+            // =================================================
+
+            if (formaPagamento == "PIX" &&
+                !CpfValido(
+                    CpfPagador
+                ))
+            {
+                TempData["Erro"] =
+                    "Informe um CPF válido para gerar o PIX.";
+
+
+                return RedirectToPage(
+                    "/PagamentoClinica"
+                );
+            }
+
+
+            var valorInformado =
+                formaPagamento == "PIX"
+
+                    ? PlanoSelecionado!
+                        .ValorPixAVista
+
+                    : PlanoSelecionado!
+                        .ValorAnual;
+
 
             try
             {
+                // =================================================
+                // REGISTRAR ACEITE
+                // =================================================
+
                 await RegistrarAceiteAsync(
-                    Clinica
+                    Clinica!,
+                    PlanoSelecionado!,
+                    formaPagamento,
+                    valorInformado
                 );
 
-                var externalReference =
-                    $"ALINHAVIDA-CLINICA-{Clinica.Id}-{Guid.NewGuid():N}";
 
-                /*
-                 * NÃO criamos /preapproval aqui.
-                 *
-                 * O Mercado Pago exige card_token_id
-                 * quando criamos uma assinatura
-                 * diretamente associada a um plano.
-                 *
-                 * Criamos o plano e usamos o init_point.
-                 * O cartão é informado diretamente
-                 * dentro do Mercado Pago.
-                 */
-                var plano =
-                    await CriarPlanoCheckoutMercadoPagoAsync(
-                        externalReference
+                var baseUrl =
+                    ObterBaseUrlPublica();
+
+
+                // =================================================
+                // CARTÃO
+                // =================================================
+
+                if (formaPagamento == "CARTAO")
+                {
+                    /*
+                     * Remove eventual PIX antigo
+                     * salvo na sessão.
+                     */
+                    HttpContext.Session.Remove(
+                        CHAVE_PIX
                     );
 
-                var assinatura =
-                    new AssinaturaProfissional
-                    {
-                        ClinicaId =
-                            Clinica.Id,
 
-                        ExternalReference =
-                            externalReference,
+                    var checkout =
+                        await _pagamentoService
+                            .CriarCheckoutCartaoAsync(
+                                Clinica!,
+                                PlanoSelecionado!,
+                                baseUrl
+                            );
 
-                        NomePlano =
-                            "Plano Profissional Anual",
 
-                        MercadoPagoPlanId =
-                            plano.Id,
-
-                        MercadoPagoPreapprovalId =
-                            null,
-
-                        LinkAutorizacao =
-                            plano.InitPoint,
-
-                        Status =
-                            "pending",
-
-                        Ativa =
-                            false,
-
-                        RenovacaoAutomatica =
-                            true,
-
-                        Valor =
-                            VALOR_PLANO,
-
-                        Moeda =
-                            "BRL",
-
-                        Frequencia =
-                            12,
-
-                        TipoFrequencia =
-                            "months",
-
-                        DiasTesteGratis =
-                            DIAS_TRIAL,
-
-                        DataCriacaoUtc =
-                            DateTime.UtcNow,
-
-                        DataAtualizacaoUtc =
-                            DateTime.UtcNow
-                    };
-
-                _context
-                    .AssinaturasProfissionais
-                    .Add(
-                        assinatura
+                    return Redirect(
+                        checkout.InitPoint
                     );
+                }
 
-                await _context
-                    .SaveChangesAsync();
 
-                return Redirect(
-                    plano.InitPoint
+                // =================================================
+                // PIX
+                // =================================================
+
+                var pix =
+                    await _pagamentoService
+                        .CriarPixAsync(
+                            Clinica!,
+                            PlanoSelecionado!,
+                            NomePagador,
+                            CpfPagador,
+                            baseUrl
+                        );
+
+
+                HttpContext.Session.SetString(
+                    CHAVE_PIX,
+                    pix.PaymentId
                 );
+
+
+                PixPaymentId =
+                    pix.PaymentId;
+
+
+                PixQrCode =
+                    pix.QrCode
+                    ??
+                    "";
+
+
+                PixQrCodeBase64 =
+                    pix.QrCodeBase64
+                    ??
+                    "";
+
+
+                PixTicketUrl =
+                    pix.TicketUrl
+                    ??
+                    "";
+
+
+                PrepararValoresPlano();
+
+
+                return Page();
             }
             catch (Exception ex)
             {
-                Console.WriteLine(
-                    "======================================"
-                );
-
-                Console.WriteLine(
-                    "ERRO MERCADO PAGO"
-                );
-
-                Console.WriteLine(
-                    ex.ToString()
-                );
-
-                Console.WriteLine(
-                    "======================================"
-                );
-
+                /*
+                 * Em desenvolvimento mostramos
+                 * detalhes para facilitar nosso teste.
+                 */
                 if (_environment.IsDevelopment())
                 {
                     TempData["Erro"] =
-                        "ERRO MERCADO PAGO: " +
                         ex.Message;
                 }
                 else
                 {
                     TempData["Erro"] =
-                        "Não foi possível iniciar a assinatura agora. Tente novamente.";
+                        "Não foi possível iniciar o pagamento agora. Tente novamente.";
                 }
+
 
                 return RedirectToPage(
                     "/PagamentoClinica"
@@ -398,11 +534,141 @@ namespace ProjetoTerapia.Pages
             }
         }
 
+
+        // =====================================================
+        // STATUS DO PIX
+        // =====================================================
+
+        public async Task<IActionResult>
+            OnGetStatusPagamentoAsync(
+                string id)
+        {
+            var carregouClinica =
+                await CarregarClinicaAsync();
+
+
+            if (!carregouClinica ||
+                Clinica == null)
+            {
+                return new JsonResult(
+                    new
+                    {
+                        aprovado =
+                            false,
+
+                        status =
+                            "unauthorized"
+                    }
+                )
+                {
+                    StatusCode =
+                        StatusCodes
+                            .Status401Unauthorized
+                };
+            }
+
+
+            if (string.IsNullOrWhiteSpace(
+                id))
+            {
+                return new JsonResult(
+                    new
+                    {
+                        aprovado =
+                            false,
+
+                        status =
+                            "invalid"
+                    }
+                )
+                {
+                    StatusCode =
+                        StatusCodes
+                            .Status400BadRequest
+                };
+            }
+
+
+            var consulta =
+                await _pagamentoService
+                    .ConsultarPagamentoPlanoAsync(
+                        id
+                    );
+
+
+            /*
+             * Impede uma conta de consultar
+             * pagamento pertencente a outra.
+             */
+            if (consulta == null ||
+                consulta.ClinicaId !=
+                Clinica.Id)
+            {
+                return new JsonResult(
+                    new
+                    {
+                        aprovado =
+                            false,
+
+                        status =
+                            "not_found"
+                    }
+                )
+                {
+                    StatusCode =
+                        StatusCodes
+                            .Status404NotFound
+                };
+            }
+
+
+            var resultado =
+                await _pagamentoService
+                    .ProcessarPagamentoPorIdAsync(
+                        id
+                    );
+
+
+            if (resultado.Aprovado)
+            {
+                LimparPagamentoPendente();
+
+
+                return new JsonResult(
+                    new
+                    {
+                        aprovado =
+                            true,
+
+                        status =
+                            "approved",
+
+                        redirect =
+                            "/PagamentoClinica"
+                    }
+                );
+            }
+
+
+            return new JsonResult(
+                new
+                {
+                    aprovado =
+                        false,
+
+                    status =
+                        consulta.Status
+                }
+            );
+        }
+
+
         // =====================================================
         // CARREGAR CLÍNICA
         // =====================================================
 
-        private async Task<bool> CarregarClinicaAsync()
+        private async Task<bool>
+            CarregarClinicaAsync()
         {
             var id =
                 HttpContext
@@ -411,13 +677,17 @@ namespace ProjetoTerapia.Pages
                         "ClinicaLogada"
                     );
 
-            if (string.IsNullOrWhiteSpace(id) ||
+
+            if (string.IsNullOrWhiteSpace(
+                    id)
+                ||
                 !int.TryParse(
                     id,
                     out int clinicaId))
             {
                 return false;
             }
+
 
             Clinica =
                 await _context
@@ -428,100 +698,402 @@ namespace ProjetoTerapia.Pages
                             clinicaId
                     );
 
+
             if (Clinica == null)
             {
+                HttpContext.Session.Remove(
+                    "ClinicaLogada"
+                );
+
+
                 return false;
             }
 
-            ValorPlanoFormatado =
-                (
-                    Clinica.ValorPlano ??
-                    VALOR_PLANO
-                )
-                .ToString(
-                    "C",
-                    new CultureInfo(
-                        "pt-BR"
-                    )
-                );
-
-            DiasRestantes = null;
-            PlanoVencido = false;
-            PlanoPertoDeVencer = false;
-
-            if (Clinica.DataVencimento.HasValue)
-            {
-                DiasRestantes =
-                    (int)Math.Ceiling(
-                        (
-                            Clinica
-                                .DataVencimento
-                                .Value
-                                .Date
-                            -
-                            DateTime.Today
-                        )
-                        .TotalDays
-                    );
-
-                PlanoVencido =
-                    DiasRestantes < 0;
-
-                PlanoPertoDeVencer =
-                    DiasRestantes >= 0 &&
-                    DiasRestantes <= 30;
-            }
-
-            await CarregarAssinaturaAtualAsync();
 
             return true;
         }
 
+
         // =====================================================
-        // CARREGAR ASSINATURA
+        // STATUS DO PLANO ATUAL
         // =====================================================
 
-        private async Task
-            CarregarAssinaturaAtualAsync()
+        private void AtualizarStatusPlano()
         {
             if (Clinica == null)
             {
-                AssinaturaAtual =
-                    null;
+                PlanoVencido =
+                    false;
+
+
+                PlanoAtualVigente =
+                    false;
+
+
+                NomePlanoAtual =
+                    "";
+
+
+                ValorPlanoAtualFormatado =
+                    "";
+
+
+                DataVencimentoFormatada =
+                    "";
+
 
                 return;
             }
 
-            AssinaturaAtual =
-                await _context
-                    .AssinaturasProfissionais
-                    .Where(
-                        a =>
-                            a.ClinicaId ==
-                                Clinica.Id
-                            &&
-                            a.Status !=
-                                "error"
-                            &&
-                            a.Status !=
-                                "cancelled"
-                            &&
-                            a.Status !=
-                                "canceled"
-                    )
-                    .OrderByDescending(
-                        a =>
-                            a.DataCriacaoUtc
-                    )
-                    .FirstOrDefaultAsync();
+
+            PlanoVencido =
+                Clinica
+                    .DataVencimento
+                    .HasValue
+                &&
+                Clinica
+                    .DataVencimento
+                    .Value
+                    .Date
+                <
+                DateTime.Today;
+
+
+            PlanoAtualVigente =
+                Clinica.Pago
+                &&
+                !PlanoVencido;
+
+
+            NomePlanoAtual =
+                string.IsNullOrWhiteSpace(
+                    Clinica.NomePlano
+                )
+
+                    ? "Plano profissional"
+
+                    : Clinica.NomePlano;
+
+
+            var cultura =
+                new CultureInfo(
+                    "pt-BR"
+                );
+
+
+            ValorPlanoAtualFormatado =
+                Clinica
+                    .ValorPlano
+                    .HasValue
+
+                    ? Clinica
+                        .ValorPlano
+                        .Value
+                        .ToString(
+                            "C",
+                            cultura
+                        )
+
+                    : "Não informado";
+
+
+            DataVencimentoFormatada =
+                Clinica
+                    .DataVencimento
+                    .HasValue
+
+                    ? Clinica
+                        .DataVencimento
+                        .Value
+                        .ToString(
+                            "dd/MM/yyyy"
+                        )
+
+                    : "Não informado";
         }
 
+
         // =====================================================
-        // REGISTRAR ACEITE DOS TERMOS
+        // PLANO ESCOLHIDO
+        // =====================================================
+
+        private bool CarregarPlanoSelecionado()
+        {
+            var codigo =
+                HttpContext
+                    .Session
+                    .GetString(
+                        CHAVE_PLANO
+                    );
+
+
+            if (string.IsNullOrWhiteSpace(
+                codigo))
+            {
+                PlanoSelecionado =
+                    null;
+
+
+                return false;
+            }
+
+
+            PlanoSelecionado =
+                PlanoProfissionalCatalogo
+                    .PlanosDisponiveis
+                    .FirstOrDefault(
+                        plano =>
+                            string.Equals(
+                                plano.Codigo,
+                                codigo,
+                                StringComparison
+                                    .OrdinalIgnoreCase
+                            )
+                    );
+
+
+            if (PlanoSelecionado == null)
+            {
+                HttpContext.Session.Remove(
+                    CHAVE_PLANO
+                );
+
+
+                return false;
+            }
+
+
+            PrepararValoresPlano();
+
+
+            return true;
+        }
+
+
+        // =====================================================
+        // PREÇOS
+        // =====================================================
+
+        private void PrepararValoresPlano()
+        {
+            if (PlanoSelecionado == null)
+            {
+                ValorAnualFormatado =
+                    "";
+
+
+                ValorPixFormatado =
+                    "";
+
+
+                EconomiaPixFormatada =
+                    "";
+
+
+                return;
+            }
+
+
+            var cultura =
+                new CultureInfo(
+                    "pt-BR"
+                );
+
+
+            ValorAnualFormatado =
+                PlanoSelecionado
+                    .ValorAnual
+                    .ToString(
+                        "C",
+                        cultura
+                    );
+
+
+            ValorPixFormatado =
+                PlanoSelecionado
+                    .ValorPixAVista
+                    .ToString(
+                        "C",
+                        cultura
+                    );
+
+
+            EconomiaPixFormatada =
+                PlanoSelecionado
+                    .EconomiaPix
+                    .ToString(
+                        "C",
+                        cultura
+                    );
+        }
+
+
+        // =====================================================
+        // DADOS DO PAGADOR
+        // =====================================================
+
+        private void PrepararDadosFormulario()
+        {
+            if (Clinica == null)
+            {
+                return;
+            }
+
+
+            if (string.IsNullOrWhiteSpace(
+                NomePagador))
+            {
+                NomePagador =
+                    Clinica.Nome
+                    ??
+                    "";
+            }
+
+
+            if (string.IsNullOrWhiteSpace(
+                CpfPagador))
+            {
+                CpfPagador =
+                    Clinica.CPF
+                    ??
+                    "";
+            }
+        }
+
+
+        // =====================================================
+        // PIX PENDENTE
+        // =====================================================
+
+        private async Task
+            CarregarPixPendenteAsync()
+        {
+            if (Clinica == null)
+            {
+                return;
+            }
+
+
+            var paymentId =
+                HttpContext
+                    .Session
+                    .GetString(
+                        CHAVE_PIX
+                    );
+
+
+            if (string.IsNullOrWhiteSpace(
+                paymentId))
+            {
+                return;
+            }
+
+
+            var consulta =
+                await _pagamentoService
+                    .ConsultarPagamentoPlanoAsync(
+                        paymentId
+                    );
+
+
+            /*
+             * PIX inexistente ou pertencente
+             * a outra clínica.
+             */
+            if (consulta == null ||
+                consulta.ClinicaId !=
+                Clinica.Id)
+            {
+                HttpContext.Session.Remove(
+                    CHAVE_PIX
+                );
+
+
+                return;
+            }
+
+
+            // =================================================
+            // APROVADO
+            // =================================================
+
+            if (string.Equals(
+                consulta.Status,
+                "approved",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                await _pagamentoService
+                    .ProcessarPagamentoPorIdAsync(
+                        paymentId
+                    );
+
+
+                LimparPagamentoPendente();
+
+
+                return;
+            }
+
+
+            // =================================================
+            // FINALIZADO SEM PAGAMENTO
+            // =================================================
+
+            if (string.Equals(
+                    consulta.Status,
+                    "rejected",
+                    StringComparison.OrdinalIgnoreCase)
+                ||
+                string.Equals(
+                    consulta.Status,
+                    "cancelled",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                HttpContext.Session.Remove(
+                    CHAVE_PIX
+                );
+
+
+                return;
+            }
+
+
+            // =================================================
+            // PENDENTE
+            // =================================================
+
+            PixPaymentId =
+                consulta.PaymentId;
+
+
+            PixQrCode =
+                consulta.QrCode
+                ??
+                "";
+
+
+            PixQrCodeBase64 =
+                consulta.QrCodeBase64
+                ??
+                "";
+
+
+            PixTicketUrl =
+                consulta.TicketUrl
+                ??
+                "";
+        }
+
+
+        // =====================================================
+        // REGISTRAR ACEITE
         // =====================================================
 
         private async Task RegistrarAceiteAsync(
-            Clinica clinica)
+            Clinica clinica,
+            PlanoProfissionalDefinicao plano,
+            string formaPagamento,
+            decimal valor)
         {
             var hashTermos =
                 await CalcularHashArquivoAsync(
@@ -532,6 +1104,7 @@ namespace ProjetoTerapia.Pages
                     $"AlinhaVIDA-TermosProfissionais-{VERSAO_TERMOS}"
                 );
 
+
             var hashPrivacidade =
                 await CalcularHashArquivoAsync(
                     Path.Combine(
@@ -541,50 +1114,72 @@ namespace ProjetoTerapia.Pages
                     $"AlinhaVIDA-PoliticaPrivacidade-{VERSAO_PRIVACIDADE}"
                 );
 
+
             var aceite =
                 new AceiteTermoProfissional
                 {
                     ClinicaId =
                         clinica.Id,
 
+
                     VersaoTermos =
                         VERSAO_TERMOS,
+
 
                     HashTermos =
                         hashTermos,
 
+
                     AceitouTermos =
                         true,
+
 
                     VersaoPoliticaPrivacidade =
                         VERSAO_PRIVACIDADE,
 
+
                     HashPoliticaPrivacidade =
                         hashPrivacidade,
+
 
                     AceitouPoliticaPrivacidade =
                         true,
 
+
+                    /*
+                     * NOVO MODELO:
+                     * sem cobrança recorrente automática.
+                     */
                     AceitouCobrancaRecorrente =
-                        true,
+                        false,
+
 
                     ValorInformado =
-                        VALOR_PLANO,
+                        valor,
+
 
                     DiasTesteGratisInformados =
-                        DIAS_TRIAL,
+                        0,
+
 
                     PeriodicidadeInformada =
-                        "Anual",
+                        formaPagamento == "PIX"
+
+                            ? "Anual - PIX à vista"
+
+                            : "Anual - Cartão",
+
 
                     DataAceiteUtc =
                         DateTime.UtcNow,
+
 
                     IpAceite =
                         HttpContext
                             .Connection
                             .RemoteIpAddress?
                             .ToString(),
+
 
                     UserAgent =
                         LimitarTexto(
@@ -596,14 +1191,23 @@ namespace ProjetoTerapia.Pages
                             1000
                         ),
 
+
                     OrigemAceite =
-                        "PagamentoClinica",
+                        $"PagamentoClinica-{plano.Codigo}-{formaPagamento}",
+
 
                     NomeProfissionalSnapshot =
                         LimitarTexto(
-                            clinica.Nome,
+                            string.IsNullOrWhiteSpace(
+                                clinica.Nome
+                            )
+
+                                ? NomePagador
+
+                                : clinica.Nome,
                             200
                         ),
+
 
                     EmailSnapshot =
                         LimitarTexto(
@@ -611,18 +1215,27 @@ namespace ProjetoTerapia.Pages
                             320
                         ),
 
+
                     DocumentoSnapshot =
                         LimitarTexto(
                             clinica.Documento,
                             50
                         ),
 
+
                     CpfSnapshot =
                         LimitarTexto(
-                            clinica.CPF,
+                            string.IsNullOrWhiteSpace(
+                                clinica.CPF
+                            )
+
+                                ? CpfPagador
+
+                                : clinica.CPF,
                             30
                         )
                 };
+
 
             _context
                 .AceitesTermosProfissionais
@@ -630,12 +1243,14 @@ namespace ProjetoTerapia.Pages
                     aceite
                 );
 
+
             await _context
                 .SaveChangesAsync();
         }
 
+
         // =====================================================
-        // HASH DOS TERMOS
+        // HASH DO DOCUMENTO
         // =====================================================
 
         private async Task<string>
@@ -645,716 +1260,248 @@ namespace ProjetoTerapia.Pages
         {
             try
             {
-                var caminho =
+                var caminhoCompleto =
                     Path.Combine(
                         _environment
                             .ContentRootPath,
                         caminhoRelativo
                     );
 
+
                 if (System.IO.File.Exists(
-                    caminho))
+                    caminhoCompleto))
                 {
                     var bytes =
                         await System.IO.File
                             .ReadAllBytesAsync(
-                                caminho
+                                caminhoCompleto
                             );
+
 
                     return Convert
                         .ToHexString(
-                            SHA256
-                                .HashData(
-                                    bytes
-                                )
+                            SHA256.HashData(
+                                bytes
+                            )
                         );
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine(ex);
+                /*
+                 * Usa fallback abaixo.
+                 */
             }
+
+
+            var fallbackBytes =
+                Encoding.UTF8
+                    .GetBytes(
+                        fallback
+                    );
+
 
             return Convert
                 .ToHexString(
                     SHA256.HashData(
-                        Encoding.UTF8
-                            .GetBytes(
-                                fallback
-                            )
+                        fallbackBytes
                     )
                 );
         }
 
+
         // =====================================================
-        // CRIAR PLANO + CHECKOUT
+        // URL PÚBLICA
         // =====================================================
 
-        private async Task<PlanoMercadoPagoResponse>
-            CriarPlanoCheckoutMercadoPagoAsync(
-                string externalReference)
+        private string ObterBaseUrlPublica()
         {
-            var accessToken =
-                ObterAccessToken();
+            var configurada =
+                _config[
+                    "MercadoPago:BaseUrl"
+                ];
 
-            var baseUrl =
-                ObterBaseUrl();
 
-            var payload =
-                new
-                {
-                    reason =
-                        NOME_PLANO_MP,
-
-                    external_reference =
-                        externalReference,
-
-                    auto_recurring =
-                        new
-                        {
-                            frequency =
-                                12,
-
-                            frequency_type =
-                                "months",
-
-                            free_trial =
-                                new
-                                {
-                                    frequency =
-                                        DIAS_TRIAL,
-
-                                    frequency_type =
-                                        "days"
-                                },
-
-                            transaction_amount =
-                                VALOR_PLANO,
-
-                            currency_id =
-                                "BRL"
-                        },
-
-                    /*
-                     * Mantemos a URL limpa porque o Mercado Pago
-                     * acrescenta os dados do retorno na query string.
-                     * O OnGet reconhece preapproval_id e sincroniza
-                     * a assinatura quando o profissional retorna.
-                     */
-                    back_url =
-                        $"{baseUrl}/PagamentoClinica"
-                };
-
-            var client =
-                _httpClientFactory
-                    .CreateClient();
-
-            using var request =
-                new HttpRequestMessage(
-                    HttpMethod.Post,
-                    "https://api.mercadopago.com/preapproval_plan"
-                );
-
-            request
-                .Headers
-                .Authorization =
-                    new AuthenticationHeaderValue(
-                        "Bearer",
-                        accessToken
-                    );
-
-            request.Content =
-                new StringContent(
-                    JsonSerializer
-                        .Serialize(
-                            payload
-                        ),
-                    Encoding.UTF8,
-                    "application/json"
-                );
-
-            using var response =
-                await client.SendAsync(
-                    request
-                );
-
-            var json =
-                await response
-                    .Content
-                    .ReadAsStringAsync();
-
-            if (!response.IsSuccessStatusCode)
+            if (!string.IsNullOrWhiteSpace(
+                configurada))
             {
-                throw new Exception(
-                    "Erro ao criar plano no Mercado Pago: " +
-                    json
-                );
+                return configurada
+                    .Trim()
+                    .TrimEnd('/');
             }
 
-            var retorno =
-                JsonSerializer
-                    .Deserialize<
-                        PlanoMercadoPagoResponse
-                    >(json);
 
-            if (retorno == null ||
-                string.IsNullOrWhiteSpace(
-                    retorno.Id))
-            {
-                throw new Exception(
-                    "O Mercado Pago não retornou o ID do plano."
-                );
-            }
+            var atual =
+                $"{Request.Scheme}://{Request.Host}"
+                    .TrimEnd('/');
 
-            if (string.IsNullOrWhiteSpace(
-                retorno.InitPoint))
-            {
-                throw new Exception(
-                    "O Mercado Pago não retornou o link de checkout do plano."
-                );
-            }
-
-            return retorno;
-        }
-
-        // =====================================================
-        // SINCRONIZAR ASSINATURA
-        // =====================================================
-
-        private async Task
-            SincronizarAssinaturaAtualAsync()
-        {
-            if (Clinica == null)
-            {
-                return;
-            }
-
-            AssinaturaAtual =
-                await _context
-                    .AssinaturasProfissionais
-                    .Where(
-                        a =>
-                            a.ClinicaId ==
-                            Clinica.Id
-                            &&
-                            a.Status !=
-                                "error"
-                            &&
-                            a.Status !=
-                                "cancelled"
-                            &&
-                            a.Status !=
-                                "canceled"
-                    )
-                    .OrderByDescending(
-                        a =>
-                            a.DataCriacaoUtc
-                    )
-                    .FirstOrDefaultAsync();
-
-            if (AssinaturaAtual == null)
-            {
-                return;
-            }
 
             /*
-             * No fluxo pelo init_point do plano,
-             * o preapproval só existe depois
-             * que o usuário autoriza.
+             * Mercado Pago não consegue
+             * retornar para localhost.
              */
-            if (string.IsNullOrWhiteSpace(
-                    AssinaturaAtual
-                        .MercadoPagoPreapprovalId)
-                &&
-                !string.IsNullOrWhiteSpace(
-                    AssinaturaAtual
-                        .MercadoPagoPlanId))
+            if (atual.Contains(
+                "localhost",
+                StringComparison.OrdinalIgnoreCase))
             {
-                var encontrada =
-                    await BuscarAssinaturaPorPlanoAsync(
-                        AssinaturaAtual
-                            .MercadoPagoPlanId
-                    );
-
-                if (encontrada != null &&
-                    !string.IsNullOrWhiteSpace(
-                        encontrada.Id))
-                {
-                    AssinaturaAtual
-                        .MercadoPagoPreapprovalId =
-                            encontrada.Id;
-
-                    if (!string.IsNullOrWhiteSpace(
-                        encontrada.InitPoint))
-                    {
-                        AssinaturaAtual
-                            .LinkAutorizacao =
-                                encontrada.InitPoint;
-                    }
-
-                    await _context
-                        .SaveChangesAsync();
-                }
+                throw new Exception(
+                    "Configure MercadoPago:BaseUrl com a URL pública do ngrok antes de testar pagamentos."
+                );
             }
 
-            if (string.IsNullOrWhiteSpace(
-                AssinaturaAtual
-                    .MercadoPagoPreapprovalId))
-            {
-                return;
-            }
 
-            var retorno =
-                await ConsultarAssinaturaMercadoPagoAsync(
-                    AssinaturaAtual
-                        .MercadoPagoPreapprovalId
+            return atual;
+        }
+
+
+        // =====================================================
+        // CPF
+        // =====================================================
+
+        private static bool CpfValido(
+            string? cpf)
+        {
+            var numeros =
+                new string(
+                    (
+                        cpf
+                        ??
+                        ""
+                    )
+                    .Where(
+                        char.IsDigit
+                    )
+                    .ToArray()
                 );
 
-            if (retorno == null)
+
+            if (numeros.Length != 11)
             {
-                return;
+                return false;
             }
 
-            await AplicarStatusAssinaturaAsync(
-                AssinaturaAtual,
-                retorno
+
+            /*
+             * Impede CPFs com todos os
+             * números iguais.
+             */
+            if (numeros
+                .Distinct()
+                .Count()
+                == 1)
+            {
+                return false;
+            }
+
+
+            var soma =
+                0;
+
+
+            for (
+                var i = 0;
+                i < 9;
+                i++)
+            {
+                soma +=
+                    (
+                        numeros[i]
+                        -
+                        '0'
+                    )
+                    *
+                    (
+                        10
+                        -
+                        i
+                    );
+            }
+
+
+            var resto =
+                soma % 11;
+
+
+            var primeiroDigito =
+                resto < 2
+
+                    ? 0
+
+                    : 11 - resto;
+
+
+            if (primeiroDigito !=
+                numeros[9] - '0')
+            {
+                return false;
+            }
+
+
+            soma =
+                0;
+
+
+            for (
+                var i = 0;
+                i < 10;
+                i++)
+            {
+                soma +=
+                    (
+                        numeros[i]
+                        -
+                        '0'
+                    )
+                    *
+                    (
+                        11
+                        -
+                        i
+                    );
+            }
+
+
+            resto =
+                soma % 11;
+
+
+            var segundoDigito =
+                resto < 2
+
+                    ? 0
+
+                    : 11 - resto;
+
+
+            return segundoDigito ==
+                numeros[10] - '0';
+        }
+
+
+        // =====================================================
+        // LIMPAR PAGAMENTO
+        // =====================================================
+
+        private void LimparPagamentoPendente()
+        {
+            HttpContext.Session.Remove(
+                CHAVE_PLANO
+            );
+
+
+            HttpContext.Session.Remove(
+                CHAVE_PIX
             );
         }
 
-        // =====================================================
-        // BUSCAR ASSINATURA PELO PLAN ID
-        // =====================================================
-
-        private async Task<MercadoPagoPreapprovalResponse?>
-            BuscarAssinaturaPorPlanoAsync(
-                string planId)
-        {
-            var client =
-                _httpClientFactory
-                    .CreateClient();
-
-            var url =
-                "https://api.mercadopago.com/preapproval/search" +
-                "?preapproval_plan_id=" +
-                Uri.EscapeDataString(
-                    planId
-                );
-
-            using var request =
-                new HttpRequestMessage(
-                    HttpMethod.Get,
-                    url
-                );
-
-            request
-                .Headers
-                .Authorization =
-                    new AuthenticationHeaderValue(
-                        "Bearer",
-                        ObterAccessToken()
-                    );
-
-            using var response =
-                await client.SendAsync(
-                    request
-                );
-
-            var json =
-                await response
-                    .Content
-                    .ReadAsStringAsync();
-
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception(
-                    "Erro ao buscar assinatura pelo plano no Mercado Pago: " +
-                    json
-                );
-            }
-
-            var busca =
-                JsonSerializer
-                    .Deserialize<
-                        MercadoPagoPreapprovalSearchResponse
-                    >(json);
-
-            if (busca?.Results == null ||
-                busca.Results.Count == 0)
-            {
-                return null;
-            }
-
-            return busca
-                .Results
-                .OrderByDescending(
-                    x =>
-                        string.Equals(
-                            x.Status,
-                            "authorized",
-                            StringComparison.OrdinalIgnoreCase
-                        )
-                )
-                .ThenByDescending(
-                    x =>
-                        ConverterDataUtc(
-                            x.DateCreated
-                        )
-                        ??
-                        DateTime.MinValue
-                )
-                .FirstOrDefault();
-        }
-
-        // =====================================================
-        // CONSULTAR ASSINATURA
-        // =====================================================
-
-        private async Task<MercadoPagoPreapprovalResponse?>
-            ConsultarAssinaturaMercadoPagoAsync(
-                string preapprovalId)
-        {
-            var client =
-                _httpClientFactory
-                    .CreateClient();
-
-            using var request =
-                new HttpRequestMessage(
-                    HttpMethod.Get,
-                    "https://api.mercadopago.com/preapproval/" +
-                    Uri.EscapeDataString(
-                        preapprovalId
-                    )
-                );
-
-            request
-                .Headers
-                .Authorization =
-                    new AuthenticationHeaderValue(
-                        "Bearer",
-                        ObterAccessToken()
-                    );
-
-            using var response =
-                await client.SendAsync(
-                    request
-                );
-
-            var json =
-                await response
-                    .Content
-                    .ReadAsStringAsync();
-
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception(
-                    "Erro ao consultar assinatura no Mercado Pago: " +
-                    json
-                );
-            }
-
-            return JsonSerializer
-                .Deserialize<
-                    MercadoPagoPreapprovalResponse
-                >(json);
-        }
-
-        // =====================================================
-        // APLICAR STATUS
-        // =====================================================
-
-        private async Task
-            AplicarStatusAssinaturaAsync(
-                AssinaturaProfissional assinatura,
-                MercadoPagoPreapprovalResponse retorno)
-        {
-            assinatura.MercadoPagoPreapprovalId =
-                retorno.Id ??
-                assinatura.MercadoPagoPreapprovalId;
-
-            if (!string.IsNullOrWhiteSpace(
-                retorno.PreapprovalPlanId))
-            {
-                assinatura.MercadoPagoPlanId =
-                    retorno.PreapprovalPlanId;
-            }
-
-            if (!string.IsNullOrWhiteSpace(
-                retorno.InitPoint))
-            {
-                assinatura.LinkAutorizacao =
-                    retorno.InitPoint;
-            }
-
-            assinatura.Status =
-                retorno.Status ??
-                assinatura.Status;
-
-            assinatura.DataAtualizacaoUtc =
-                DateTime.UtcNow;
-
-            var proxima =
-                ConverterDataUtc(
-                    retorno.NextPaymentDate
-                );
-
-            if (proxima.HasValue)
-            {
-                assinatura.ProximaCobrancaUtc =
-                    proxima;
-            }
-
-            var inicioMercadoPago =
-                ConverterDataUtc(
-                    retorno.DateCreated
-                );
-
-            if (string.Equals(
-                assinatura.Status,
-                "authorized",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                assinatura.Ativa =
-                    true;
-
-                assinatura.RenovacaoAutomatica =
-                    true;
-
-                assinatura.DataAutorizacaoUtc ??=
-                    DateTime.UtcNow;
-
-                assinatura.InicioTesteGratisUtc ??=
-                    inicioMercadoPago ??
-                    DateTime.UtcNow;
-
-                if (!assinatura
-                    .FimTesteGratisUtc
-                    .HasValue)
-                {
-                    if (proxima.HasValue &&
-                        proxima.Value >
-                            assinatura
-                                .InicioTesteGratisUtc
-                                .Value
-                        &&
-                        proxima.Value <=
-                            assinatura
-                                .InicioTesteGratisUtc
-                                .Value
-                                .AddDays(15))
-                    {
-                        assinatura.FimTesteGratisUtc =
-                            proxima.Value;
-                    }
-                    else
-                    {
-                        assinatura.FimTesteGratisUtc =
-                            assinatura
-                                .InicioTesteGratisUtc
-                                .Value
-                                .AddDays(
-                                    DIAS_TRIAL
-                                );
-                    }
-                }
-
-                if (Clinica != null)
-                {
-                    Clinica.Pago =
-                        true;
-
-                    Clinica.NomePlano =
-                        "Plano Profissional Anual";
-
-                    Clinica.ValorPlano =
-                        VALOR_PLANO;
-
-                    Clinica.MercadoPagoPlanoStatus =
-                        "authorized";
-                }
-            }
-            else if (string.Equals(
-                assinatura.Status,
-                "paused",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                assinatura.Ativa =
-                    false;
-
-                if (Clinica != null)
-                {
-                    Clinica.MercadoPagoPlanoStatus =
-                        "paused";
-
-                    Clinica.Pago =
-                        TemAcessoVigente(
-                            assinatura,
-                            Clinica
-                        );
-                }
-            }
-            else if (
-                string.Equals(
-                    assinatura.Status,
-                    "cancelled",
-                    StringComparison.OrdinalIgnoreCase)
-                ||
-                string.Equals(
-                    assinatura.Status,
-                    "canceled",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                assinatura.Ativa =
-                    false;
-
-                assinatura.RenovacaoAutomatica =
-                    false;
-
-                assinatura.DataCancelamentoUtc ??=
-                    DateTime.UtcNow;
-
-                if (Clinica != null)
-                {
-                    Clinica.MercadoPagoPlanoStatus =
-                        assinatura.Status;
-
-                    Clinica.Pago =
-                        TemAcessoVigente(
-                            assinatura,
-                            Clinica
-                        );
-                }
-            }
-            else
-            {
-                assinatura.Ativa =
-                    false;
-
-                if (Clinica != null)
-                {
-                    Clinica.MercadoPagoPlanoStatus =
-                        assinatura.Status;
-                }
-            }
-
-            await _context
-                .SaveChangesAsync();
-        }
-
-        // =====================================================
-        // ACCESS TOKEN
-        // =====================================================
-
-        private string ObterAccessToken()
-        {
-            var token =
-                _config[
-                    "MercadoPago:AccessToken"
-                ];
-
-            if (string.IsNullOrWhiteSpace(
-                token))
-            {
-                throw new Exception(
-                    "Access Token do Mercado Pago não configurado."
-                );
-            }
-
-            return token;
-        }
-
-        // =====================================================
-        // URL BASE
-        // =====================================================
-
-        private string ObterBaseUrl()
-        {
-            var baseUrl =
-                _config[
-                    "App:BaseUrl"
-                ];
-
-            if (string.IsNullOrWhiteSpace(
-                baseUrl))
-            {
-                baseUrl =
-                    $"{Request.Scheme}://{Request.Host}";
-            }
-
-            return baseUrl
-                .TrimEnd('/');
-        }
-
-        // =====================================================
-        // ACESSO VIGENTE
-        // =====================================================
-
-        private static bool TemAcessoVigente(
-            AssinaturaProfissional assinatura,
-            Clinica clinica)
-        {
-            if (assinatura
-                    .FimTesteGratisUtc
-                    .HasValue
-                &&
-                assinatura
-                    .FimTesteGratisUtc
-                    .Value
-                    >
-                DateTime.UtcNow)
-            {
-                return true;
-            }
-
-            if (clinica
-                    .DataVencimento
-                    .HasValue
-                &&
-                clinica
-                    .DataVencimento
-                    .Value
-                    >
-                DateTime.Now)
-            {
-                return true;
-            }
-
-            return false;
-        }
-
-        // =====================================================
-        // DATA
-        // =====================================================
-
-        private static DateTime?
-            ConverterDataUtc(
-                string? texto)
-        {
-            if (string.IsNullOrWhiteSpace(
-                texto))
-            {
-                return null;
-            }
-
-            if (DateTimeOffset.TryParse(
-                texto,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.RoundtripKind,
-                out var data))
-            {
-                return data.UtcDateTime;
-            }
-
-            return null;
-        }
 
         // =====================================================
         // LIMITAR TEXTO
         // =====================================================
 
-        private static string?
-            LimitarTexto(
-                string? texto,
-                int max)
+        private static string? LimitarTexto(
+            string? texto,
+            int tamanhoMaximo)
         {
             if (string.IsNullOrWhiteSpace(
                 texto))
@@ -1362,70 +1509,18 @@ namespace ProjetoTerapia.Pages
                 return texto;
             }
 
-            return texto.Length <= max
-                ? texto
-                : texto[..max];
-        }
 
-        // =====================================================
-        // DTO PLANO
-        // =====================================================
-
-        private class PlanoMercadoPagoResponse
-        {
-            [JsonPropertyName("id")]
-            public string Id { get; set; } = "";
-
-            [JsonPropertyName("init_point")]
-            public string InitPoint { get; set; } = "";
-
-            [JsonPropertyName("status")]
-            public string? Status { get; set; }
-        }
-
-        // =====================================================
-        // DTO BUSCA
-        // =====================================================
-
-        private class
-            MercadoPagoPreapprovalSearchResponse
-        {
-            [JsonPropertyName("results")]
-            public List<MercadoPagoPreapprovalResponse>
-                Results
+            if (texto.Length <=
+                tamanhoMaximo)
             {
-                get;
-                set;
-            } = new();
-        }
+                return texto;
+            }
 
-        // =====================================================
-        // DTO ASSINATURA
-        // =====================================================
 
-        private class
-            MercadoPagoPreapprovalResponse
-        {
-            [JsonPropertyName("id")]
-            public string? Id { get; set; }
-
-            [JsonPropertyName("preapproval_plan_id")]
-            public string? PreapprovalPlanId { get; set; }
-
-            [JsonPropertyName("external_reference")]
-            public string? ExternalReference { get; set; }
-
-            [JsonPropertyName("init_point")]
-            public string? InitPoint { get; set; }
-
-            [JsonPropertyName("status")]
-            public string? Status { get; set; }
-
-            [JsonPropertyName("next_payment_date")]
-            public string? NextPaymentDate { get; set; }
-
-            [JsonPropertyName("date_created")]
-            public string? DateCreated { get; set; }
+            return texto.Substring(
+                0,
+                tamanhoMaximo
+            );
         }
     }
 }

@@ -345,7 +345,7 @@
 </div>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -718,20 +718,6 @@
         ANIMAÇÃO
     ============================ */
 
-    @@keyframes flutuar {
-        0% {
-            transform: translateY(0px);
-        }
-
-        50% {
-            transform: translateY(-18px);
-        }
-
-        100% {
-            transform: translateY(0px);
-        }
-    }
-
 
     /* =========================
        RESPONSIVO
@@ -958,11 +944,7 @@
         max-width: 700px;
     }
 
-        .frase-impacto span {
-            background: linear-gradient(135deg, #5b21b6, #2563eb, #00c6ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+       
 
     /* SUBTEXTO */
 
@@ -1071,20 +1053,6 @@
         animation: cerebro3D 8s linear infinite, flutuar 9s ease-in-out infinite;
     }
 
-
-
-    /* ANIMAÇÃO */
-
-    @@keyframes cerebro3D {
-
-        0% {
-            transform: translateX(80px) translateY(20px) rotateY(0deg);
-        }
-
-        100% {
-            transform: translateX(80px) translateY(20px) rotateY(360deg);
-        }
-    }
 
     /* RESPONSIVO */
 

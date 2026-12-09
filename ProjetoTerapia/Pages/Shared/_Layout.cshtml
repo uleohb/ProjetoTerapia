@@ -2,29 +2,75 @@
     var caminhoAtual =
         Context.Request.Path.Value?.ToLowerInvariant()
         ?? "/";
+
+
+    // =========================================================
+    // ESTADO DA NAVEGAÇÃO
+    // =========================================================
+
+    var paginaInicial =
+        caminhoAtual == "/"
+        ||
+        caminhoAtual == "/teste";
+
+
+    var paginaProfissionais =
+        caminhoAtual.StartsWith("/clinicas")
+        ||
+        caminhoAtual.StartsWith("/perfilclinica");
+
+
+    var paginaAreaProfissional =
+        caminhoAtual.StartsWith("/profissional")
+        ||
+        caminhoAtual.StartsWith("/loginclinica")
+        ||
+        caminhoAtual.StartsWith("/cadastroclinica")
+        ||
+        caminhoAtual.StartsWith("/pagamentoclinica");
+
+
+    var paginaSuporte =
+        caminhoAtual.StartsWith("/suporte");
+
+
+    /*
+     * A home não precisa de botão Voltar.
+     */
+    var exibirBotaoVoltar =
+        !paginaInicial;
 }
 
 <!DOCTYPE html>
+
 <html lang="pt-br">
 
 <head>
 
     <meta charset="utf-8" />
 
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
+
     <title>
-        @(string.IsNullOrWhiteSpace(ViewData["Title"] as string)
+        @(string.IsNullOrWhiteSpace(
+            ViewData["Title"] as string)
+
             ? "AlinhaVIDA"
+
             : $"{ViewData["Title"]} - AlinhaVIDA")
     </title>
+
 
     <meta name="theme-color"
           content="#ffffff" />
 
+
     <meta name="description"
           content="AlinhaVIDA - saúde mental, bem-estar e conexão profissional." />
+
 
     <!-- ======================================================
          PRECONNECT
@@ -33,9 +79,11 @@
     <link rel="preconnect"
           href="https://fonts.googleapis.com" />
 
+
     <link rel="preconnect"
           href="https://fonts.gstatic.com"
-          crossorigin />
+          crossorigin="anonymous" />
+
 
     <!-- ======================================================
          FONTES
@@ -44,6 +92,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
           rel="stylesheet" />
 
+
     <!-- ======================================================
          ÍCONES
     ======================================================= -->
@@ -51,12 +100,14 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
+
     <!-- ======================================================
          BOOTSTRAP
     ======================================================= -->
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
 
     <!-- ======================================================
          CSS GLOBAL
@@ -66,9 +117,11 @@
           href="~/css/site.css"
           asp-append-version="true" />
 
+
     <link rel="stylesheet"
           href="~/ProjetoTerapia.styles.css"
           asp-append-version="true" />
+
 
     <!-- ======================================================
          FAVICON
@@ -79,92 +132,182 @@
           href="~/imagem/logo.png"
           asp-append-version="true" />
 
+
     <!-- ======================================================
          CSS CRÍTICO DA LOGO
 
-         Evita aquele efeito em que a imagem aparece gigante
-         antes do CSS terminar de carregar.
+         Evita flash da imagem em tamanho gigante antes
+         do carregamento completo do site.css.
     ======================================================= -->
 
     <style>
 
-        .av-logo-desktop {
-            width: 285px;
-            height: 78px;
+        .av-header-logo {
+            width: 245px;
+            height: 62px;
             object-fit: contain;
         }
 
-        .av-logo-mobile {
-            width: 150px;
-            height: 56px;
+
+        .av-footer-logo {
+            width: 330px;
+            height: 90px;
             object-fit: contain;
+        }
+
+
+        @@media (max-width: 767px) {
+
+            .av-header-logo {
+                width: 128px;
+                height: 46px;
+            }
+
         }
 
     </style>
 
 </head>
 
+
 <body>
+
 
     <!-- ======================================================
          CABEÇALHO GLOBAL
     ======================================================= -->
 
-    <header class="av-header">
+    <header class="av-header"
+            id="avHeader">
 
         <div class="av-header-inner">
 
-            <!-- LOGO -->
+
+            <!-- =================================================
+                 LOGO
+
+                 Agora existe somente UMA imagem renderizada.
+                 O navegador escolhe desktop ou mobile.
+            ================================================== -->
 
             <a href="/"
                class="av-brand"
                aria-label="Ir para a página inicial do AlinhaVIDA">
 
-                <!-- Desktop -->
+                <picture class="av-brand-picture">
 
-                <img src="~/imagem/logodesktop.png"
-                     asp-append-version="true"
-                     alt="AlinhaVIDA"
-                     class="av-logo av-logo-desktop"
-                     width="285"
-                     height="78"
-                     decoding="async" />
+                    <source media="(max-width: 767px)"
+                            srcset="@Url.Content("~/imagem/AlinhaVIDA.png")" />
 
-                <!-- Mobile -->
 
-                <img src="~/imagem/AlinhaVIDA.png"
-                     asp-append-version="true"
-                     alt="AlinhaVIDA"
-                     class="av-logo av-logo-mobile"
-                     width="150"
-                     height="56"
-                     decoding="async" />
+                    <img src="~/imagem/logodesktop.png"
+                         asp-append-version="true"
+                         alt="AlinhaVIDA"
+                         class="av-header-logo"
+                         width="245"
+                         height="62"
+                         decoding="async" />
+
+                </picture>
 
             </a>
 
-            <!-- AÇÕES -->
+
+            <!-- =================================================
+                 NAVEGAÇÃO DESKTOP
+            ================================================== -->
+
+            <nav class="av-header-nav"
+                 aria-label="Navegação principal">
+
+
+                <a href="/"
+                   class="@(paginaInicial
+                       ? "ativo"
+                       : "")">
+
+                    <i class="fa-solid fa-house"></i>
+
+                    <span>
+                        Início
+                    </span>
+
+                </a>
+
+
+                <a href="/Clinicas"
+                   class="@(paginaProfissionais
+                       ? "ativo"
+                       : "")">
+
+                    <i class="fa-solid fa-user-doctor"></i>
+
+                    <span>
+                        Profissionais
+                    </span>
+
+                </a>
+
+
+                <a href="/LoginClinica"
+                   class="av-nav-profissional @(paginaAreaProfissional
+                       ? "ativo"
+                       : "")">
+
+                    <i class="fa-regular fa-id-card"></i>
+
+                    <span>
+                        Área profissional
+                    </span>
+
+                </a>
+
+
+                <a href="/Suporte"
+                   class="@(paginaSuporte
+                       ? "ativo"
+                       : "")">
+
+                    <i class="fa-regular fa-circle-question"></i>
+
+                    <span>
+                        Suporte
+                    </span>
+
+                </a>
+
+            </nav>
+
+
+            <!-- =================================================
+                 AÇÕES
+            ================================================== -->
 
             <div class="av-header-actions">
 
-                <button type="button"
-                        class="av-btn-voltar"
-                        data-av-voltar
-                        data-fallback-url="/"
-                        aria-label="Voltar para a página anterior">
+                @if (exibirBotaoVoltar)
+                {
+                    <button type="button"
+                            class="av-btn-voltar"
+                            data-av-voltar
+                            data-fallback-url="/"
+                            aria-label="Voltar para a página anterior">
 
-                    <i class="fa-solid fa-arrow-left"></i>
+                        <i class="fa-solid fa-arrow-left"></i>
 
-                    <span>
-                        Voltar
-                    </span>
+                        <span>
+                            Voltar
+                        </span>
 
-                </button>
+                    </button>
+                }
 
             </div>
 
         </div>
 
     </header>
+
 
     <!-- ======================================================
          CONTEÚDO PRINCIPAL
@@ -177,6 +320,7 @@
 
     </main>
 
+
     <!-- ======================================================
          RODAPÉ GLOBAL
     ======================================================= -->
@@ -185,24 +329,28 @@
 
         <div class="av-footer-inner">
 
-            <!-- MARCA -->
+
+            <!-- =================================================
+                 MARCA
+            ================================================== -->
 
             <div class="av-footer-brand">
 
                 <a href="/"
                    class="av-footer-logo-link"
-                   aria-label="AlinhaVIDA">
+                   aria-label="Ir para a página inicial do AlinhaVIDA">
 
                     <img src="~/imagem/logodesktop.png"
                          asp-append-version="true"
                          alt="AlinhaVIDA"
                          class="av-footer-logo"
-                         width="220"
-                         height="60"
+                         width="330"
+                         height="90"
                          loading="lazy"
                          decoding="async" />
 
                 </a>
+
 
                 <p>
                     Alinhe sua mente. Transforme sua vida.
@@ -210,7 +358,10 @@
 
             </div>
 
-            <!-- LINKS -->
+
+            <!-- =================================================
+                 LINKS
+            ================================================== -->
 
             <div class="av-footer-links">
 
@@ -218,17 +369,21 @@
                     Início
                 </a>
 
+
                 <a href="/Clinicas">
                     Profissionais
                 </a>
+
 
                 <a href="/politica-de-privacidade">
                     Privacidade
                 </a>
 
+
                 <a href="/termos/profissionais">
                     Termos
                 </a>
+
 
                 <a href="/Suporte">
                     Suporte
@@ -236,7 +391,10 @@
 
             </div>
 
-            <!-- COPYRIGHT -->
+
+            <!-- =================================================
+                 COPYRIGHT
+            ================================================== -->
 
             <div class="av-footer-copy">
 
@@ -244,9 +402,11 @@
                     © @DateTime.Now.Year AlinhaVIDA
                 </span>
 
+
                 <span class="av-footer-separador">
                     •
                 </span>
+
 
                 <span>
                     Todos os direitos reservados
@@ -258,21 +418,26 @@
 
     </footer>
 
+
     <!-- ======================================================
          JAVASCRIPT
     ======================================================= -->
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
 
     <script src="~/js/site.js"
             asp-append-version="true"></script>
+
 
     @await RenderSectionAsync(
         "Scripts",
         required: false
     )
+
 
 </body>
 

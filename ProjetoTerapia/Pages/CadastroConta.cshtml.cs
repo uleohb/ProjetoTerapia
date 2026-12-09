@@ -293,9 +293,7 @@ namespace ProjetoTerapia.Pages
             // Painel
             //
 
-            return RedirectToPage(
-                "/EscolhaPlano"
-            );
+            return Redirect("/profissional/planos");
         }
 
 
