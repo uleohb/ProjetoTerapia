@@ -512,20 +512,28 @@ namespace ProjetoTerapia.Pages
             }
             catch (Exception ex)
             {
-                /*
-                 * Em desenvolvimento mostramos
-                 * detalhes para facilitar nosso teste.
-                 */
-                if (_environment.IsDevelopment())
-                {
-                    TempData["Erro"] =
-                        ex.Message;
-                }
-                else
-                {
-                    TempData["Erro"] =
-                        "Não foi possível iniciar o pagamento agora. Tente novamente.";
-                }
+                Console.WriteLine(
+                    "=============================================="
+                );
+
+
+                Console.WriteLine(
+                    "ERRO AO INICIAR PAGAMENTO ALINHAVIDA"
+                );
+
+
+                Console.WriteLine(
+                    ex.ToString()
+                );
+
+
+                Console.WriteLine(
+                    "=============================================="
+                );
+
+
+                TempData["Erro"] =
+                    ex.Message;
 
 
                 return RedirectToPage(
@@ -1522,5 +1530,28 @@ namespace ProjetoTerapia.Pages
                 tamanhoMaximo
             );
         }
+    
+
+        // =====================================================
+        // TROCAR FORMA DE PAGAMENTO
+        // =====================================================
+
+        public IActionResult OnPostTrocarFormaPagamento()
+        {
+            /*
+             * Remove somente o PIX pendente da sessão.
+             * O plano escolhido continua salvo para permitir
+             * que o usuário escolha cartão ou gere outro PIX.
+             */
+            HttpContext.Session.Remove(
+                CHAVE_PIX
+            );
+
+
+            return RedirectToPage(
+                "/PagamentoClinica"
+            );
+        }
+
     }
 }

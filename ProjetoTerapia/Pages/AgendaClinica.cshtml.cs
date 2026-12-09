@@ -1,40 +1,68 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ProjetoTerapia.Models;
+using ProjetoTerapia.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace ProjetoTerapia.Pages
 {
     public class AgendaClinicaModel : PageModel
     {
         private readonly AppDbContext _context;
-        private readonly ILogger<AgendaClinicaModel> _logger;
+
+        private readonly ILogger<AgendaClinicaModel>
+            _logger;
+
 
         public AgendaClinicaModel(
             AppDbContext context,
             ILogger<AgendaClinicaModel> logger)
         {
-            _context = context;
-            _logger = logger;
+            _context =
+                context;
+
+            _logger =
+                logger;
         }
 
-        public List<Consulta> Consultas { get; set; } = new();
 
-        public List<Consulta> SolicitacoesPendentes { get; set; } = new();
+        // =====================================================
+        // DADOS DA PÁGINA
+        // =====================================================
+
+        public List<Consulta> Consultas { get; set; }
+            = new();
+
+
+        public List<Consulta> SolicitacoesPendentes { get; set; }
+            = new();
+
 
         public int ConsultasHoje { get; set; }
 
+
         public int Confirmadas { get; set; }
+
 
         public int Pendentes { get; set; }
 
+
         public int Canceladas { get; set; }
+
 
         [BindProperty(SupportsGet = true)]
         public string? Busca { get; set; }
 
-        public Clinica Clinica { get; set; } = new();
+
+        public Clinica Clinica { get; set; }
+            = new();
+
 
         public string? ErroCarregamento { get; set; }
 
@@ -45,35 +73,30 @@ namespace ProjetoTerapia.Pages
 
         public async Task<IActionResult> OnGetAsync()
         {
-            var clinicaId = ObterClinicaLogadaId();
-
-            if (!clinicaId.HasValue)
-            {
-                LimparSessaoClinica();
-
-                return RedirectToPage("/LoginClinica");
-            }
-
             try
             {
-                var clinica = await _context.Clinicas
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(
-                        c => c.Id == clinicaId.Value
-                    );
+                var acesso =
+                    await ValidarAcessoAgendaAsync();
 
-                if (clinica == null)
+
+                if (acesso.Bloqueio != null)
                 {
-                    LimparSessaoClinica();
-
-                    return RedirectToPage("/LoginClinica");
+                    return acesso.Bloqueio;
                 }
 
-                Clinica = clinica;
+
+                if (!acesso.ClinicaId.HasValue)
+                {
+                    return RedirectToPage(
+                        "/LoginClinica"
+                    );
+                }
+
 
                 await CarregarAgendaAsync(
-                    clinicaId.Value
+                    acesso.ClinicaId.Value
                 );
+
 
                 return Page();
             }
@@ -81,12 +104,13 @@ namespace ProjetoTerapia.Pages
             {
                 _logger.LogError(
                     ex,
-                    "Erro ao carregar agenda da clínica {ClinicaId}.",
-                    clinicaId.Value
+                    "Erro ao carregar agenda profissional."
                 );
+
 
                 ErroCarregamento =
                     "Não foi possível carregar sua agenda agora. Tente novamente em alguns instantes.";
+
 
                 return Page();
             }
@@ -97,36 +121,77 @@ namespace ProjetoTerapia.Pages
         // CONFIRMAR CONSULTA
         // =====================================================
 
-        public async Task<IActionResult> OnPostConfirmarAsync(int id)
+        public async Task<IActionResult>
+            OnPostConfirmarAsync(
+                int id)
         {
-            var clinicaId = ObterClinicaLogadaId();
-
-            if (!clinicaId.HasValue)
-            {
-                LimparSessaoClinica();
-
-                return RedirectToPage("/LoginClinica");
-            }
-
             try
             {
-                var consulta = await _context.Consultas
-                    .FirstOrDefaultAsync(
-                        x =>
-                            x.Id == id &&
-                            x.ClinicaId == clinicaId.Value
+                /*
+                 * IMPORTANTE:
+                 *
+                 * Não basta proteger o GET.
+                 *
+                 * Também validamos o plano antes de
+                 * qualquer alteração no banco.
+                 */
+                var acesso =
+                    await ValidarAcessoAgendaAsync();
+
+
+                if (acesso.Bloqueio != null)
+                {
+                    return acesso.Bloqueio;
+                }
+
+
+                if (!acesso.ClinicaId.HasValue)
+                {
+                    return RedirectToPage(
+                        "/LoginClinica"
                     );
+                }
+
+
+                var clinicaId =
+                    acesso.ClinicaId.Value;
+
+
+                /*
+                 * Também garantimos que a consulta
+                 * realmente pertence à clínica logada.
+                 */
+                var consulta =
+                    await _context
+                        .Consultas
+                        .FirstOrDefaultAsync(
+                            x =>
+                                x.Id == id
+                                &&
+                                x.ClinicaId ==
+                                clinicaId
+                        );
+
 
                 if (consulta == null)
                 {
-                    return RedirectToPage("/AgendaClinica");
+                    return RedirectToPage(
+                        "/AgendaClinica"
+                    );
                 }
 
-                consulta.Status = "Confirmado";
 
-                await _context.SaveChangesAsync();
+                consulta.Status =
+                    "Confirmado";
 
-                return RedirectToPage("/AgendaClinica");
+
+                await _context
+                    .SaveChangesAsync();
+
+
+                return RedirectToPage(
+                    "/AgendaClinica"
+                );
             }
             catch (Exception ex)
             {
@@ -136,45 +201,77 @@ namespace ProjetoTerapia.Pages
                     id
                 );
 
-                return RedirectToPage("/AgendaClinica");
+
+                return RedirectToPage(
+                    "/AgendaClinica"
+                );
             }
         }
 
 
         // =====================================================
-        // CANCELAR CONSULTA
+        // CANCELAR / RECUSAR CONSULTA
         // =====================================================
 
-        public async Task<IActionResult> OnPostCancelarAsync(int id)
+        public async Task<IActionResult>
+            OnPostCancelarAsync(
+                int id)
         {
-            var clinicaId = ObterClinicaLogadaId();
-
-            if (!clinicaId.HasValue)
-            {
-                LimparSessaoClinica();
-
-                return RedirectToPage("/LoginClinica");
-            }
-
             try
             {
-                var consulta = await _context.Consultas
-                    .FirstOrDefaultAsync(
-                        x =>
-                            x.Id == id &&
-                            x.ClinicaId == clinicaId.Value
+                var acesso =
+                    await ValidarAcessoAgendaAsync();
+
+
+                if (acesso.Bloqueio != null)
+                {
+                    return acesso.Bloqueio;
+                }
+
+
+                if (!acesso.ClinicaId.HasValue)
+                {
+                    return RedirectToPage(
+                        "/LoginClinica"
                     );
+                }
+
+
+                var clinicaId =
+                    acesso.ClinicaId.Value;
+
+
+                var consulta =
+                    await _context
+                        .Consultas
+                        .FirstOrDefaultAsync(
+                            x =>
+                                x.Id == id
+                                &&
+                                x.ClinicaId ==
+                                clinicaId
+                        );
+
 
                 if (consulta == null)
                 {
-                    return RedirectToPage("/AgendaClinica");
+                    return RedirectToPage(
+                        "/AgendaClinica"
+                    );
                 }
 
-                consulta.Status = "Cancelado";
 
-                await _context.SaveChangesAsync();
+                consulta.Status =
+                    "Cancelado";
 
-                return RedirectToPage("/AgendaClinica");
+
+                await _context
+                    .SaveChangesAsync();
+
+
+                return RedirectToPage(
+                    "/AgendaClinica"
+                );
             }
             catch (Exception ex)
             {
@@ -184,7 +281,10 @@ namespace ProjetoTerapia.Pages
                     id
                 );
 
-                return RedirectToPage("/AgendaClinica");
+
+                return RedirectToPage(
+                    "/AgendaClinica"
+                );
             }
         }
 
@@ -193,36 +293,68 @@ namespace ProjetoTerapia.Pages
         // EXCLUIR CONSULTA
         // =====================================================
 
-        public async Task<IActionResult> OnPostExcluirAsync(int id)
+        public async Task<IActionResult>
+            OnPostExcluirAsync(
+                int id)
         {
-            var clinicaId = ObterClinicaLogadaId();
-
-            if (!clinicaId.HasValue)
-            {
-                LimparSessaoClinica();
-
-                return RedirectToPage("/LoginClinica");
-            }
-
             try
             {
-                var consulta = await _context.Consultas
-                    .FirstOrDefaultAsync(
-                        x =>
-                            x.Id == id &&
-                            x.ClinicaId == clinicaId.Value
+                var acesso =
+                    await ValidarAcessoAgendaAsync();
+
+
+                if (acesso.Bloqueio != null)
+                {
+                    return acesso.Bloqueio;
+                }
+
+
+                if (!acesso.ClinicaId.HasValue)
+                {
+                    return RedirectToPage(
+                        "/LoginClinica"
                     );
+                }
+
+
+                var clinicaId =
+                    acesso.ClinicaId.Value;
+
+
+                var consulta =
+                    await _context
+                        .Consultas
+                        .FirstOrDefaultAsync(
+                            x =>
+                                x.Id == id
+                                &&
+                                x.ClinicaId ==
+                                clinicaId
+                        );
+
 
                 if (consulta == null)
                 {
-                    return RedirectToPage("/AgendaClinica");
+                    return RedirectToPage(
+                        "/AgendaClinica"
+                    );
                 }
 
-                _context.Consultas.Remove(consulta);
 
-                await _context.SaveChangesAsync();
+                _context
+                    .Consultas
+                    .Remove(
+                        consulta
+                    );
 
-                return RedirectToPage("/AgendaClinica");
+
+                await _context
+                    .SaveChangesAsync();
+
+
+                return RedirectToPage(
+                    "/AgendaClinica"
+                );
             }
             catch (Exception ex)
             {
@@ -232,8 +364,152 @@ namespace ProjetoTerapia.Pages
                     id
                 );
 
-                return RedirectToPage("/AgendaClinica");
+
+                return RedirectToPage(
+                    "/AgendaClinica"
+                );
             }
+        }
+
+
+        // =====================================================
+        // VALIDAR ACESSO À AGENDA
+        // =====================================================
+
+        /*
+         * Esta é a proteção central da página.
+         *
+         * A ordem é:
+         *
+         * 1. precisa estar logado;
+         * 2. clínica precisa existir;
+         * 3. plano precisa estar ativo;
+         * 4. plano precisa liberar AgendaInteligente.
+         *
+         * Essa mesma função é utilizada no GET
+         * e nos POSTs.
+         */
+        private async Task<(
+            int? ClinicaId,
+            IActionResult? Bloqueio
+        )>
+            ValidarAcessoAgendaAsync()
+        {
+            // =================================================
+            // SESSÃO
+            // =================================================
+
+            var clinicaId =
+                ObterClinicaLogadaId();
+
+
+            if (!clinicaId.HasValue)
+            {
+                LimparSessaoClinica();
+
+
+                return (
+                    null,
+                    RedirectToPage(
+                        "/LoginClinica"
+                    )
+                );
+            }
+
+
+            // =================================================
+            // CLÍNICA
+            // =================================================
+
+            var clinica =
+                await _context
+                    .Clinicas
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(
+                        c =>
+                            c.Id ==
+                            clinicaId.Value
+                    );
+
+
+            if (clinica == null)
+            {
+                LimparSessaoClinica();
+
+
+                return (
+                    null,
+                    RedirectToPage(
+                        "/LoginClinica"
+                    )
+                );
+            }
+
+
+            Clinica =
+                clinica;
+
+
+            // =================================================
+            // PLANO ATIVO
+            // =================================================
+
+            if (
+                !PlanoProfissionalAcessoService
+                    .PlanoEstaAtivo(
+                        clinica
+                    )
+            )
+            {
+                /*
+                 * Não mandamos direto ao pagamento
+                 * porque o próprio painel já sabe
+                 * diferenciar:
+                 *
+                 * - sem plano;
+                 * - plano vencido;
+                 * - regularização.
+                 */
+                return (
+                    clinicaId,
+                    Redirect(
+                        "/profissional/painel"
+                    )
+                );
+            }
+
+
+            // =================================================
+            // RECURSO AGENDA
+            // =================================================
+
+            if (
+                !PlanoProfissionalAcessoService
+                    .TemAcesso(
+                        clinica,
+                        RecursoPlanoProfissional
+                            .AgendaInteligente
+                    )
+            )
+            {
+                /*
+                 * Mesmo que alguém tente digitar
+                 * /profissional/agenda diretamente,
+                 * o backend impede o acesso.
+                 */
+                return (
+                    clinicaId,
+                    Redirect(
+                        "/profissional/painel"
+                    )
+                );
+            }
+
+
+            return (
+                clinicaId,
+                null
+            );
         }
 
 
@@ -241,28 +517,23 @@ namespace ProjetoTerapia.Pages
         // CARREGAR AGENDA
         // =====================================================
 
-        private async Task CarregarAgendaAsync(int clinicaId)
+        private async Task CarregarAgendaAsync(
+            int clinicaId)
         {
             /*
-             * Por enquanto carregamos apenas Consulta.
+             * Continuamos carregando somente Consulta.
              *
-             * Removi:
-             *
-             * Include(x => x.Paciente)
-             * Include(x => x.ResultadoTestePaciente)
-             *
-             * porque a versão atual da tela não precisa desses
-             * relacionamentos para abrir a agenda.
-             *
-             * Isso deixa a consulta mais simples e reduz a chance
-             * de um relacionamento antigo quebrar a página.
+             * Não precisamos trazer relacionamentos
+             * adicionais para montar esta tela.
              */
-
             IQueryable<Consulta> query =
-                _context.Consultas
+                _context
+                    .Consultas
                     .AsNoTracking()
                     .Where(
-                        x => x.ClinicaId == clinicaId
+                        x =>
+                            x.ClinicaId ==
+                            clinicaId
                     );
 
 
@@ -270,107 +541,151 @@ namespace ProjetoTerapia.Pages
             // BUSCA
             // =================================================
 
-            if (!string.IsNullOrWhiteSpace(Busca))
+            if (!string.IsNullOrWhiteSpace(
+                Busca))
             {
-                var busca = Busca.Trim();
+                var busca =
+                    Busca.Trim();
 
-                query = query.Where(
-                    x =>
-                        (
-                            x.NomePaciente != null &&
-                            EF.Functions.Like(
-                                x.NomePaciente,
-                                $"%{busca}%"
+
+                query =
+                    query.Where(
+                        x =>
+                            (
+                                x.NomePaciente != null
+                                &&
+                                EF.Functions.Like(
+                                    x.NomePaciente,
+                                    $"%{busca}%"
+                                )
                             )
-                        )
-                        ||
-                        (
-                            x.EmailPaciente != null &&
-                            EF.Functions.Like(
-                                x.EmailPaciente,
-                                $"%{busca}%"
+                            ||
+                            (
+                                x.EmailPaciente != null
+                                &&
+                                EF.Functions.Like(
+                                    x.EmailPaciente,
+                                    $"%{busca}%"
+                                )
                             )
-                        )
-                );
+                    );
             }
 
 
-            var todas = await query
-                .OrderBy(x => x.DataConsulta)
-                .ToListAsync();
+            /*
+             * Uma única consulta ao banco.
+             *
+             * Depois separamos os registros
+             * em memória.
+             */
+            var todas =
+                await query
+                    .OrderBy(
+                        x =>
+                            x.DataConsulta
+                    )
+                    .ToListAsync();
 
 
             // =================================================
             // PENDENTES
             // =================================================
 
-            SolicitacoesPendentes = todas
-                .Where(
-                    x => string.Equals(
-                        x.Status,
-                        "Pendente",
-                        StringComparison.OrdinalIgnoreCase
+            SolicitacoesPendentes =
+                todas
+                    .Where(
+                        x =>
+                            string.Equals(
+                                x.Status,
+                                "Pendente",
+                                StringComparison
+                                    .OrdinalIgnoreCase
+                            )
                     )
-                )
-                .OrderBy(x => x.DataConsulta)
-                .ToList();
+                    .OrderBy(
+                        x =>
+                            x.DataConsulta
+                    )
+                    .ToList();
 
 
             // =================================================
             // CONFIRMADAS
             // =================================================
 
-            Consultas = todas
-                .Where(
-                    x => string.Equals(
-                        x.Status,
-                        "Confirmado",
-                        StringComparison.OrdinalIgnoreCase
+            Consultas =
+                todas
+                    .Where(
+                        x =>
+                            string.Equals(
+                                x.Status,
+                                "Confirmado",
+                                StringComparison
+                                    .OrdinalIgnoreCase
+                            )
                     )
-                )
-                .OrderBy(x => x.DataConsulta)
-                .ToList();
+                    .OrderBy(
+                        x =>
+                            x.DataConsulta
+                    )
+                    .ToList();
 
 
             // =================================================
             // CONTADORES
             // =================================================
 
-            var hoje = DateTime.Today;
+            var hoje =
+                DateTime.Today;
 
 
-            ConsultasHoje = Consultas.Count(
-                x =>
-                    x.DataConsulta.HasValue &&
-                    x.DataConsulta.Value.Date == hoje
-            );
+            ConsultasHoje =
+                Consultas.Count(
+                    x =>
+                        x.DataConsulta.HasValue
+                        &&
+                        x.DataConsulta
+                            .Value
+                            .Date
+                        ==
+                        hoje
+                );
 
 
-            Confirmadas = todas.Count(
-                x => string.Equals(
-                    x.Status,
-                    "Confirmado",
-                    StringComparison.OrdinalIgnoreCase
-                )
-            );
+            Confirmadas =
+                todas.Count(
+                    x =>
+                        string.Equals(
+                            x.Status,
+                            "Confirmado",
+                            StringComparison
+                                .OrdinalIgnoreCase
+                        )
+                );
 
 
-            Pendentes = todas.Count(
-                x => string.Equals(
-                    x.Status,
-                    "Pendente",
-                    StringComparison.OrdinalIgnoreCase
-                )
-            );
+            Pendentes =
+                todas.Count(
+                    x =>
+                        string.Equals(
+                            x.Status,
+                            "Pendente",
+                            StringComparison
+                                .OrdinalIgnoreCase
+                        )
+                );
 
 
-            Canceladas = todas.Count(
-                x => string.Equals(
-                    x.Status,
-                    "Cancelado",
-                    StringComparison.OrdinalIgnoreCase
-                )
-            );
+            Canceladas =
+                todas.Count(
+                    x =>
+                        string.Equals(
+                            x.Status,
+                            "Cancelado",
+                            StringComparison
+                                .OrdinalIgnoreCase
+                        )
+                );
         }
 
 
@@ -381,15 +696,19 @@ namespace ProjetoTerapia.Pages
         private int? ObterClinicaLogadaId()
         {
             var clinicaIdString =
-                HttpContext.Session.GetString(
-                    "ClinicaLogada"
-                );
+                HttpContext
+                    .Session
+                    .GetString(
+                        "ClinicaLogada"
+                    );
+
 
             if (string.IsNullOrWhiteSpace(
                 clinicaIdString))
             {
                 return null;
             }
+
 
             if (!int.TryParse(
                 clinicaIdString,
@@ -398,10 +717,12 @@ namespace ProjetoTerapia.Pages
                 return null;
             }
 
+
             if (clinicaId <= 0)
             {
                 return null;
             }
+
 
             return clinicaId;
         }
@@ -413,9 +734,11 @@ namespace ProjetoTerapia.Pages
 
         private void LimparSessaoClinica()
         {
-            HttpContext.Session.Remove(
-                "ClinicaLogada"
-            );
+            HttpContext
+                .Session
+                .Remove(
+                    "ClinicaLogada"
+                );
         }
     }
 }

@@ -39,9 +39,18 @@
 
 
         /*
-         * PIX anual à vista com exatamente 10% de desconto.
+         * Valor fixo do PIX anual à vista conforme a
+         * tabela comercial oficial do AlinhaVIDA.
+         *
+         * Quando não houver valor fixo informado,
+         * mantemos o cálculo de 10% apenas como fallback
+         * para compatibilidade com planos legados.
          */
+        public decimal? ValorPixFixo { get; set; }
+
+
         public decimal ValorPixAVista =>
+            ValorPixFixo ??
             Math.Round(
                 ValorAnual * 0.90m,
                 2,

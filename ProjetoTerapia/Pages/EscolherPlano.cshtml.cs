@@ -60,7 +60,7 @@ namespace ProjetoTerapia.Pages
 
 
         // =====================================================
-        // SELECIONAR PLANO
+        // SELECIONAR
         // =====================================================
 
         public IActionResult OnPostSelecionar(
@@ -108,27 +108,12 @@ namespace ProjetoTerapia.Pages
             }
 
 
-            /*
-             * Guardamos apenas o código.
-             *
-             * A página de pagamento recupera
-             * os preços pelo catálogo oficial.
-             */
             HttpContext.Session.SetString(
                 ChavePlanoSelecionado,
                 plano.Codigo
             );
 
 
-            /*
-             * NÃO criamos mais mensagem:
-             *
-             * "Plano selecionado.
-             * Nenhuma cobrança foi realizada."
-             *
-             * O profissional segue direto
-             * para o pagamento.
-             */
             return RedirectToPage(
                 "/PagamentoClinica"
             );
@@ -171,10 +156,6 @@ namespace ProjetoTerapia.Pages
         }
 
 
-        // =====================================================
-        // PLANO ATUAL
-        // =====================================================
-
         private bool PlanoAtualEstaVigente()
         {
             if (Clinica == null ||
@@ -214,10 +195,6 @@ namespace ProjetoTerapia.Pages
                     .ToList();
         }
 
-
-        // =====================================================
-        // CARD
-        // =====================================================
 
         private static PlanoCardViewModel
             CriarPlanoCard(
@@ -296,14 +273,6 @@ namespace ProjetoTerapia.Pages
                 };
 
 
-            /*
-             * Todos os planos recebem os mesmos
-             * 32 itens.
-             *
-             * O que muda é se o recurso está
-             * liberado ou bloqueado naquele plano.
-             */
-
             var beneficios =
                 new (
                     PlanoProfissionalTipo Minimo,
@@ -311,10 +280,6 @@ namespace ProjetoTerapia.Pages
                     string Texto
                 )[]
                 {
-                    // =========================================
-                    // BÁSICO - 6
-                    // =========================================
-
                     (
                         PlanoProfissionalTipo.Basico,
                         "Base profissional",
@@ -350,11 +315,6 @@ namespace ProjetoTerapia.Pages
                         "Base profissional",
                         "Ferramenta de avaliação de bem-estar emocional"
                     ),
-
-
-                    // =========================================
-                    // INTERMEDIÁRIO - +11 = 17
-                    // =========================================
 
                     (
                         PlanoProfissionalTipo.Intermediario,
@@ -421,11 +381,6 @@ namespace ProjetoTerapia.Pages
                         "Visibilidade e gestão",
                         "Materiais educativos para pacientes"
                     ),
-
-
-                    // =========================================
-                    // PREMIUM - +15 = 32
-                    // =========================================
 
                     (
                         PlanoProfissionalTipo.Premium,
@@ -543,13 +498,89 @@ namespace ProjetoTerapia.Pages
             }
 
 
+            foreach (
+                var textoDestaque
+                in ObterBeneficiosDestaque(
+                    plano.Tipo
+                )
+            )
+            {
+                var beneficioDestaque =
+                    card
+                        .Beneficios
+                        .FirstOrDefault(
+                            beneficio =>
+                                string.Equals(
+                                    beneficio.Texto,
+                                    textoDestaque,
+                                    StringComparison.Ordinal
+                                )
+                        );
+
+
+                if (beneficioDestaque != null)
+                {
+                    card
+                        .BeneficiosDestaque
+                        .Add(
+                            beneficioDestaque
+                        );
+                }
+            }
+
+
             return card;
         }
 
 
         // =====================================================
-        // NÍVEL DO PLANO
+        // DESTAQUES
         // =====================================================
+
+        private static IReadOnlyList<string>
+            ObterBeneficiosDestaque(
+                PlanoProfissionalTipo tipo)
+        {
+            return tipo switch
+            {
+                PlanoProfissionalTipo.Basico =>
+                    new[]
+                    {
+                        "Acesso à plataforma AlinhaVIDA",
+                        "Comunidade de profissionais associados",
+                        "Agenda inteligente",
+                        "Painel de gerenciamento profissional",
+                        "Perfil profissional na plataforma",
+                        "Ferramenta de avaliação de bem-estar emocional"
+                    },
+
+                PlanoProfissionalTipo.Intermediario =>
+                    new[]
+                    {
+                        "Acesso à plataforma AlinhaVIDA",
+                        "Comunidade de profissionais associados",
+                        "Agenda inteligente",
+                        "Maior destaque nas buscas da plataforma",
+                        "Botão de contato pelo WhatsApp",
+                        "Cadastro e organização de pacientes"
+                    },
+
+                PlanoProfissionalTipo.Premium =>
+                    new[]
+                    {
+                        "Acesso à plataforma AlinhaVIDA",
+                        "Agenda inteligente",
+                        "Prioridade nos espaços de destaque publicitário",
+                        "Participação em campanhas de divulgação do AlinhaVIDA",
+                        "Página profissional personalizada",
+                        "Suporte prioritário"
+                    },
+
+                _ =>
+                    Array.Empty<string>()
+            };
+        }
+
 
         private static int NivelPlano(
             PlanoProfissionalTipo tipo)
@@ -614,6 +645,12 @@ namespace ProjetoTerapia.Pages
 
             public List<BeneficioPlanoViewModel>
                 Beneficios
+            { get; set; } =
+                new();
+
+
+            public List<BeneficioPlanoViewModel>
+                BeneficiosDestaque
             { get; set; } =
                 new();
 

@@ -32,6 +32,9 @@
                     ValorAnual =
                         862.80m,
 
+                    ValorPixFixo =
+                        777.50m,
+
                     DiasTesteGratis =
                         7,
 
@@ -58,10 +61,6 @@
                                 .AvaliacaoBemEstarEmocional
                         },
 
-                    /*
-                     * A comunidade ainda será
-                     * estruturada posteriormente.
-                     */
                     RecursosEmBreve =
                         new HashSet<
                             RecursoPlanoProfissional>
@@ -102,6 +101,9 @@
                     ValorAnual =
                         1122.00m,
 
+                    ValorPixFixo =
+                        1007.00m,
+
                     DiasTesteGratis =
                         7,
 
@@ -109,8 +111,6 @@
                         new HashSet<
                             RecursoPlanoProfissional>
                         {
-                            // BÁSICO
-
                             RecursoPlanoProfissional
                                 .AcessoPlataforma,
 
@@ -128,9 +128,6 @@
 
                             RecursoPlanoProfissional
                                 .AvaliacaoBemEstarEmocional,
-
-
-                            // INTERMEDIÁRIO
 
                             RecursoPlanoProfissional
                                 .DestaqueBuscas,
@@ -166,11 +163,6 @@
                                 .MateriaisEducativos
                         },
 
-                    /*
-                     * Recursos que fazem parte
-                     * comercialmente do plano,
-                     * mas ainda serão desenvolvidos.
-                     */
                     RecursosEmBreve =
                         new HashSet<
                             RecursoPlanoProfissional>
@@ -232,6 +224,9 @@
                     ValorAnual =
                         1294.80m,
 
+                    ValorPixFixo =
+                        1169.00m,
+
                     DiasTesteGratis =
                         7,
 
@@ -239,10 +234,6 @@
                         new HashSet<
                             RecursoPlanoProfissional>
                         {
-                            // =================================================
-                            // BÁSICO
-                            // =================================================
-
                             RecursoPlanoProfissional
                                 .AcessoPlataforma,
 
@@ -260,11 +251,6 @@
 
                             RecursoPlanoProfissional
                                 .AvaliacaoBemEstarEmocional,
-
-
-                            // =================================================
-                            // INTERMEDIÁRIO
-                            // =================================================
 
                             RecursoPlanoProfissional
                                 .DestaqueBuscas,
@@ -298,11 +284,6 @@
 
                             RecursoPlanoProfissional
                                 .MateriaisEducativos,
-
-
-                            // =================================================
-                            // PREMIUM
-                            // =================================================
 
                             RecursoPlanoProfissional
                                 .PrioridadeDestaquePublicitario,
@@ -353,10 +334,6 @@
                                 .AssistentePlataforma
                         },
 
-                    /*
-                     * Benefícios Premium que serão
-                     * apresentados como "Em breve".
-                     */
                     RecursosEmBreve =
                         new HashSet<
                             RecursoPlanoProfissional>
@@ -434,13 +411,6 @@
         // PLANO LEGADO
         // =====================================================
 
-        /*
-         * NÃO aparece para novas assinaturas.
-         *
-         * Mantém compatibilidade com profissionais
-         * que ainda estejam usando o plano antigo
-         * "Plano Profissional Anual".
-         */
         public static readonly
             PlanoProfissionalDefinicao Legado =
                 CriarPlanoLegado();
@@ -474,21 +444,17 @@
         {
             return tipo switch
             {
-                PlanoProfissionalTipo
-                    .Basico
-                    => Basico,
+                PlanoProfissionalTipo.Basico =>
+                    Basico,
 
-                PlanoProfissionalTipo
-                    .Intermediario
-                    => Intermediario,
+                PlanoProfissionalTipo.Intermediario =>
+                    Intermediario,
 
-                PlanoProfissionalTipo
-                    .Premium
-                    => Premium,
+                PlanoProfissionalTipo.Premium =>
+                    Premium,
 
-                PlanoProfissionalTipo
-                    .Legado
-                    => Legado,
+                PlanoProfissionalTipo.Legado =>
+                    Legado,
 
                 _ =>
                     null
@@ -547,9 +513,6 @@
             }
 
 
-            /*
-             * Plano antigo.
-             */
             if (nome.Contains(
                     "PLANO PROFISSIONAL ANUAL") ||
                 nome.Contains(
@@ -587,7 +550,7 @@
 
 
         // =====================================================
-        // DISPONIBILIDADE DO RECURSO
+        // DISPONIBILIDADE
         // =====================================================
 
         public static
@@ -616,10 +579,6 @@
         }
 
 
-        // =====================================================
-        // RECURSO LIBERADO
-        // =====================================================
-
         public static bool TemRecursoLiberado(
             string? nomePlano,
             RecursoPlanoProfissional recurso)
@@ -633,10 +592,6 @@
                     .Liberado;
         }
 
-
-        // =====================================================
-        // RECURSO PERTENCE AO PLANO
-        // =====================================================
 
         public static bool PossuiRecurso(
             string? nomePlano,
@@ -654,10 +609,6 @@
                    );
         }
 
-
-        // =====================================================
-        // PLANO MÍNIMO DO RECURSO
-        // =====================================================
 
         public static
             PlanoProfissionalDefinicao?
@@ -681,22 +632,13 @@
 
 
         // =====================================================
-        // PLANO LEGADO
+        // LEGADO
         // =====================================================
 
         private static
             PlanoProfissionalDefinicao
             CriarPlanoLegado()
         {
-            /*
-             * Une os recursos existentes nos
-             * três planos.
-             *
-             * O objetivo é evitar que uma conta
-             * antiga perca funcionalidades durante
-             * a migração.
-             */
-
             var recursos =
                 new HashSet<
                     RecursoPlanoProfissional>();
@@ -770,8 +712,7 @@
             return new PlanoProfissionalDefinicao
             {
                 Tipo =
-                    PlanoProfissionalTipo
-                        .Legado,
+                    PlanoProfissionalTipo.Legado,
 
                 Codigo =
                     "LEGADO",

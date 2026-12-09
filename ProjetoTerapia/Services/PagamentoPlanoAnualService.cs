@@ -354,16 +354,6 @@ namespace ProjetoTerapia.Services
                         $"{baseUrl}/webhooks/mercadopago/planos",
 
 
-                    date_of_expiration =
-                        DateTimeOffset
-                            .UtcNow
-                            .AddHours(24)
-                            .ToString(
-                                "O",
-                                CultureInfo.InvariantCulture
-                            ),
-
-
                     payer =
                         new
                         {

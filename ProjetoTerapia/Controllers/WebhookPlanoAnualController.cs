@@ -1,8 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using ProjetoTerapia.Services;
+using System;
+using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace ProjetoTerapia.Controllers
 {
@@ -10,6 +18,10 @@ namespace ProjetoTerapia.Controllers
     [Route("webhooks/mercadopago/planos")]
     public class WebhookPlanoAnualController : ControllerBase
     {
+        // =====================================================
+        // DEPENDÊNCIAS
+        // =====================================================
+
         private readonly PagamentoPlanoAnualService
             _pagamentoService;
 
@@ -19,11 +31,19 @@ namespace ProjetoTerapia.Controllers
         private readonly ILogger<WebhookPlanoAnualController>
             _logger;
 
+        private readonly IWebHostEnvironment
+            _environment;
+
+
+        // =====================================================
+        // CONSTRUTOR
+        // =====================================================
 
         public WebhookPlanoAnualController(
             PagamentoPlanoAnualService pagamentoService,
             IConfiguration config,
-            ILogger<WebhookPlanoAnualController> logger)
+            ILogger<WebhookPlanoAnualController> logger,
+            IWebHostEnvironment environment)
         {
             _pagamentoService =
                 pagamentoService;
@@ -33,6 +53,9 @@ namespace ProjetoTerapia.Controllers
 
             _logger =
                 logger;
+
+            _environment =
+                environment;
         }
 
 
@@ -45,15 +68,27 @@ namespace ProjetoTerapia.Controllers
         {
             try
             {
+                // =================================================
+                // BODY
+                // =================================================
+
                 var body =
                     await LerBodyAsync();
 
+
+                // =================================================
+                // TIPO
+                // =================================================
 
                 var tipo =
                     ObterTipoNotificacao(
                         body
                     );
 
+
+                // =================================================
+                // ID DO RECURSO
+                // =================================================
 
                 var recursoId =
                     ObterRecursoId(
@@ -62,62 +97,79 @@ namespace ProjetoTerapia.Controllers
 
 
                 _logger.LogInformation(
-                    "Webhook novos planos recebido. Tipo: {Tipo}. Recurso: {RecursoId}.",
+                    "Webhook dos planos recebido. Tipo: {Tipo}. Recurso: {RecursoId}.",
                     tipo,
                     recursoId
                 );
 
 
+                // =================================================
+                // ASSINATURA DO MERCADO PAGO
+                // =================================================
+
                 /*
-                 * Algumas notificações PIX/QR Code
-                 * podem não trazer x-signature.
+                 * Em produção exigimos a assinatura.
                  *
-                 * Quando a assinatura existir,
-                 * nós a validamos.
+                 * Em desenvolvimento permitimos ausência
+                 * apenas quando o WebhookSecret ainda
+                 * não estiver configurado.
                  *
-                 * Quando ela não existir, NÃO confiamos
-                 * nos dados recebidos pelo webhook:
-                 *
-                 * o PagamentoPlanoAnualService consulta
-                 * novamente o pagamento diretamente
-                 * na API oficial do Mercado Pago.
+                 * Mesmo após validar o webhook,
+                 * nunca confiamos somente nos dados dele:
+                 * o serviço consulta o pagamento
+                 * diretamente na API do Mercado Pago.
                  */
-                if (TemAssinaturaNoHeader())
+                if (!ValidarAssinaturaWebhook())
                 {
-                    if (!ValidarAssinaturaWebhook())
-                    {
-                        _logger.LogWarning(
-                            "Webhook dos novos planos rejeitado por assinatura inválida."
-                        );
+                    _logger.LogWarning(
+                        "Webhook dos novos planos rejeitado por assinatura inválida."
+                    );
 
-
-                        return Unauthorized();
-                    }
+                    return Unauthorized();
                 }
 
+
+                // =================================================
+                // SEM ID
+                // =================================================
 
                 if (string.IsNullOrWhiteSpace(
                     recursoId))
                 {
                     /*
-                     * Retornamos 200 porque não existe
-                     * nada para processar.
+                     * Não existe recurso para processar.
+                     *
+                     * Respondemos 200 para evitar
+                     * novas tentativas desnecessárias.
                      */
                     return Ok();
                 }
 
 
+                // =================================================
+                // PAGAMENTO
+                // =================================================
+
                 /*
-                 * Checkout Pro e PIX usam
-                 * pagamentos.
+                 * O novo fluxo utiliza:
+                 *
+                 * - Checkout Pro para cartão;
+                 * - /v1/payments para PIX.
+                 *
+                 * Nos dois casos o recurso final
+                 * que precisamos processar é payment.
                  */
-                if (string.Equals(
+                if (
+                    string.Equals(
                         tipo,
                         "payment",
-                        StringComparison.OrdinalIgnoreCase)
+                        StringComparison.OrdinalIgnoreCase
+                    )
                     ||
                     string.IsNullOrWhiteSpace(
-                        tipo))
+                        tipo
+                    )
+                )
                 {
                     var resultado =
                         await _pagamentoService
@@ -133,7 +185,23 @@ namespace ProjetoTerapia.Controllers
                         resultado.Aprovado,
                         resultado.Status
                     );
+
+
+                    return Ok();
                 }
+
+
+                /*
+                 * Outros tipos não fazem parte
+                 * do novo fluxo anual.
+                 *
+                 * Eles podem continuar sendo
+                 * tratados pelo WebhookController antigo.
+                 */
+                _logger.LogInformation(
+                    "Evento Mercado Pago ignorado pelo fluxo anual. Tipo: {Tipo}.",
+                    tipo
+                );
 
 
                 return Ok();
@@ -151,26 +219,6 @@ namespace ProjetoTerapia.Controllers
                         .Status500InternalServerError
                 );
             }
-        }
-
-
-        // =====================================================
-        // POSSUI ASSINATURA?
-        // =====================================================
-
-        private bool TemAssinaturaNoHeader()
-        {
-            var xSignature =
-                Request
-                    .Headers[
-                        "x-signature"
-                    ]
-                    .FirstOrDefault();
-
-
-            return !string.IsNullOrWhiteSpace(
-                xSignature
-            );
         }
 
 
@@ -217,12 +265,16 @@ namespace ProjetoTerapia.Controllers
 
 
         // =====================================================
-        // TIPO
+        // TIPO DE NOTIFICAÇÃO
         // =====================================================
 
         private string? ObterTipoNotificacao(
             string body)
         {
+            // =================================================
+            // QUERY STRING
+            // =================================================
+
             var queryTipo =
                 Request.Query["type"]
                     .FirstOrDefault()
@@ -234,9 +286,14 @@ namespace ProjetoTerapia.Controllers
             if (!string.IsNullOrWhiteSpace(
                 queryTipo))
             {
-                return queryTipo;
+                return queryTipo
+                    .Trim();
             }
 
+
+            // =================================================
+            // BODY
+            // =================================================
 
             if (string.IsNullOrWhiteSpace(
                 body))
@@ -257,48 +314,82 @@ namespace ProjetoTerapia.Controllers
                     json.RootElement;
 
 
-                if (root.TryGetProperty(
-                    "type",
-                    out var type))
+                if (
+                    root.TryGetProperty(
+                        "type",
+                        out var type
+                    )
+                )
                 {
-                    return type.GetString();
+                    var valor =
+                        type.GetString();
+
+
+                    if (!string.IsNullOrWhiteSpace(
+                        valor))
+                    {
+                        return valor;
+                    }
                 }
 
 
-                if (root.TryGetProperty(
-                    "topic",
-                    out var topic))
+                if (
+                    root.TryGetProperty(
+                        "topic",
+                        out var topic
+                    )
+                )
                 {
-                    return topic.GetString();
+                    var valor =
+                        topic.GetString();
+
+
+                    if (!string.IsNullOrWhiteSpace(
+                        valor))
+                    {
+                        return valor;
+                    }
                 }
 
 
-                if (root.TryGetProperty(
-                    "action",
-                    out var action))
+                /*
+                 * Exemplos:
+                 *
+                 * payment.created
+                 * payment.updated
+                 */
+                if (
+                    root.TryGetProperty(
+                        "action",
+                        out var action
+                    )
+                )
                 {
                     var actionText =
                         action.GetString();
 
 
-                    if (!string.IsNullOrWhiteSpace(
-                            actionText)
+                    if (
+                        !string.IsNullOrWhiteSpace(
+                            actionText
+                        )
                         &&
                         actionText.StartsWith(
                             "payment.",
                             StringComparison.OrdinalIgnoreCase
-                        ))
+                        )
+                    )
                     {
                         return "payment";
                     }
                 }
             }
-            catch
+            catch (JsonException ex)
             {
-                /*
-                 * Se o body não for JSON válido,
-                 * tentamos usar os query params.
-                 */
+                _logger.LogDebug(
+                    ex,
+                    "Body do webhook não pôde ser interpretado como JSON."
+                );
             }
 
 
@@ -307,12 +398,16 @@ namespace ProjetoTerapia.Controllers
 
 
         // =====================================================
-        // ID DO RECURSO
+        // ID DO PAGAMENTO
         // =====================================================
 
         private string? ObterRecursoId(
             string body)
         {
+            // =================================================
+            // QUERY STRING
+            // =================================================
+
             var queryId =
                 Request.Query["data.id"]
                     .FirstOrDefault()
@@ -327,9 +422,14 @@ namespace ProjetoTerapia.Controllers
             if (!string.IsNullOrWhiteSpace(
                 queryId))
             {
-                return queryId;
+                return queryId
+                    .Trim();
             }
 
+
+            // =================================================
+            // BODY
+            // =================================================
 
             if (string.IsNullOrWhiteSpace(
                 body))
@@ -350,27 +450,51 @@ namespace ProjetoTerapia.Controllers
                     json.RootElement;
 
 
-                if (root.TryGetProperty(
+                /*
+                 * Formato Webhook atual:
+                 *
+                 * "data": {
+                 *      "id": "123456789"
+                 * }
+                 */
+                if (
+                    root.TryGetProperty(
                         "data",
-                        out var data)
+                        out var data
+                    )
                     &&
                     data.TryGetProperty(
                         "id",
-                        out var dataId))
+                        out var dataId
+                    )
+                )
                 {
-                    return dataId.ToString();
+                    return dataId
+                        .ToString();
                 }
 
 
-                if (root.TryGetProperty(
-                    "id",
-                    out var id))
+                /*
+                 * Compatibilidade com notificações
+                 * que enviem o ID diretamente.
+                 */
+                if (
+                    root.TryGetProperty(
+                        "id",
+                        out var id
+                    )
+                )
                 {
-                    return id.ToString();
+                    return id
+                        .ToString();
                 }
             }
-            catch
+            catch (JsonException ex)
             {
+                _logger.LogDebug(
+                    ex,
+                    "Não foi possível extrair o ID do body do webhook."
+                );
             }
 
 
@@ -390,18 +514,43 @@ namespace ProjetoTerapia.Controllers
                 ];
 
 
-            /*
-             * Caso a integração ainda não tenha
-             * WebhookSecret configurado,
-             * o pagamento continuará sendo validado
-             * posteriormente consultando a API.
-             */
+            // =================================================
+            // SECRET NÃO CONFIGURADO
+            // =================================================
+
             if (string.IsNullOrWhiteSpace(
                 secret))
             {
-                return true;
+                /*
+                 * Durante desenvolvimento podemos
+                 * testar o restante da integração.
+                 *
+                 * Em produção isso é considerado
+                 * configuração inválida.
+                 */
+                if (_environment.IsDevelopment())
+                {
+                    _logger.LogWarning(
+                        "MercadoPago:WebhookSecret não está configurado. Validação ignorada somente porque o ambiente é Development."
+                    );
+
+
+                    return true;
+                }
+
+
+                _logger.LogError(
+                    "MercadoPago:WebhookSecret não está configurado em produção."
+                );
+
+
+                return false;
             }
 
+
+            // =================================================
+            // HEADERS
+            // =================================================
 
             var xSignature =
                 Request
@@ -419,12 +568,20 @@ namespace ProjetoTerapia.Controllers
                     .FirstOrDefault();
 
 
+            /*
+             * Com Webhooks configurados corretamente,
+             * o Mercado Pago envia x-signature.
+             */
             if (string.IsNullOrWhiteSpace(
                 xSignature))
             {
-                return true;
+                return false;
             }
 
+
+            // =================================================
+            // EXTRAIR TS E V1
+            // =================================================
 
             string? timestamp =
                 null;
@@ -436,7 +593,11 @@ namespace ProjetoTerapia.Controllers
 
             foreach (
                 var parte
-                in xSignature.Split(','))
+                in xSignature.Split(
+                    ',',
+                    StringSplitOptions.RemoveEmptyEntries
+                )
+            )
             {
                 var itens =
                     parte.Split(
@@ -461,20 +622,26 @@ namespace ProjetoTerapia.Controllers
                         .Trim();
 
 
-                if (string.Equals(
-                    chave,
-                    "ts",
-                    StringComparison.OrdinalIgnoreCase))
+                if (
+                    string.Equals(
+                        chave,
+                        "ts",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
                 {
                     timestamp =
                         valor;
                 }
 
 
-                if (string.Equals(
-                    chave,
-                    "v1",
-                    StringComparison.OrdinalIgnoreCase))
+                if (
+                    string.Equals(
+                        chave,
+                        "v1",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
                 {
                     assinaturaRecebida =
                         valor;
@@ -482,19 +649,27 @@ namespace ProjetoTerapia.Controllers
             }
 
 
-            if (string.IsNullOrWhiteSpace(
-                    timestamp)
+            if (
+                string.IsNullOrWhiteSpace(
+                    timestamp
+                )
                 ||
                 string.IsNullOrWhiteSpace(
-                    assinaturaRecebida))
+                    assinaturaRecebida
+                )
+            )
             {
                 return false;
             }
 
 
+            // =================================================
+            // DATA.ID
+            // =================================================
+
             /*
-             * O Mercado Pago utiliza data.id
-             * no manifesto da assinatura.
+             * Para montar o manifesto da assinatura,
+             * utilizamos o data.id recebido na URL.
              */
             var dataId =
                 Request.Query[
@@ -508,10 +683,19 @@ namespace ProjetoTerapia.Controllers
                 .FirstOrDefault();
 
 
+            // =================================================
+            // MANIFEST
+            // =================================================
+
             var manifest =
                 new StringBuilder();
 
 
+            /*
+             * Conforme a documentação do Mercado Pago,
+             * valores ausentes são simplesmente
+             * omitidos do manifesto.
+             */
             if (!string.IsNullOrWhiteSpace(
                 dataId))
             {
@@ -534,6 +718,10 @@ namespace ProjetoTerapia.Controllers
                 $"ts:{timestamp};"
             );
 
+
+            // =================================================
+            // HMAC SHA-256
+            // =================================================
 
             using var hmac =
                 new HMACSHA256(
@@ -567,8 +755,15 @@ namespace ProjetoTerapia.Controllers
                     .ToLowerInvariant();
 
 
-            if (assinaturaCalculada.Length !=
-                assinaturaNormalizada.Length)
+            // =================================================
+            // COMPARAÇÃO EM TEMPO CONSTANTE
+            // =================================================
+
+            if (
+                assinaturaCalculada.Length
+                !=
+                assinaturaNormalizada.Length
+            )
             {
                 return false;
             }
