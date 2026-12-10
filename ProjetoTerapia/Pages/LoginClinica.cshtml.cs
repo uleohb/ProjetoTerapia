@@ -664,7 +664,7 @@ namespace ProjetoTerapia.Pages
                  *
                  * Não usamos mais:
                  *
-                 * RedirectToPage("/EscolhaPlano")
+                 * RedirectToPage("/EscolherPlano")
                  *
                  * A rota oficial é:
                  *

@@ -1,5 +1,5 @@
 ﻿@page "/profissional/planos"
-@model ProjetoTerapia.Pages.EscolhaPlanoModel
+@model ProjetoTerapia.Pages.EscolherPlanoModel
 
 @using System.Linq
 
@@ -10,6 +10,16 @@
 <div class="planos-page"
      id="planosPage"
      data-ciclo="anual">
+
+    <div class="topo-rgb-faixa"
+         aria-hidden="true">
+
+        <span class="faixa-luz faixa-luz-1"></span>
+        <span class="faixa-luz faixa-luz-2"></span>
+        <span class="faixa-luz faixa-luz-3"></span>
+
+    </div>
+
 
     <div class="planos-shell">
 
@@ -31,19 +41,39 @@
 
         <section class="planos-hero">
 
+            <div class="hero-rgb-motion"
+                 aria-hidden="true">
+
+                <span class="onda onda-1"></span>
+                <span class="onda onda-2"></span>
+                <span class="onda onda-3"></span>
+
+            </div>
+
+
             <span class="hero-label">
+
                 <i class="fa-solid fa-layer-group"></i>
+
                 Planos profissionais
+
             </span>
 
+
             <h1>
-                Escolha o plano ideal para
-                <span class="marca-titulo">
+
+                <span class="hero-titulo-base">
+                    Escolha o plano ideal para
+                </span>
+
+                <span class="hero-titulo-rgb">
                     sua atuação
                 </span>
+
             </h1>
 
-            <p>
+
+            <p class="hero-subtitulo">
                 Compare os recursos de cada plano e escolha
                 a estrutura que mais combina com o momento
                 da sua carreira.
@@ -56,21 +86,28 @@
                     Visualizar valores
                 </span>
 
+
                 <div class="ciclo-toggle">
 
                     <button type="button"
                             class="ciclo-btn"
                             data-ciclo-btn="mensal">
+
                         Mensal
+
                     </button>
+
 
                     <button type="button"
                             class="ciclo-btn ativo"
                             data-ciclo-btn="anual">
+
                         Anual
+
                     </button>
 
                 </div>
+
 
                 <small>
                     A contratação atual é anual.
@@ -103,35 +140,42 @@
             {
                 var beneficiosIncluidos =
                     plano.Beneficios
-                        .Where(b => b.Incluido)
+                        .Where(
+                            b =>
+                                b.Incluido
+                        )
                         .ToList();
 
 
                 string[] ordemGrupos;
 
+
                 if (plano.Nome == "Premium")
                 {
-                    ordemGrupos = new[]
-                    {
-                        "Autoridade e crescimento",
-                        "Visibilidade e gestão",
-                        "Base profissional"
-                    };
+                    ordemGrupos =
+                        new[]
+                        {
+                            "Autoridade e crescimento",
+                            "Visibilidade e gestão",
+                            "Base profissional"
+                        };
                 }
                 else if (plano.Nome == "Intermediário")
                 {
-                    ordemGrupos = new[]
-                    {
-                        "Visibilidade e gestão",
-                        "Base profissional"
-                    };
+                    ordemGrupos =
+                        new[]
+                        {
+                            "Visibilidade e gestão",
+                            "Base profissional"
+                        };
                 }
                 else
                 {
-                    ordemGrupos = new[]
-                    {
-                        "Base profissional"
-                    };
+                    ordemGrupos =
+                        new[]
+                        {
+                            "Base profissional"
+                        };
                 }
 
 
@@ -142,7 +186,9 @@
                                 beneficiosIncluidos
                                     .Where(
                                         beneficio =>
-                                            beneficio.Grupo == grupo
+                                            beneficio.Grupo
+                                            ==
+                                            grupo
                                     )
                         )
                         .ToList();
@@ -156,9 +202,13 @@
 
                 var classePlano =
                     plano.Nome == "Básico"
+
                         ? "basico"
+
                         : plano.Nome == "Intermediário"
+
                             ? "intermediario"
+
                             : "premium";
 
 
@@ -186,9 +236,11 @@
                             @plano.Nome
                         </span>
 
+
                         <h2>
                             @plano.Chamada
                         </h2>
+
 
                         <p>
                             @plano.Subtitulo
@@ -199,11 +251,15 @@
 
                     <div class="precos-wrapper">
 
-                        <div class="preco-box preco-mensal">
+                        <div class="
+                            preco-box
+                            preco-mensal
+                            ">
 
                             <span class="preco-label">
                                 valor equivalente
                             </span>
+
 
                             <div class="preco-linha">
 
@@ -217,19 +273,27 @@
 
                             </div>
 
+
                             <small>
+
                                 Contratação anual de
+
                                 @plano.ValorAnualFormatado
+
                             </small>
 
                         </div>
 
 
-                        <div class="preco-box preco-anual">
+                        <div class="
+                            preco-box
+                            preco-anual
+                            ">
 
                             <span class="preco-label">
                                 plano anual
                             </span>
+
 
                             <div class="preco-linha">
 
@@ -243,9 +307,15 @@
 
                             </div>
 
+
                             <small>
+
                                 Equivalente a
-                                @plano.ValorMensalFormatado por mês
+
+                                @plano.ValorMensalFormatado
+
+                                por mês
+
                             </small>
 
                         </div>
@@ -256,8 +326,11 @@
                     <div class="pix-resumo">
 
                         <div class="pix-resumo-icone">
+
                             <i class="fa-brands fa-pix"></i>
+
                         </div>
+
 
                         <div>
 
@@ -270,11 +343,15 @@
                             </strong>
 
                             <small>
+
                                 Economize
+
                                 @plano.EconomiaPixFormatada
+
                             </small>
 
                         </div>
+
 
                         <div class="pix-badge">
                             Desconto
@@ -306,14 +383,24 @@
                         }
                         else if (plano.Nome == "Intermediário")
                         {
-                            <span class="nivel-resumo destaque-resumo">
+                            <span class="
+                                nivel-resumo
+                                destaque-resumo
+                                ">
+
                                 Mais escolhido
+
                             </span>
                         }
                         else
                         {
-                            <span class="nivel-resumo premium-resumo">
+                            <span class="
+                                nivel-resumo
+                                premium-resumo
+                                ">
+
                                 Completo
+
                             </span>
                         }
 
@@ -335,6 +422,7 @@
 
                                 </div>
 
+
                                 <span>
                                     @beneficio.Texto
                                 </span>
@@ -352,12 +440,15 @@
                             <i class="fa-solid fa-circle-plus"></i>
 
                             <span>
+
                                 Também inclui todos os recursos
                                 do plano Básico
+
                             </span>
 
                         </div>
                     }
+
 
                     @if (plano.Nome == "Premium")
                     {
@@ -366,8 +457,10 @@
                             <i class="fa-solid fa-circle-plus"></i>
 
                             <span>
+
                                 Também inclui todos os recursos
                                 dos planos Básico e Intermediário
+
                             </span>
 
                         </div>
@@ -382,8 +475,13 @@
                             aria-expanded="false">
 
                         <span data-texto-toggle>
-                            Ver todos os @plano.TotalIncluidos benefícios
+
+                            Ver todos os
+                            @plano.TotalIncluidos
+                            benefícios
+
                         </span>
+
 
                         <i class="fa-solid fa-chevron-down"></i>
 
@@ -401,20 +499,27 @@
                             </strong>
 
                             <span>
+
                                 Os diferenciais aparecem primeiro
                                 para facilitar a comparação.
+
                             </span>
 
                         </div>
 
 
-                        @foreach (var grupoNome in ordemGrupos)
+                        @foreach (
+                            var grupoNome
+                            in ordemGrupos
+                        )
                         {
                             var grupoBeneficios =
                                 beneficiosOrdenados
                                     .Where(
                                         b =>
-                                            b.Grupo == grupoNome
+                                            b.Grupo
+                                            ==
+                                            grupoNome
                                     )
                                     .ToList();
 
@@ -441,6 +546,7 @@
 
                                             </div>
 
+
                                             <span>
                                                 @beneficio.Texto
                                             </span>
@@ -462,6 +568,7 @@
                         <input type="hidden"
                                name="codigo"
                                value="@plano.Codigo" />
+
 
                         <button type="submit"
                                 class="btn-escolher">
@@ -486,10 +593,13 @@
 
             <i class="fa-solid fa-shield-heart"></i>
 
+
             <p>
+
                 Nenhuma cobrança acontece nesta tela.
                 Após escolher o plano, você poderá revisar
                 os valores e selecionar a forma de pagamento.
+
             </p>
 
         </section>
@@ -502,17 +612,76 @@
 <style>
 
     .planos-page {
+        position: relative;
         min-height: 100vh;
         padding: 34px 18px 64px;
+        overflow: hidden;
         background: radial-gradient( circle at top left, rgba(14,165,233,.11), transparent 29% ), radial-gradient( circle at bottom right, rgba(124,58,237,.09), transparent 33% ), #f8fcff;
     }
 
 
     .planos-shell {
+        position: relative;
+        z-index: 2;
         width: min(1500px,100%);
         margin: 0 auto;
     }
 
+
+    /* =========================================================
+                   FAIXA RGB SUPERIOR
+                   ========================================================= */
+
+    .topo-rgb-faixa {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 170px;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+
+    .faixa-luz {
+        position: absolute;
+        top: 20px;
+        height: 90px;
+        border-radius: 999px;
+        filter: blur(22px);
+        opacity: .82;
+        will-change: transform, opacity;
+    }
+
+
+    .faixa-luz-1 {
+        left: -180px;
+        width: 520px;
+        background: linear-gradient( 90deg, rgba(124,58,237,0), rgba(124,58,237,.55), rgba(14,165,233,.52), rgba(20,184,166,0) );
+        animation: faixaFlutuando 9s ease-in-out infinite;
+    }
+
+
+    .faixa-luz-2 {
+        left: 31%;
+        width: 460px;
+        background: linear-gradient( 90deg, rgba(14,165,233,0), rgba(14,165,233,.48), rgba(124,58,237,.46), rgba(236,72,153,0) );
+        animation: faixaFlutuandoReversa 11s ease-in-out infinite;
+    }
+
+
+    .faixa-luz-3 {
+        right: -180px;
+        width: 540px;
+        background: linear-gradient( 90deg, rgba(20,184,166,0), rgba(20,184,166,.48), rgba(245,158,11,.34), rgba(124,58,237,.38), rgba(124,58,237,0) );
+        animation: faixaFlutuando 10s ease-in-out infinite;
+    }
+
+
+    /* =========================================================
+                   LOGO
+                   ========================================================= */
 
     .planos-brand {
         display: flex;
@@ -533,10 +702,75 @@
     }
 
 
+    /* =========================================================
+                   HERO
+                   ========================================================= */
+
     .planos-hero {
-        max-width: 850px;
-        margin: 0 auto 32px;
+        position: relative;
+        max-width: 980px;
+        margin: 0 auto 38px;
+        padding: 42px 32px 36px;
+        overflow: hidden;
+        border: 1px solid rgba(219,234,254,.95);
+        border-radius: 28px;
+        background: rgba(255,255,255,.74);
+        backdrop-filter: blur(8px);
         text-align: center;
+        box-shadow: 0 18px 44px rgba(15,23,42,.05);
+    }
+
+
+    .hero-rgb-motion {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+
+    .onda {
+        position: absolute;
+        height: 120px;
+        border-radius: 999px;
+        filter: blur(24px);
+        opacity: .58;
+        transform: translateX(0);
+        will-change: transform, opacity;
+    }
+
+
+    .onda-1 {
+        top: 6px;
+        left: -160px;
+        width: 430px;
+        background: linear-gradient( 90deg, rgba(14,165,233,0), rgba(14,165,233,.46), rgba(124,58,237,.42), rgba(20,184,166,0) );
+        animation: ventoRGB 10s ease-in-out infinite;
+    }
+
+
+    .onda-2 {
+        top: 92px;
+        right: -170px;
+        width: 470px;
+        background: linear-gradient( 90deg, rgba(20,184,166,0), rgba(20,184,166,.34), rgba(59,130,246,.32), rgba(124,58,237,0) );
+        animation: ventoRGBReverso 13s ease-in-out infinite;
+    }
+
+
+    .onda-3 {
+        bottom: 12px;
+        left: -100px;
+        width: 330px;
+        background: linear-gradient( 90deg, rgba(124,58,237,0), rgba(124,58,237,.34), rgba(14,165,233,.34), rgba(20,184,166,0) );
+        animation: ventoRGB 8s ease-in-out infinite;
+    }
+
+
+    .planos-hero > * {
+        position: relative;
+        z-index: 1;
     }
 
 
@@ -546,9 +780,9 @@
         gap: 7px;
         padding: 7px 15px;
         margin-bottom: 14px;
-        border-radius: 999px;
         border: 1px solid rgba(124,58,237,.22);
-        background: white;
+        border-radius: 999px;
+        background: rgba(255,255,255,.85);
         color: #6d28d9;
         font-size: 10px;
         font-weight: 600;
@@ -557,28 +791,50 @@
 
 
     .planos-hero h1 {
-        max-width: 800px;
+        max-width: 860px;
         margin: 0 auto;
-        color: #334155;
-        font-size: clamp(31px,4vw,46px);
-        line-height: 1.14;
+        line-height: 1.08;
+    }
+
+
+    .hero-titulo-base {
+        display: block;
+        color: #405469;
+        font-size: clamp( 32px, 3.4vw, 46px );
         font-weight: 500;
+        letter-spacing: -.018em;
     }
 
 
-    .marca-titulo {
-        color: #5b21b6;
+    /*
+                 * RGB SEM background-clip.
+                 * Evita os avisos do Visual Studio.
+                 */
+    .hero-titulo-rgb {
+        display: block;
+        margin-top: 6px;
+        color: #7c3aed;
+        font-size: clamp( 35px, 3.7vw, 50px );
+        font-weight: 600;
+        letter-spacing: -.022em;
+        text-shadow: 10px 0 24px rgba(14,165,233,.18), -8px 0 24px rgba(20,184,166,.14);
+        animation: textoRgb 6s ease-in-out infinite;
     }
 
 
-    .planos-hero > p {
-        max-width: 680px;
-        margin: 14px auto 0;
+    .hero-subtitulo {
+        max-width: 720px;
+        margin: 16px auto 0;
         color: #64748b;
-        font-size: 13px;
+        font-size: 15px;
         line-height: 1.7;
+        font-weight: 400;
     }
 
+
+    /* =========================================================
+                   CICLO MENSAL / ANUAL
+                   ========================================================= */
 
     .ciclo-area {
         margin-top: 24px;
@@ -603,7 +859,8 @@
         padding: 4px;
         border: 1px solid #dbeafe;
         border-radius: 14px;
-        background: #eef6ff;
+        background: rgba(238,246,255,.82);
+        backdrop-filter: blur(5px);
     }
 
 
@@ -618,13 +875,20 @@
         font-size: 11px;
         font-weight: 600;
         cursor: pointer;
+        transition: background .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease;
     }
+
+
+        .ciclo-btn:hover {
+            color: #5b21b6;
+        }
 
 
         .ciclo-btn.ativo {
             background: white;
             color: #5b21b6;
             box-shadow: 0 4px 14px rgba(15,23,42,.08);
+            transform: scale(1.02);
         }
 
 
@@ -635,6 +899,10 @@
         font-size: 9px;
     }
 
+
+    /* =========================================================
+                   MENSAGEM
+                   ========================================================= */
 
     .mensagem-planos {
         max-width: 900px;
@@ -655,13 +923,21 @@
         }
 
 
+    /* =========================================================
+                   GRID
+                   ========================================================= */
+
     .planos-grid {
         display: grid;
-        grid-template-columns: repeat(3,minmax(0,1fr));
+        grid-template-columns: repeat( 3, minmax(0,1fr) );
         align-items: start;
         gap: 18px;
     }
 
+
+    /* =========================================================
+                   CARD
+                   ========================================================= */
 
     .plano-card {
         position: relative;
@@ -669,10 +945,10 @@
         flex-direction: column;
         min-width: 0;
         padding: 27px;
-        border-radius: 26px;
         border: 1px solid transparent;
+        border-radius: 26px;
         box-shadow: 0 18px 48px rgba(15,23,42,.06);
-        transition: .2s ease;
+        transition: transform .28s ease, box-shadow .28s ease, opacity .28s ease;
     }
 
 
@@ -681,28 +957,38 @@
         }
 
 
-        .plano-card.basico {
-            background: linear-gradient( 145deg, #effaff, #f8fdff );
-            border-color: #bae6fd;
-        }
+    .planos-page.animando-ciclo
+    .plano-card {
+        transform: translateY(0) scale(.988);
+    }
 
 
-        .plano-card.intermediario {
-            background: linear-gradient( 145deg, #f5f3ff, #faf8ff );
-            border-color: #c4b5fd;
-        }
+    .plano-card.basico {
+        background: linear-gradient( 145deg, #effaff, #f8fdff );
+        border-color: #bae6fd;
+    }
 
 
-        .plano-card.premium {
-            background: linear-gradient( 145deg, #ecfdf5, #f7fffb );
-            border-color: #a7f3d0;
-        }
+    .plano-card.intermediario {
+        background: linear-gradient( 145deg, #f5f3ff, #faf8ff );
+        border-color: #c4b5fd;
+    }
 
 
-        .plano-card.destaque {
-            box-shadow: 0 0 0 2px rgba(124,58,237,.08), 0 20px 52px rgba(91,33,182,.12);
-        }
+    .plano-card.premium {
+        background: linear-gradient( 145deg, #ecfdf5, #f7fffb );
+        border-color: #a7f3d0;
+    }
 
+
+    .plano-card.destaque {
+        box-shadow: 0 0 0 2px rgba(124,58,237,.08), 0 20px 52px rgba(91,33,182,.12);
+    }
+
+
+    /* =========================================================
+                   SELO
+                   ========================================================= */
 
     .selo-destaque {
         position: absolute;
@@ -722,19 +1008,30 @@
     }
 
 
+    /* =========================================================
+                   CABEÇALHO DOS PLANOS
+                   ========================================================= */
+
     .plano-cabecalho {
-        min-height: 108px;
+        min-height: 168px;
         padding-right: 90px;
     }
 
 
     .plano-nivel {
         display: block;
-        margin-bottom: 7px;
-        color: #0284c7;
-        font-size: 10px;
-        font-weight: 700;
+        margin-bottom: 16px;
+        color: #1e293b;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: .4px;
+        line-height: 1;
         text-transform: uppercase;
+    }
+
+
+    .basico .plano-nivel {
+        color: #0369a1;
     }
 
 
@@ -748,41 +1045,66 @@
     }
 
 
+    /*
+                 * RGB animado sem background-clip.
+                 */
     .plano-cabecalho h2 {
+        max-width: 340px;
         margin: 0;
-        color: #1e293b;
-        font-size: 23px;
-        font-weight: 600;
+        color: #7c3aed;
+        font-size: 21px;
+        font-weight: 800;
+        line-height: 1.35;
+        text-shadow: 8px 0 18px rgba(14,165,233,.16), -6px 0 18px rgba(20,184,166,.12);
+        animation: textoRgb 7s ease-in-out infinite;
     }
 
 
     .plano-cabecalho p {
-        margin: 8px 0 0;
+        max-width: 310px;
+        margin: 12px 0 0;
         color: #64748b;
-        font-size: 11px;
-        line-height: 1.55;
+        font-size: 14px;
+        line-height: 1.6;
     }
 
 
+    /* =========================================================
+                   PREÇOS
+                   ========================================================= */
+
     .precos-wrapper {
-        padding: 20px 0 14px;
+        position: relative;
+        min-height: 88px;
+        margin: 20px 0 14px;
     }
 
 
     .preco-box {
-        display: none;
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px) scale(.985);
+        pointer-events: none;
+        transition: opacity .35s ease, transform .35s ease, visibility .35s ease;
     }
 
 
     .planos-page[data-ciclo="mensal"]
-    .preco-mensal {
-        display: block;
+    .preco-mensal,
+    .planos-page[data-ciclo="anual"]
+    .preco-anual {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
     }
 
 
-    .planos-page[data-ciclo="anual"]
-    .preco-anual {
-        display: block;
+    .planos-page.animando-ciclo
+    .preco-box {
+        transition-duration: .42s;
     }
 
 
@@ -823,6 +1145,10 @@
     }
 
 
+    /* =========================================================
+                   PIX
+                   ========================================================= */
+
     .pix-resumo {
         position: relative;
         display: flex;
@@ -830,8 +1156,8 @@
         gap: 10px;
         margin-bottom: 21px;
         padding: 13px;
-        border-radius: 16px;
         border: 1px solid #a7f3d0;
+        border-radius: 16px;
         background: rgba(255,255,255,.70);
     }
 
@@ -889,6 +1215,10 @@
         font-weight: 700;
     }
 
+
+    /* =========================================================
+                   BENEFÍCIOS
+                   ========================================================= */
 
     .beneficios-cabecalho {
         display: flex;
@@ -991,6 +1321,10 @@
         }
 
 
+    /* =========================================================
+                   BOTÃO BENEFÍCIOS
+                   ========================================================= */
+
     .btn-toggle-beneficios {
         width: 100%;
         min-height: 42px;
@@ -1052,7 +1386,8 @@
         }
 
 
-    .grupo-beneficios + .grupo-beneficios {
+    .grupo-beneficios +
+    .grupo-beneficios {
         margin-top: 14px;
     }
 
@@ -1065,6 +1400,10 @@
         text-transform: uppercase;
     }
 
+
+    /* =========================================================
+                   ESCOLHER PLANO
+                   ========================================================= */
 
     .form-escolher-plano {
         margin-top: 18px;
@@ -1087,7 +1426,14 @@
         font-weight: 700;
         cursor: pointer;
         box-shadow: 0 7px 20px rgba(15,23,42,.06);
+        transition: transform .2s ease, box-shadow .2s ease;
     }
+
+
+        .btn-escolher:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(15,23,42,.09);
+        }
 
 
     .basico .btn-escolher {
@@ -1105,23 +1451,199 @@
     }
 
 
+    /* =========================================================
+                   SEGURANÇA
+                   ========================================================= */
+
     .seguranca-planos {
-        max-width: 720px;
+        max-width: 860px;
         display: flex;
         justify-content: center;
-        align-items: center;
-        gap: 9px;
-        margin: 28px auto 0;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 34px auto 0;
         color: #64748b;
-        text-align: center;
-        font-size: 9px;
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.75;
     }
 
 
         .seguranca-planos i {
+            margin-top: 2px;
+            color: #0ea5e9;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+
+        .seguranca-planos p {
+            margin: 0;
+        }
+
+
+    /* =========================================================
+                   ANIMAÇÕES
+                   ========================================================= */
+
+    @@keyframes ventoRGB {
+
+        0% {
+            transform: translateX(0);
+            opacity: .22;
+        }
+
+
+        25% {
+            transform: translateX(150px);
+            opacity: .48;
+        }
+
+
+        50% {
+            transform: translateX(320px);
+            opacity: .32;
+        }
+
+
+        75% {
+            transform: translateX(170px);
+            opacity: .50;
+        }
+
+
+        100% {
+            transform: translateX(0);
+            opacity: .22;
+        }
+    }
+
+
+    @@keyframes ventoRGBReverso {
+
+        0% {
+            transform: translateX(0);
+            opacity: .20;
+        }
+
+
+        25% {
+            transform: translateX(-150px);
+            opacity: .44;
+        }
+
+
+        50% {
+            transform: translateX(-320px);
+            opacity: .30;
+        }
+
+
+        75% {
+            transform: translateX(-170px);
+            opacity: .46;
+        }
+
+
+        100% {
+            transform: translateX(0);
+            opacity: .20;
+        }
+    }
+
+
+    @@keyframes faixaFlutuando {
+
+        0% {
+            transform: translateX(0) translateY(0);
+            opacity: .56;
+        }
+
+
+        25% {
+            transform: translateX(180px) translateY(6px);
+            opacity: .86;
+        }
+
+
+        50% {
+            transform: translateX(360px) translateY(-4px);
+            opacity: .66;
+        }
+
+
+        75% {
+            transform: translateX(190px) translateY(5px);
+            opacity: .82;
+        }
+
+
+        100% {
+            transform: translateX(0) translateY(0);
+            opacity: .56;
+        }
+    }
+
+
+    @@keyframes faixaFlutuandoReversa {
+
+        0% {
+            transform: translateX(0) translateY(0);
+            opacity: .52;
+        }
+
+
+        25% {
+            transform: translateX(-130px) translateY(-5px);
+            opacity: .82;
+        }
+
+
+        50% {
+            transform: translateX(-260px) translateY(4px);
+            opacity: .62;
+        }
+
+
+        75% {
+            transform: translateX(-140px) translateY(-4px);
+            opacity: .78;
+        }
+
+
+        100% {
+            transform: translateX(0) translateY(0);
+            opacity: .52;
+        }
+    }
+
+
+    @@keyframes textoRgb {
+
+        0% {
+            color: #7c3aed;
+        }
+
+
+        33% {
             color: #0ea5e9;
         }
 
+
+        66% {
+            color: #14b8a6;
+        }
+
+
+        100% {
+            color: #7c3aed;
+        }
+    }
+
+
+    /* =========================================================
+                   TABLET
+                   ========================================================= */
 
     @@media (max-width: 1050px) {
 
@@ -1131,11 +1653,16 @@
             margin: 0 auto;
         }
 
+
         .plano-cabecalho {
             min-height: auto;
         }
     }
 
+
+    /* =========================================================
+                   MOBILE
+                   ========================================================= */
 
     @@media (max-width: 600px) {
 
@@ -1143,28 +1670,75 @@
             padding: 24px 12px 45px;
         }
 
+
+        .topo-rgb-faixa {
+            height: 125px;
+        }
+
+
         .planos-logo {
             width: 190px;
             height: 62px;
         }
 
-        .planos-hero h1 {
+
+        .planos-hero {
+            padding: 28px 18px 26px;
+            border-radius: 22px;
+        }
+
+
+        .hero-titulo-base {
             font-size: 30px;
         }
+
+
+        .hero-titulo-rgb {
+            font-size: 34px;
+        }
+
+
+        .hero-subtitulo {
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
 
         .ciclo-btn {
             min-width: 100px;
             padding: 9px 14px;
         }
 
+
         .plano-card {
             padding: 20px 17px;
             border-radius: 21px;
         }
 
+
         .plano-cabecalho {
+            min-height: auto;
             padding-right: 0;
         }
+
+
+        .plano-nivel {
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+
+        .plano-cabecalho h2 {
+            max-width: 100%;
+            font-size: 19px;
+        }
+
+
+        .plano-cabecalho p {
+            max-width: 100%;
+            font-size: 13px;
+        }
+
 
         .selo-destaque {
             position: static;
@@ -1172,8 +1746,20 @@
             margin-bottom: 14px;
         }
 
+
+        .precos-wrapper {
+            min-height: 96px;
+        }
+
+
         .preco-linha strong {
             font-size: 30px;
+        }
+
+
+        .seguranca-planos {
+            align-items: flex-start;
+            padding: 0 8px;
         }
     }
 </style>
@@ -1208,6 +1794,24 @@
                                 botao.dataset.cicloBtn;
 
 
+                            if (
+                                pagina.dataset.ciclo
+                                ===
+                                ciclo
+                            )
+                            {
+                                return;
+                            }
+
+
+                            pagina.classList.remove(
+                                "animando-ciclo"
+                            );
+
+
+                            void pagina.offsetWidth;
+
+
                             pagina.dataset.ciclo =
                                 ciclo;
 
@@ -1221,6 +1825,23 @@
                                     );
 
                                 }
+                            );
+
+
+                            pagina.classList.add(
+                                "animando-ciclo"
+                            );
+
+
+                            setTimeout(
+                                function () {
+
+                                    pagina.classList.remove(
+                                        "animando-ciclo"
+                                    );
+
+                                },
+                                420
                             );
 
                         }
@@ -1293,9 +1914,11 @@
                             {
                                 texto.textContent =
                                     aberto
+
                                         ? "Ver todos os " +
                                           botao.dataset.total +
                                           " benefícios"
+
                                         : "Ocultar benefícios";
                             }
 

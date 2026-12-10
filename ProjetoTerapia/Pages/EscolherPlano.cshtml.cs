@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace ProjetoTerapia.Pages
 {
-    public class EscolhaPlanoModel : PageModel
+    public class EscolherPlanoModel : PageModel
     {
         private readonly AppDbContext _context;
 
@@ -22,7 +22,7 @@ namespace ProjetoTerapia.Pages
             new();
 
 
-        public EscolhaPlanoModel(
+        public EscolherPlanoModel(
             AppDbContext context)
         {
             _context =

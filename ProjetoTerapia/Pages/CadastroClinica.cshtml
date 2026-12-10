@@ -43,7 +43,7 @@
 
         <section class="perfil-edicao-topo">
 
-            <div>
+            <div class="perfil-edicao-topo-conteudo">
 
                 <span class="perfil-edicao-badge">
                     Perfil profissional
@@ -57,6 +57,15 @@
                     Mantenha seus dados, especialidades,
                     localização e formas de atendimento atualizados.
                 </p>
+
+            </div>
+
+
+            <div class="perfil-edicao-topo-logo"
+                 aria-hidden="true">
+
+                <img src="/imagem/logodesktop.png"
+                     alt="" />
 
             </div>
 
@@ -951,7 +960,36 @@
     ===================================================== */
 
     .perfil-edicao-topo {
-        margin-bottom: 20px;
+        display: grid;
+        grid-template-columns: minmax(0,1fr) 310px;
+        align-items: center;
+        gap: 28px;
+        margin-bottom: 24px;
+    }
+
+
+    .perfil-edicao-topo-conteudo {
+        min-width: 0;
+    }
+
+
+    .perfil-edicao-topo-logo {
+        width: 310px;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 4px;
+    }
+
+
+    .perfil-edicao-topo-logo img {
+        width: 285px;
+        height: 100px;
+        display: block;
+        object-fit: contain;
+        object-position: right center;
+        opacity: .96;
     }
 
 
@@ -981,13 +1019,17 @@
     .perfil-edicao-topo h1 {
         margin: 0;
 
-        color: #172033;
+        color: #405469;
 
-        font-size: clamp(28px, 3vw, 38px);
+        font-size: clamp(27px, 2.8vw, 36px);
 
-        font-weight: 600;
+        font-weight: 500;
 
-        letter-spacing: -.7px;
+        letter-spacing: -.55px;
+
+        text-shadow:
+            10px 0 24px rgba(14,165,233,.08),
+            -8px 0 24px rgba(124,58,237,.06);
     }
 
 
@@ -1138,11 +1180,11 @@
     .perfil-resumo-texto h2 {
         margin: 3px 0 2px;
 
-        color: #1e293b;
+        color: #405469;
 
         font-size: 20px;
 
-        font-weight: 600;
+        font-weight: 500;
     }
 
 
@@ -1196,11 +1238,11 @@
 
 
     .perfil-resumo-status strong {
-        color: #334155;
+        color: #43566a;
 
         font-size: 11px;
 
-        font-weight: 600;
+        font-weight: 500;
 
         overflow-wrap: anywhere;
     }
@@ -1280,11 +1322,11 @@
     .form-section-title h2 {
         margin: 2px 0 0;
 
-        color: #334155;
+        color: #405469;
 
         font-size: 16px;
 
-        font-weight: 600;
+        font-weight: 500;
     }
 
 
@@ -1870,6 +1912,44 @@
         color: #fff;
 
         background: #2563eb;
+    }
+
+
+    /* =====================================================
+       RESPONSIVO DO CABEÇALHO
+    ===================================================== */
+
+    @@media (max-width: 1100px) {
+
+        .perfil-edicao-topo {
+            grid-template-columns: 1fr 230px;
+        }
+
+        .perfil-edicao-topo-logo {
+            width: 230px;
+        }
+
+        .perfil-edicao-topo-logo img {
+            width: 215px;
+            height: 82px;
+        }
+    }
+
+
+    @@media (max-width: 760px) {
+
+        .perfil-edicao-topo {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .perfil-edicao-topo-logo {
+            display: none;
+        }
+
+        .perfil-edicao-topo h1 {
+            font-size: 28px;
+        }
     }
 
 </style>
