@@ -961,7 +961,7 @@
 
     .perfil-edicao-topo {
         display: grid;
-        grid-template-columns: minmax(0,1fr) 310px;
+        grid-template-columns: minmax(0,1fr) 360px;
         align-items: center;
         gap: 28px;
         margin-bottom: 24px;
@@ -974,21 +974,28 @@
 
 
     .perfil-edicao-topo-logo {
-        width: 310px;
+        width: 360px;
         min-height: 120px;
+
         display: flex;
         align-items: center;
-        justify-content: flex-end;
-        padding-right: 4px;
+        justify-content: center;
+
+        justify-self: end;
+
+        padding-right: 54px;
     }
 
 
     .perfil-edicao-topo-logo img {
         width: 285px;
         height: 100px;
+
         display: block;
+
         object-fit: contain;
-        object-position: right center;
+        object-position: center;
+
         opacity: .96;
     }
 
@@ -1922,11 +1929,12 @@
     @@media (max-width: 1100px) {
 
         .perfil-edicao-topo {
-            grid-template-columns: 1fr 230px;
+            grid-template-columns: 1fr 270px;
         }
 
         .perfil-edicao-topo-logo {
-            width: 230px;
+            width: 270px;
+            padding-right: 28px;
         }
 
         .perfil-edicao-topo-logo img {
