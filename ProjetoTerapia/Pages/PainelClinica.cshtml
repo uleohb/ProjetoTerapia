@@ -172,12 +172,16 @@
 
                         <h1>
 
-                            @(string.IsNullOrWhiteSpace(
-                                Model.Clinica.Nome)
+                            <span class="nome-profissional-rgb">
 
-                                ? "Profissional"
+                                @(string.IsNullOrWhiteSpace(
+                                    Model.Clinica.Nome)
 
-                                : Model.Clinica.Nome)
+                                    ? "Profissional"
+
+                                    : Model.Clinica.Nome)
+
+                            </span>
 
                         </h1>
 
@@ -1491,6 +1495,21 @@
         line-height: 1.6;
     }
 
+
+    .nome-profissional-rgb {
+        color: #7c3aed;
+
+        font-weight: 600;
+
+        text-shadow:
+            10px 0 24px rgba(14,165,233,.16),
+            -8px 0 24px rgba(20,184,166,.12);
+
+        animation:
+            nomeProfissionalRgb
+            6s ease-in-out infinite;
+    }
+
     .topo-acoes,
     .bloco-acoes,
     .acoes-dashboard {
@@ -2255,6 +2274,25 @@
         color: #64748b;
         font-size: 11px;
     }
+
+    @@keyframes nomeProfissionalRgb {
+
+    0% {
+        color: #7c3aed;
+    }
+
+    33% {
+        color: #0ea5e9;
+    }
+
+    66% {
+        color: #14b8a6;
+    }
+
+    100% {
+        color: #7c3aed;
+    }
+}
 
     @@media (max-width: 1100px) {
 

@@ -5,25 +5,28 @@
     ViewData["Title"] = "Login profissional";
 }
 
-
-<div class="login-profissional-page">
-
-    <div class="login-profissional-shell">
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
 
-        <!-- =====================================================
-             LADO INSTITUCIONAL
-        ====================================================== -->
+<div class="container-auth">
 
-        <section class="login-apresentacao">
-
-            <div class="login-orbe login-orbe-1"></div>
-            <div class="login-orbe login-orbe-2"></div>
+    <div class="auth-wrapper">
 
 
-            <div class="login-apresentacao-conteudo">
+        <!-- =================================================
+             LADO ESQUERDO
+        ================================================== -->
 
-                <span class="login-badge">
+        <div class="side-login">
+
+            <div class="gradient-circle circle-1"></div>
+            <div class="gradient-circle circle-2"></div>
+
+
+            <div class="content-side">
+
+                <span class="badge-side">
 
                     <i class="fa-solid fa-heart-pulse"></i>
 
@@ -37,24 +40,23 @@
                 </h1>
 
 
-                <p class="login-apresentacao-texto">
-                    Acesse sua conta para gerenciar sua presença
-                    profissional, seus atendimentos e os recursos
-                    disponíveis no AlinhaVIDA.
+                <p>
+                    Acesse sua plataforma e continue conectando
+                    pessoas, organizando seus atendimentos
+                    e gerenciando sua presença profissional.
                 </p>
 
 
-                <div class="login-recursos">
+                <div class="mini-cards">
 
 
-                    <div class="login-recurso">
+                    <div class="mini-card">
 
-                        <div class="login-recurso-icone">
+                        <div class="mini-icon">
 
                             <i class="fa-solid fa-shield-halved"></i>
 
                         </div>
-
 
                         <div>
 
@@ -62,57 +64,55 @@
                                 Ambiente seguro
                             </strong>
 
-                            <span>
-                                Proteção e privacidade para sua conta
-                            </span>
+                            <small>
+                                Proteção e privacidade
+                            </small>
 
                         </div>
 
                     </div>
 
 
-                    <div class="login-recurso">
+                    <div class="mini-card">
 
-                        <div class="login-recurso-icone">
+                        <div class="mini-icon">
 
                             <i class="fa-regular fa-calendar-check"></i>
 
                         </div>
 
-
                         <div>
 
                             <strong>
-                                Organização profissional
+                                Gestão inteligente
                             </strong>
 
-                            <span>
-                                Acompanhe sua agenda e seus atendimentos
-                            </span>
+                            <small>
+                                Organize seus atendimentos
+                            </small>
 
                         </div>
 
                     </div>
 
 
-                    <div class="login-recurso">
+                    <div class="mini-card">
 
-                        <div class="login-recurso-icone">
+                        <div class="mini-icon">
 
                             <i class="fa-solid fa-users"></i>
 
                         </div>
 
-
                         <div>
 
                             <strong>
-                                Presença no AlinhaVIDA
+                                Conexões humanas
                             </strong>
 
-                            <span>
-                                Conecte seu trabalho a pacientes
-                            </span>
+                            <small>
+                                Aproximando pacientes e profissionais
+                            </small>
 
                         </div>
 
@@ -123,230 +123,192 @@
 
             </div>
 
-        </section>
+        </div>
 
 
-        <!-- =====================================================
-             LOGIN
-        ====================================================== -->
+        <!-- =================================================
+             LADO DIREITO
+        ================================================== -->
 
-        <section class="login-formulario-area">
-
-            <div class="login-card">
+        <div class="card-auth">
 
 
-                <!-- =================================================
-                     LOGO INTERNA
-                ================================================== -->
-
-                <div class="login-logo-area">
-
-                    <img src="~/imagem/AlinhaVIDA.png"
-                         asp-append-version="true"
-                         class="login-logo"
-                         alt="AlinhaVIDA" />
-
-                </div>
+            <img src="~/imagem/AlinhaVIDA.png"
+                 asp-append-version="true"
+                 class="logo-auth"
+                 alt="AlinhaVIDA" />
 
 
-                <div class="login-titulo">
+            <h2>
+                Entrar na plataforma
+            </h2>
 
-                    <span>
-                        Área profissional
-                    </span>
 
-                    <h2>
-                        Entrar na plataforma
-                    </h2>
+            <p class="sub">
+                Entre com sua conta profissional para acessar
+                seu painel e seus atendimentos.
+            </p>
+
+
+            <!-- =================================================
+                 GOOGLE
+            ================================================== -->
+
+            <a asp-page="/LoginClinica"
+               asp-page-handler="LoginGoogle"
+               class="btn-google"
+               id="btnGoogle">
+
+                <span class="google-icon-area">
+
+                    <i class="fa-brands fa-google"></i>
+
+                </span>
+
+                <span>
+                    Continuar com Google
+                </span>
+
+            </a>
+
+
+            <!--
+                IMPORTANTE:
+
+                NÃO existe onclick no botão Google.
+
+                Portanto o carregamento NÃO aparece antes
+                da pessoa escolher uma conta.
+
+                Ele só aparecerá quando o Google retornar
+                para o AlinhaVIDA.
+            -->
+
+
+            <div class="divider">
+
+                <span>
+                    ou
+                </span>
+
+            </div>
+
+
+            <!-- =================================================
+                 ERRO
+            ================================================== -->
+
+            @if (!string.IsNullOrWhiteSpace(Model.Erro))
+            {
+                <div class="validation-box">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
 
                     <p>
-                        Use sua conta profissional para acessar
-                        o seu painel.
+                        @Model.Erro
                     </p>
 
                 </div>
+            }
 
 
-                <!-- =================================================
-                     GOOGLE
-                ================================================== -->
+            <!-- =================================================
+                 LOGIN NORMAL
+            ================================================== -->
 
-                <a asp-page="/LoginClinica"
-                   asp-page-handler="LoginGoogle"
-                   class="btn-google-login">
+            <form method="post"
+                  id="formLoginNormal"
+                  onsubmit="mostrarCarregamentoLoginNormal()">
 
-                    <span class="google-icone">
 
-                        <i class="fa-brands fa-google"></i>
+                <div class="campo-login">
 
-                    </span>
+                    <label asp-for="Email">
+                        Email
+                    </label>
 
-                    <span>
-                        Continuar com Google
-                    </span>
+
+                    <div class="input-wrapper">
+
+                        <i class="fa-regular fa-envelope"></i>
+
+
+                        <input type="email"
+                               asp-for="Email"
+                               placeholder="seuemail@exemplo.com"
+                               autocomplete="email"
+                               required />
+
+                    </div>
+
+                </div>
+
+
+                <div class="campo-login">
+
+                    <label asp-for="Senha">
+                        Senha
+                    </label>
+
+
+                    <div class="input-wrapper">
+
+                        <i class="fa-solid fa-lock"></i>
+
+
+                        <input type="password"
+                               asp-for="Senha"
+                               id="campoSenha"
+                               placeholder="Digite sua senha"
+                               autocomplete="current-password"
+                               required />
+
+
+                        <button type="button"
+                                class="btn-ver-senha"
+                                onclick="alternarSenha()"
+                                aria-label="Mostrar ou ocultar senha">
+
+                            <i class="fa-regular fa-eye"
+                               id="iconeSenha"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="btnLoginNormal">
+
+                    Entrar
+
+                </button>
+
+
+                <a asp-page="/RecuperarSenha"
+                   class="link-recuperar">
+
+                    Esqueci minha senha
 
                 </a>
 
-
-                <!-- =================================================
-                     DIVISOR
-                ================================================== -->
-
-                <div class="login-divisor">
-
-                    <span>
-                        ou entre com email e senha
-                    </span>
-
-                </div>
+            </form>
 
 
-                <!-- =================================================
-                     ERRO
-                ================================================== -->
+            <p class="link-login">
 
-                @if (!string.IsNullOrWhiteSpace(
-                    Model.Erro))
-                {
-                    <div class="login-erro"
-                         role="alert">
+                Ainda não possui conta?
 
-                        <i class="fa-solid fa-circle-exclamation"></i>
+                <a asp-page="/CadastroConta">
+                    Criar conta
+                </a>
 
-                        <p>
-                            @Model.Erro
-                        </p>
+            </p>
 
-                    </div>
-                }
-
-
-                <!-- =================================================
-                     LOGIN MANUAL
-                ================================================== -->
-
-                <form method="post"
-                      id="formLoginNormal"
-                      onsubmit="mostrarCarregamentoLoginNormal()">
-
-
-                    <div class="login-campo">
-
-                        <label asp-for="Email">
-                            Email
-                        </label>
-
-
-                        <div class="login-input">
-
-                            <i class="fa-regular fa-envelope"></i>
-
-
-                            <input asp-for="Email"
-                                   type="email"
-                                   placeholder="seuemail@exemplo.com"
-                                   autocomplete="email"
-                                   spellcheck="false"
-                                   required />
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="login-campo">
-
-                        <div class="senha-label">
-
-                            <label asp-for="Senha">
-                                Senha
-                            </label>
-
-                        </div>
-
-
-                        <div class="login-input">
-
-                            <i class="fa-solid fa-lock"></i>
-
-
-                            <input asp-for="Senha"
-                                   type="password"
-                                   id="campoSenha"
-                                   placeholder="Digite sua senha"
-                                   autocomplete="current-password"
-                                   required />
-
-
-                            <button type="button"
-                                    class="btn-ver-senha"
-                                    onclick="alternarSenha()"
-                                    aria-label="Mostrar ou ocultar senha">
-
-                                <i class="fa-regular fa-eye"
-                                   id="iconeSenha"></i>
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-
-                    <button type="submit"
-                            class="btn-login-profissional"
-                            id="btnLoginNormal">
-
-                        <span>
-                            Entrar
-                        </span>
-
-                        <i class="fa-solid fa-arrow-right"></i>
-
-                    </button>
-
-
-                    <a asp-page="/RecuperarSenha"
-                       class="login-recuperar">
-
-                        Esqueci minha senha
-
-                    </a>
-
-                </form>
-
-
-                <!-- =================================================
-                     CADASTRO
-                ================================================== -->
-
-                <div class="login-cadastro">
-
-                    <span>
-                        Ainda não possui uma conta profissional?
-                    </span>
-
-
-                    <a asp-page="/CadastroConta">
-                        Criar conta
-                    </a>
-
-                </div>
-
-
-                <div class="login-seguranca">
-
-                    <i class="fa-solid fa-lock"></i>
-
-                    <span>
-                        Seus dados de acesso são protegidos.
-                    </span>
-
-                </div>
-
-            </div>
-
-        </section>
+        </div>
 
     </div>
 
@@ -354,18 +316,25 @@
 
 
 <!-- =========================================================
-     FINALIZAÇÃO DO GOOGLE
-
-     Só existe depois que o Google já confirmou
-     a conta escolhida.
+     FORMULÁRIO INTERNO DO GOOGLE
 ========================================================= -->
 
 @if (Model.ProcessandoGoogle)
 {
+    /*
+     * Esta página só chega aqui DEPOIS que a pessoa
+     * selecionou sua conta no Google.
+     *
+     * O navegador primeiro renderiza a tela de carregamento.
+     * Logo depois este formulário é enviado automaticamente
+     * para finalizar a consulta ao banco.
+     */
+
     <form method="post"
           asp-page-handler="FinalizarGoogle"
           id="formFinalizarGoogle"
           class="form-processamento-google">
+
     </form>
 }
 
@@ -377,19 +346,24 @@
 <div id="carregamentoLogin"
      class="carregamento-login @(Model.ProcessandoGoogle ? "ativo" : "")"
      role="status"
-     aria-live="polite"
-     aria-busy="true">
+     aria-live="polite">
 
 
     <div class="loading-card">
 
+
         <div class="spinner-login"></div>
+
+
+        <span class="loading-badge">
+            AlinhaVIDA
+        </span>
 
 
         @if (Model.ProcessandoGoogle)
         {
             <h3>
-                Entrando na sua conta
+                Preparando sua sessão...
             </h3>
 
             <p>
@@ -400,7 +374,7 @@
         else
         {
             <h3>
-                Entrando na sua conta
+                Entrando na sua conta...
             </h3>
 
             <p>
@@ -410,7 +384,7 @@
 
 
         <small>
-            Aguarde enquanto concluímos o acesso.
+            Isso pode levar alguns segundos.
         </small>
 
     </div>
@@ -421,92 +395,100 @@
 <style>
 
     /* =========================================================
-       PÁGINA
+       RESET
     ========================================================= */
 
-    .login-profissional-page {
-        width: 100%;
+    @@import url(
+        'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
+    );
 
-        min-height:
-            calc(
-                100vh - 74px
-            );
 
-        padding:
-            42px
-            24px;
+    * {
+        margin: 0;
 
-        display: flex;
+        padding: 0;
 
-        align-items: center;
+        box-sizing: border-box;
 
-        justify-content: center;
-
-        background:
-            radial-gradient(
-                circle at 10% 10%,
-                rgba(14,165,233,.18),
-                transparent 32%
-            ),
-            radial-gradient(
-                circle at 90% 85%,
-                rgba(124,58,237,.14),
-                transparent 34%
-            ),
-            #07131f;
+        font-family:
+            'Poppins',
+            sans-serif;
     }
 
 
-    .login-profissional-shell {
-        width:
-            min(
-                1380px,
-                100%
+    html,
+    body {
+        min-height: 100%;
+
+        margin: 0;
+    }
+
+
+    body {
+        overflow-x: hidden;
+
+        background:
+            linear-gradient(
+                135deg,
+                #06121f,
+                #0b1b2b,
+                #10263a
             );
+    }
 
-        min-height: 720px;
 
-        display: grid;
+    .container,
+    .container-fluid,
+    main.pb-3 {
+        width: 100% !important;
 
-        grid-template-columns:
-            minmax(
-                0,
-                1.12fr
-            )
-            minmax(
-                430px,
-                .88fr
-            );
+        max-width: 100% !important;
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+    }
+
+
+    /* =========================================================
+       LAYOUT
+    ========================================================= */
+
+    .container-auth {
+        min-height: 100vh;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        padding: 40px;
+    }
+
+
+    .auth-wrapper {
+        width: 100%;
+
+        max-width: 1400px;
+
+        min-height: 820px;
+
+        display: flex;
 
         overflow: hidden;
 
-        border:
-            1px solid
-            rgba(
-                255,
-                255,
-                255,
-                .08
-            );
-
-        border-radius: 32px;
+        border-radius: 35px;
 
         background:
-            rgba(
-                255,
-                255,
-                255,
-                .04
-            );
+            rgba(255,255,255,.04);
+
+        backdrop-filter:
+            blur(10px);
 
         box-shadow:
-            0 32px 80px
-            rgba(
-                0,
-                0,
-                0,
-                .30
-            );
+            0 30px 80px
+            rgba(0,0,0,.35);
     }
 
 
@@ -514,10 +496,10 @@
        LADO ESQUERDO
     ========================================================= */
 
-    .login-apresentacao {
+    .side-login {
         position: relative;
 
-        min-width: 0;
+        width: 55%;
 
         overflow: hidden;
 
@@ -525,169 +507,121 @@
 
         align-items: center;
 
-        padding:
-            62px
-            clamp(
-                42px,
-                6vw,
-                78px
-            );
+        justify-content: center;
 
-        color: #fff;
+        padding: 70px;
 
         background:
             linear-gradient(
                 135deg,
                 #0f172a 0%,
-                #111827 46%,
-                #172554 100%
+                #111827 45%,
+                #1e293b 100%
             );
     }
 
 
-    .login-apresentacao-conteudo {
+    .content-side {
         position: relative;
 
         z-index: 2;
 
-        width: 100%;
-
-        max-width: 590px;
+        max-width: 540px;
     }
 
 
-    .login-badge {
+    .badge-side {
         display: inline-flex;
 
         align-items: center;
 
         gap: 8px;
 
-        margin-bottom: 25px;
+        margin-bottom: 28px;
 
-        padding:
-            9px
-            15px;
+        padding: 10px 18px;
 
         border:
             1px solid
-            rgba(
-                255,
-                255,
-                255,
-                .10
-            );
+            rgba(255,255,255,.08);
 
         border-radius: 999px;
 
-        color: #bae6fd;
-
         background:
-            rgba(
-                255,
-                255,
-                255,
-                .06
-            );
+            rgba(255,255,255,.08);
 
-        font-size: 11px;
+        color: #cbd5e1;
 
-        font-weight: 500;
+        font-size: 13px;
 
         backdrop-filter:
             blur(12px);
     }
 
 
-    .login-apresentacao h1 {
-        max-width: 570px;
+    .content-side h1 {
+        margin-bottom: 24px;
 
-        margin:
-            0 0
-            20px;
+        color: white;
 
-        color: #fff;
-
-        font-size:
-            clamp(
-                38px,
-                4vw,
-                56px
-            );
+        font-size: 56px;
 
         line-height: 1.06;
 
-        font-weight: 600;
+        font-weight: 700;
 
-        letter-spacing: -1.8px;
+        letter-spacing: -2px;
     }
 
 
-    .login-apresentacao-texto {
-        max-width: 560px;
-
-        margin:
-            0 0
-            34px;
+    .content-side > p {
+        margin-bottom: 40px;
 
         color: #cbd5e1;
 
-        font-size: 14px;
+        font-size: 17px;
 
         line-height: 1.8;
     }
 
 
-    /* =========================================================
-       RECURSOS
-    ========================================================= */
+    .mini-cards {
+        display: flex;
 
-    .login-recursos {
-        display: grid;
+        flex-direction: column;
 
-        gap: 12px;
+        gap: 16px;
     }
 
 
-    .login-recurso {
+    .mini-card {
         display: flex;
 
         align-items: center;
 
-        gap: 14px;
+        gap: 16px;
 
-        padding: 15px;
+        padding: 18px;
 
         border:
             1px solid
-            rgba(
-                255,
-                255,
-                255,
-                .075
-            );
+            rgba(255,255,255,.08);
 
-        border-radius: 17px;
+        border-radius: 20px;
 
         background:
-            rgba(
-                255,
-                255,
-                255,
-                .045
-            );
+            rgba(255,255,255,.06);
 
         backdrop-filter:
-            blur(10px);
+            blur(12px);
     }
 
 
-    .login-recurso-icone {
-        width: 43px;
+    .mini-icon {
+        width: 46px;
+        height: 46px;
 
-        height: 43px;
-
-        min-width: 43px;
+        flex-shrink: 0;
 
         display: flex;
 
@@ -695,253 +629,118 @@
 
         justify-content: center;
 
-        border-radius: 13px;
+        border-radius: 14px;
+
+        background:
+            rgba(14,165,233,.15);
 
         color: #7dd3fc;
 
-        background:
-            rgba(
-                14,
-                165,
-                233,
-                .13
-            );
-
-        font-size: 16px;
+        font-size: 19px;
     }
 
 
-    .login-recurso strong,
-    .login-recurso span {
+    .mini-card strong {
         display: block;
+
+        margin-bottom: 3px;
+
+        color: white;
     }
 
 
-    .login-recurso strong {
-        margin-bottom: 2px;
-
-        color: #f8fafc;
-
-        font-size: 12px;
-
-        font-weight: 600;
-    }
-
-
-    .login-recurso span {
+    .mini-card small {
         color: #94a3b8;
-
-        font-size: 10px;
-
-        line-height: 1.5;
     }
 
 
-    /* =========================================================
-       DECORAÇÃO
-    ========================================================= */
-
-    .login-orbe {
+    .gradient-circle {
         position: absolute;
 
         border-radius: 50%;
 
         filter: blur(90px);
-
-        pointer-events: none;
     }
 
 
-    .login-orbe-1 {
-        width: 340px;
+    .circle-1 {
+        width: 350px;
+        height: 350px;
 
-        height: 340px;
-
-        top: -130px;
-
+        top: -120px;
         left: -120px;
 
         background:
-            rgba(
-                37,
-                99,
-                235,
-                .27
-            );
+            rgba(37,99,235,.25);
     }
 
 
-    .login-orbe-2 {
-        width: 320px;
+    .circle-2 {
+        width: 300px;
+        height: 300px;
 
-        height: 320px;
-
-        right: -130px;
-
-        bottom: -130px;
+        right: -100px;
+        bottom: -100px;
 
         background:
-            rgba(
-                14,
-                165,
-                233,
-                .20
-            );
+            rgba(14,165,233,.20);
     }
 
 
     /* =========================================================
-       ÁREA DO FORMULÁRIO
+       LOGIN
     ========================================================= */
 
-    .login-formulario-area {
-        min-width: 0;
+    .card-auth {
+        width: 45%;
 
-        display: flex;
+        max-width: 520px;
 
-        align-items: center;
+        margin: auto;
 
-        justify-content: center;
+        padding: 40px;
 
-        padding:
-            42px
-            34px;
+        border-radius: 30px;
 
         background:
-            linear-gradient(
-                145deg,
-                #eef9ff,
-                #f8fbff 48%,
-                #f6f3ff
-            );
-    }
-
-
-    .login-card {
-        width: 100%;
-
-        max-width: 500px;
-
-        padding:
-            34px
-            36px;
-
-        border:
-            1px solid
-            rgba(
-                226,
-                232,
-                240,
-                .96
-            );
-
-        border-radius: 25px;
-
-        background:
-            rgba(
-                255,
-                255,
-                255,
-                .97
-            );
-
-        box-shadow:
-            0 22px 55px
-            rgba(
-                15,
-                23,
-                42,
-                .09
-            );
+            rgba(255,255,255,.98);
 
         text-align: center;
+
+        box-shadow:
+            0 25px 60px
+            rgba(0,0,0,.25);
     }
 
 
-    /* =========================================================
-       LOGO
-    ========================================================= */
+    .logo-auth {
+        width: 260px;
 
-    .login-logo-area {
-        min-height: 105px;
+        max-width: 100%;
 
-        display: flex;
+        height: auto;
 
-        align-items: center;
-
-        justify-content: center;
-
-        margin-bottom: 4px;
+        margin-bottom: 12px;
     }
 
 
-    .login-logo {
-        width: 205px !important;
+    .card-auth h2 {
+        margin-bottom: 10px;
 
-        height: 125px !important;
+        color: #0f172a;
 
-        max-width: 100% !important;
-
-        display: block;
-
-        object-fit: contain;
-
-        transform:
-            scale(1.12);
-
-        transform-origin:
-            center;
+        font-size: 28px;
     }
 
 
-    /* =========================================================
-       TÍTULO
-    ========================================================= */
-
-    .login-titulo > span {
-        display: inline-flex;
-
-        margin-bottom: 7px;
-
-        color: #0ea5e9;
-
-        font-size: 9px;
-
-        font-weight: 600;
-
-        text-transform: uppercase;
-
-        letter-spacing: .5px;
-    }
-
-
-    .login-titulo h2 {
-        margin:
-            0 0
-            7px;
-
-        color: #1e293b;
-
-        font-size: 26px;
-
-        font-weight: 600;
-
-        letter-spacing: -.4px;
-    }
-
-
-    .login-titulo p {
-        max-width: 390px;
-
-        margin:
-            0 auto
-            23px;
+    .sub {
+        margin-bottom: 28px;
 
         color: #64748b;
 
-        font-size: 11px;
+        font-size: 14px;
 
-        line-height: 1.65;
+        line-height: 1.7;
     }
 
 
@@ -949,10 +748,10 @@
        GOOGLE
     ========================================================= */
 
-    .btn-google-login {
+    .btn-google {
         width: 100%;
 
-        min-height: 50px;
+        min-height: 54px;
 
         display: flex;
 
@@ -960,67 +759,43 @@
 
         justify-content: center;
 
-        gap: 10px;
+        gap: 12px;
 
-        padding:
-            11px
-            16px;
+        padding: 14px 18px;
 
         border:
-            1px solid
-            #e2e8f0;
+            1px solid #e2e8f0;
 
-        border-radius: 13px;
+        border-radius: 14px;
+
+        background: white;
 
         color: #334155;
 
-        background: #fff;
-
-        font-size: 11px;
+        text-decoration: none;
 
         font-weight: 600;
 
-        text-decoration: none;
-
-        box-shadow:
-            0 6px 18px
-            rgba(
-                15,
-                23,
-                42,
-                .03
-            );
-
-        transition:
-            transform .2s ease,
-            border-color .2s ease,
-            box-shadow .2s ease;
+        transition: .25s;
     }
 
 
-    .btn-google-login:hover {
+    .btn-google:hover {
+        color: #0f172a;
+
         transform:
             translateY(-2px);
 
-        color: #1e293b;
-
-        border-color: #bae6fd;
-
         box-shadow:
-            0 10px 24px
-            rgba(
-                14,
-                165,
-                233,
-                .08
-            );
+            0 10px 22px
+            rgba(0,0,0,.06);
     }
 
 
-    .google-icone {
+    .google-icon-area {
         color: #4285f4;
 
-        font-size: 17px;
+        font-size: 20px;
     }
 
 
@@ -1028,102 +803,40 @@
        DIVISOR
     ========================================================= */
 
-    .login-divisor {
+    .divider {
         position: relative;
 
-        margin:
-            22px 0;
+        margin: 25px 0;
 
         text-align: center;
     }
 
 
-    .login-divisor::before {
+    .divider::before {
         content: "";
 
         position: absolute;
 
-        top: 50%;
-
-        left: 0;
-
         width: 100%;
-
         height: 1px;
+
+        top: 50%;
+        left: 0;
 
         background: #e2e8f0;
     }
 
 
-    .login-divisor span {
+    .divider span {
         position: relative;
 
-        padding:
-            0 11px;
+        padding: 0 14px;
+
+        background: white;
 
         color: #94a3b8;
 
-        background: #fff;
-
-        font-size: 9px;
-    }
-
-
-    /* =========================================================
-       ERRO
-    ========================================================= */
-
-    .login-erro {
-        display: flex;
-
-        align-items: flex-start;
-
-        gap: 9px;
-
-        margin-bottom: 16px;
-
-        padding:
-            12px
-            13px;
-
-        border:
-            1px solid
-            rgba(
-                239,
-                68,
-                68,
-                .18
-            );
-
-        border-radius: 12px;
-
-        color: #b91c1c;
-
-        background:
-            rgba(
-                254,
-                226,
-                226,
-                .7
-            );
-
-        text-align: left;
-    }
-
-
-    .login-erro i {
-        margin-top: 2px;
-    }
-
-
-    .login-erro p {
-        margin: 0;
-
-        font-size: 10px;
-
-        line-height: 1.5;
-
-        font-weight: 500;
+        font-size: 13px;
     }
 
 
@@ -1131,27 +844,27 @@
        CAMPOS
     ========================================================= */
 
-    .login-campo {
-        margin-bottom: 14px;
+    .campo-login {
+        margin-bottom: 15px;
 
         text-align: left;
     }
 
 
-    .login-campo label {
+    .campo-login label {
         display: block;
 
-        margin-bottom: 6px;
+        margin-bottom: 7px;
 
-        color: #475569;
+        color: #334155;
 
-        font-size: 10px;
+        font-size: 13px;
 
         font-weight: 600;
     }
 
 
-    .login-input {
+    .input-wrapper {
         position: relative;
 
         display: flex;
@@ -1160,86 +873,62 @@
     }
 
 
-    .login-input > i {
+    .input-wrapper > i {
         position: absolute;
 
-        left: 14px;
+        left: 16px;
 
         z-index: 2;
 
         color: #94a3b8;
-
-        font-size: 12px;
-
-        pointer-events: none;
     }
 
 
-    .login-input input {
+    .input-wrapper input {
         width: 100%;
 
-        height: 50px;
+        height: 54px;
 
         margin: 0;
 
         padding:
-            0
-            46px
-            0
-            40px;
+            0 48px 0 45px;
 
         border:
-            1px solid
-            #dbeafe;
+            1px solid #dbeafe;
 
-        border-radius: 12px;
-
-        outline: 0;
-
-        color: #0f172a;
+        border-radius: 14px;
 
         background: #f8fafc;
 
-        font-family: inherit;
+        color: #0f172a;
 
-        font-size: 11px;
+        font-size: 14px;
 
-        transition:
-            border-color .2s ease,
-            background .2s ease,
-            box-shadow .2s ease;
+        outline: none;
+
+        transition: .2s;
     }
 
 
-    .login-input input:focus {
-        border-color: #38bdf8;
+    .input-wrapper input:focus {
+        border-color: #2563eb;
 
-        background: #fff;
+        background: white;
 
         box-shadow:
-            0 0 0 3px
-            rgba(
-                56,
-                189,
-                248,
-                .09
-            );
-    }
-
-
-    .login-input input::placeholder {
-        color: #94a3b8;
+            0 0 0 4px
+            rgba(37,99,235,.09);
     }
 
 
     .btn-ver-senha {
         position: absolute;
 
-        right: 7px;
+        right: 8px;
 
-        width: 36px;
-
-        height: 36px;
+        width: 38px;
+        height: 38px;
 
         display: flex;
 
@@ -1247,184 +936,153 @@
 
         justify-content: center;
 
-        border: 0;
-
-        border-radius: 9px;
-
-        color: #64748b;
+        border: none;
 
         background: transparent;
+
+        color: #64748b;
 
         cursor: pointer;
     }
 
 
-    .btn-ver-senha:hover {
-        color: #0284c7;
-
-        background: #f0f9ff;
-    }
-
-
     /* =========================================================
-       BOTÃO ENTRAR
+       BOTÃO NORMAL
     ========================================================= */
 
-    .btn-login-profissional {
+    .btn-primary {
         width: 100%;
 
-        min-height: 50px;
+        min-height: 54px;
 
-        margin-top: 4px;
+        margin-top: 5px;
 
-        display: flex;
+        padding: 15px;
 
-        align-items: center;
+        border: none;
 
-        justify-content: center;
-
-        gap: 8px;
-
-        padding:
-            11px
-            16px;
-
-        border: 0;
-
-        border-radius: 13px;
-
-        color: #fff;
+        border-radius: 14px;
 
         background:
             linear-gradient(
                 135deg,
                 #2563eb,
-                #0ea5e9,
-                #14b8a6
+                #0ea5e9
             );
 
-        font-family: inherit;
+        color: white;
 
-        font-size: 11px;
+        font-size: 15px;
 
-        font-weight: 600;
+        font-weight: 700;
 
         cursor: pointer;
 
-        box-shadow:
-            0 12px 26px
-            rgba(
-                14,
-                165,
-                233,
-                .17
-            );
-
-        transition:
-            transform .2s ease,
-            box-shadow .2s ease;
+        transition: .25s;
     }
 
 
-    .btn-login-profissional:hover {
+    .btn-primary:hover {
         transform:
             translateY(-2px);
 
         box-shadow:
-            0 16px 30px
-            rgba(
-                14,
-                165,
-                233,
-                .22
-            );
+            0 15px 30px
+            rgba(37,99,235,.25);
     }
 
 
-    .btn-login-profissional:disabled {
+    .btn-primary:disabled {
         cursor: wait;
 
-        opacity: .72;
+        opacity: .75;
 
         transform: none;
     }
 
 
     /* =========================================================
-       RECUPERAR
+       LINKS
     ========================================================= */
 
-    .login-recuperar {
-        display: inline-flex;
+    .link-recuperar {
+        display: block;
 
-        margin-top: 14px;
+        margin-top: 15px;
 
         color: #2563eb;
 
-        font-size: 10px;
+        text-decoration: none;
+
+        font-size: 14px;
 
         font-weight: 600;
+    }
+
+
+    .link-login {
+        margin-top: 22px;
+
+        color: #64748b;
+
+        font-size: 14px;
+    }
+
+
+    .link-login a {
+        color: #2563eb;
 
         text-decoration: none;
+
+        font-weight: 700;
     }
 
 
     /* =========================================================
-       CADASTRO
+       ERRO
     ========================================================= */
 
-    .login-cadastro {
-        margin-top: 21px;
-
-        padding-top: 18px;
-
-        border-top:
-            1px solid
-            #edf2f7;
-
-        color: #64748b;
-
-        font-size: 10px;
-    }
-
-
-    .login-cadastro span {
-        display: block;
-    }
-
-
-    .login-cadastro a {
-        display: inline-flex;
-
-        margin-top: 4px;
-
-        color: #2563eb;
-
-        font-weight: 600;
-
-        text-decoration: none;
-    }
-
-
-    .login-seguranca {
-        margin-top: 17px;
-
+    .validation-box {
         display: flex;
 
-        align-items: center;
+        align-items: flex-start;
 
-        justify-content: center;
+        gap: 9px;
 
-        gap: 6px;
+        margin-bottom: 18px;
 
-        color: #94a3b8;
+        padding: 13px 14px;
 
-        font-size: 8px;
+        border:
+            1px solid
+            rgba(239,68,68,.20);
+
+        border-radius: 14px;
+
+        background:
+            rgba(239,68,68,.08);
+
+        text-align: left;
     }
 
 
-    .login-seguranca i {
-        color: #22c55e;
+    .validation-box i {
+        margin-top: 2px;
+
+        color: #dc2626;
+    }
+
+
+    .validation-box p {
+        margin: 0;
+
+        color: #dc2626;
+
+        font-size: 13px;
+
+        line-height: 1.5;
+
+        font-weight: 500;
     }
 
 
@@ -1445,18 +1103,13 @@
 
         justify-content: center;
 
-        padding: 22px;
+        padding: 24px;
 
         background:
-            rgba(
-                15,
-                23,
-                42,
-                .72
-            );
+            rgba(241,248,255,.94);
 
         backdrop-filter:
-            blur(8px);
+            blur(12px);
     }
 
 
@@ -1468,85 +1121,80 @@
     .loading-card {
         width: 100%;
 
-        max-width: 410px;
+        max-width: 430px;
 
-        padding:
-            34px
-            28px;
+        padding: 38px 30px;
 
         border:
             1px solid
-            rgba(
-                255,
-                255,
-                255,
-                .70
-            );
+            rgba(219,234,254,.92);
 
-        border-radius: 24px;
+        border-radius: 26px;
 
-        background: #fff;
-
-        box-shadow:
-            0 30px 80px
-            rgba(
-                0,
-                0,
-                0,
-                .28
-            );
+        background:
+            rgba(255,255,255,.96);
 
         text-align: center;
+
+        box-shadow:
+            0 24px 65px
+            rgba(15,23,42,.12);
     }
 
 
     .spinner-login {
-        width: 54px;
-
-        height: 54px;
+        width: 58px;
+        height: 58px;
 
         margin:
-            0 auto
-            19px;
+            0 auto 22px;
 
         border:
-            5px solid
-            #e2e8f0;
+            5px solid #e0f2fe;
 
-        border-top-color:
-            #0ea5e9;
+        border-top-color: #7c3aed;
+        border-right-color: #0ea5e9;
+        border-bottom-color: #14b8a6;
 
         border-radius: 50%;
 
         animation:
-            loginGirar
-            .8s
-            linear
-            infinite;
+            girar .9s linear infinite;
+    }
+
+
+    .loading-badge {
+        display: inline-block;
+
+        margin-bottom: 10px;
+
+        color: #0ea5e9;
+
+        font-size: 10px;
+        font-weight: 600;
+
+        text-transform: uppercase;
+
+        letter-spacing: .6px;
     }
 
 
     .loading-card h3 {
-        margin:
-            0 0
-            7px;
+        margin-bottom: 8px;
 
-        color: #1e293b;
+        color: #405469;
 
-        font-size: 19px;
-
-        font-weight: 600;
+        font-size: 23px;
+        font-weight: 500;
     }
 
 
     .loading-card p {
-        margin:
-            0 0
-            10px;
+        margin-bottom: 12px;
 
         color: #64748b;
 
-        font-size: 11px;
+        font-size: 14px;
 
         line-height: 1.6;
     }
@@ -1555,7 +1203,7 @@
     .loading-card small {
         color: #94a3b8;
 
-        font-size: 9px;
+        font-size: 12px;
     }
 
 
@@ -1564,7 +1212,7 @@
     }
 
 
-    @@keyframes loginGirar {
+    @@keyframes girar {
 
         to {
             transform:
@@ -1575,63 +1223,18 @@
 
 
     /* =========================================================
-       TABLET
+       RESPONSIVO
     ========================================================= */
 
-    @@media (max-width: 980px) {
+    @@media (max-width: 900px) {
 
-        .login-profissional-page {
-            padding:
-                28px
-                18px;
-        }
-
-
-        .login-profissional-shell {
-            min-height: 0;
-
-            grid-template-columns: 1fr;
-        }
-
-
-        .login-apresentacao {
+        .side-login {
             display: none;
         }
 
 
-        .login-formulario-area {
-            min-height:
-                calc(
-                    100vh - 150px
-                );
-
-            padding:
-                34px
-                22px;
-        }
-
-    }
-
-
-    /* =========================================================
-       MOBILE
-    ========================================================= */
-
-    @@media (max-width: 600px) {
-
-        .login-profissional-page {
+        .auth-wrapper {
             min-height: auto;
-
-            padding:
-                20px
-                12px;
-        }
-
-
-        .login-profissional-shell {
-            border: 0;
-
-            border-radius: 0;
 
             background: transparent;
 
@@ -1639,43 +1242,50 @@
         }
 
 
-        .login-formulario-area {
-            min-height: auto;
+        .card-auth {
+            width: 100%;
 
-            padding: 0;
-
-            background: transparent;
+            max-width: 520px;
         }
 
 
-        .login-card {
-            max-width: 100%;
+        .container-auth {
+            padding: 20px;
+        }
 
+    }
+
+
+    @@media (max-width: 520px) {
+
+        .container-auth {
+            padding: 14px;
+        }
+
+
+        .card-auth {
             padding:
-                27px
-                19px;
+                30px 20px;
 
-            border-radius: 21px;
+            border-radius: 24px;
         }
 
 
-        .login-logo-area {
-            min-height: 90px;
+        .logo-auth {
+            width: 215px;
         }
 
 
-        .login-logo {
-            width: 170px !important;
-
-            height: 105px !important;
-
-            transform:
-                scale(1.08);
+        .card-auth h2 {
+            font-size: 24px;
         }
 
 
-        .login-titulo h2 {
-            font-size: 23px;
+        .loading-card {
+            padding:
+                32px 22px;
+
+            border-radius: 22px;
         }
 
     }
@@ -1686,7 +1296,7 @@
 <script>
 
     // =========================================================
-    // LOGIN MANUAL
+    // LOGIN NORMAL
     // =========================================================
 
     function mostrarCarregamentoLoginNormal() {
@@ -1695,7 +1305,6 @@
             document.getElementById(
                 "carregamentoLogin"
             );
-
 
         const botao =
             document.getElementById(
@@ -1714,14 +1323,10 @@
 
         if (botao) {
 
-            botao.disabled =
-                true;
+            botao.disabled = true;
 
-
-            botao.innerHTML =
-                "<i class='fa-solid fa-spinner fa-spin'></i>"
-                +
-                "<span>Entrando...</span>";
+            botao.textContent =
+                "Entrando...";
 
         }
 
@@ -1729,7 +1334,7 @@
 
 
     // =========================================================
-    // SENHA
+    // MOSTRAR / OCULTAR SENHA
     // =========================================================
 
     function alternarSenha() {
@@ -1739,56 +1344,49 @@
                 "campoSenha"
             );
 
-
         const icone =
             document.getElementById(
                 "iconeSenha"
             );
 
 
-        if (!campo ||
-            !icone)
-        {
+        if (!campo || !icone) {
             return;
         }
 
 
-        if (campo.type === "password")
-        {
-            campo.type =
-                "text";
+        if (campo.type === "password") {
 
+            campo.type = "text";
 
             icone.classList.remove(
                 "fa-eye"
             );
 
-
             icone.classList.add(
                 "fa-eye-slash"
             );
+
         }
-        else
-        {
-            campo.type =
-                "password";
+        else {
 
+            campo.type = "password";
 
             icone.classList.remove(
                 "fa-eye-slash"
             );
 
-
             icone.classList.add(
                 "fa-eye"
             );
+
         }
 
     }
 
 
     // =========================================================
-    // FINALIZAÇÃO GOOGLE
+    // GOOGLE
     // =========================================================
 
     document.addEventListener(
@@ -1801,33 +1399,41 @@
                 );
 
 
-            if (!formularioGoogle)
-            {
-                return;
+            /*
+             * Se este formulário existe, significa que:
+             *
+             * 1. Google já autenticou;
+             * 2. usuário já escolheu a conta;
+             * 3. tela de carregamento já está visível.
+             *
+             * Agora começamos o trabalho no banco.
+             */
+
+            if (formularioGoogle) {
+
+                requestAnimationFrame(
+                    function () {
+
+                        setTimeout(
+                            function () {
+
+                                formularioGoogle.submit();
+
+                            },
+                            150
+                        );
+
+                    }
+                );
+
             }
-
-
-            requestAnimationFrame(
-                function () {
-
-                    setTimeout(
-                        function () {
-
-                            formularioGoogle.submit();
-
-                        },
-                        120
-                    );
-
-                }
-            );
 
         }
     );
 
 
     // =========================================================
-    // CACHE DO NAVEGADOR
+    // VOLTAR DO CACHE DO NAVEGADOR
     // =========================================================
 
     window.addEventListener(
@@ -1840,42 +1446,44 @@
                 );
 
 
-            if (formularioGoogle)
-            {
-                return;
-            }
+            /*
+             * Se NÃO estamos processando Google,
+             * removemos qualquer overlay antigo que
+             * possa ter sido restaurado pelo navegador.
+             */
+
+            if (!formularioGoogle) {
+
+                const carregamento =
+                    document.getElementById(
+                        "carregamentoLogin"
+                    );
 
 
-            const carregamento =
-                document.getElementById(
-                    "carregamentoLogin"
-                );
+                const botao =
+                    document.getElementById(
+                        "btnLoginNormal"
+                    );
 
 
-            const botao =
-                document.getElementById(
-                    "btnLoginNormal"
-                );
+                if (carregamento) {
+
+                    carregamento.classList.remove(
+                        "ativo"
+                    );
+
+                }
 
 
-            if (carregamento)
-            {
-                carregamento.classList.remove(
-                    "ativo"
-                );
-            }
+                if (botao) {
 
+                    botao.disabled = false;
 
-            if (botao)
-            {
-                botao.disabled =
-                    false;
+                    botao.textContent =
+                        "Entrar";
 
+                }
 
-                botao.innerHTML =
-                    "<span>Entrar</span>"
-                    +
-                    "<i class='fa-solid fa-arrow-right'></i>";
             }
 
         }

@@ -5,6 +5,10 @@
 
     <div class="auth-wrapper">
 
+        <!-- =====================================================
+             LADO ESQUERDO
+        ====================================================== -->
+
         <div class="side-info">
 
             <div class="content-side">
@@ -18,34 +22,76 @@
                 </h1>
 
                 <p>
-                    Acesse sua conta para continuar acompanhando sua jornada emocional,
-                    registrar seus sentimentos e encontrar profissionais na plataforma.
+                    Acesse sua conta para continuar acompanhando
+                    sua jornada emocional, registrar seus sentimentos
+                    e encontrar profissionais na plataforma.
                 </p>
 
                 <div class="cards-preview">
 
                     <div class="preview-card">
-                        <div class="icon-card">01</div>
-                        <div>
-                            <strong>Continue sua jornada</strong>
-                            <span>Acompanhe sua evolução emocional dentro da plataforma.</span>
+
+                        <div class="icon-card">
+                            01
                         </div>
+
+                        <div>
+
+                            <strong>
+                                Continue sua jornada
+                            </strong>
+
+                            <span>
+                                Acompanhe sua evolução emocional
+                                dentro da plataforma.
+                            </span>
+
+                        </div>
+
                     </div>
 
-                    <div class="preview-card">
-                        <div class="icon-card">02</div>
-                        <div>
-                            <strong>Acesse seu histórico</strong>
-                            <span>Visualize seus registros, testes e anotações pessoais.</span>
-                        </div>
-                    </div>
 
                     <div class="preview-card">
-                        <div class="icon-card">03</div>
-                        <div>
-                            <strong>Encontre apoio profissional</strong>
-                            <span>Conecte-se com profissionais de saúde emocional.</span>
+
+                        <div class="icon-card">
+                            02
                         </div>
+
+                        <div>
+
+                            <strong>
+                                Acesse seu histórico
+                            </strong>
+
+                            <span>
+                                Visualize seus registros,
+                                testes e anotações pessoais.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-card">
+
+                        <div class="icon-card">
+                            03
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Encontre apoio profissional
+                            </strong>
+
+                            <span>
+                                Conecte-se com profissionais
+                                de saúde emocional.
+                            </span>
+
+                        </div>
+
                     </div>
 
                 </div>
@@ -54,64 +100,133 @@
 
         </div>
 
+
+        <!-- =====================================================
+             LOGIN
+        ====================================================== -->
+
         <div class="card-auth">
 
-            <img src="/imagem/AlinhaVIDA.png"
-                 class="logo-auth"
-                 alt="Logo AlinhaVida" />
+            <picture>
 
-            <h2>Login do Paciente</h2>
+                <source media="(max-width: 900px)"
+                        srcset="/imagem/AlinhaVIDA.png" />
+
+                <img src="/imagem/logodesktop.png"
+                     class="logo-auth"
+                     alt="AlinhaVIDA" />
+
+            </picture>
+
+
+            <h2>
+                Login do Paciente
+            </h2>
+
 
             <p class="sub">
                 Entre na sua conta para acessar sua área pessoal.
             </p>
 
-            <a href="/LoginPaciente?handler=LoginGoogle"
+
+            <!-- =================================================
+                 GOOGLE
+            ================================================== -->
+
+            <a asp-page="/LoginPaciente"
+               asp-page-handler="LoginGoogle"
                class="btn-google">
 
-                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg"
-                     class="google-icon" />
+                <span class="google-icon-area">
 
-                <span>Entrar com Google</span>
+                    <i class="fa-brands fa-google"></i>
+
+                </span>
+
+                <span>
+                    Entrar com Google
+                </span>
 
             </a>
 
+
             <div class="divider">
-                <span>ou</span>
+
+                <span>
+                    ou
+                </span>
+
             </div>
 
-            <form method="post">
+
+            <!-- =================================================
+                 ERRO
+            ================================================== -->
+
+            @if (!string.IsNullOrWhiteSpace(
+                Model.Mensagem))
+            {
+                <div class="validation-box">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    <span>
+                        @Model.Mensagem
+                    </span>
+
+                </div>
+            }
+
+
+            <!-- =================================================
+                 LOGIN NORMAL
+            ================================================== -->
+
+            <form method="post"
+                  id="formLoginPaciente"
+                  onsubmit="mostrarCarregamentoNormal()">
 
                 <input asp-for="Email"
                        type="email"
                        placeholder="Email"
+                       autocomplete="email"
                        required />
+
 
                 <input asp-for="Senha"
                        type="password"
                        placeholder="Senha"
+                       autocomplete="current-password"
                        required />
 
-                <button type="submit" class="btn-primary">
+
+                <button type="submit"
+                        class="btn-primary">
+
                     Entrar
+
                 </button>
 
+
                 <p class="forgot-password">
-                    <a href="/RecuperarSenhaPaciente">Esqueci minha senha</a>
+
+                    <a href="/RecuperarSenhaPaciente">
+                        Esqueci minha senha
+                    </a>
+
                 </p>
 
             </form>
 
-            @if (!string.IsNullOrEmpty(Model.Mensagem))
-            {
-                <div class="validation-box">
-                    @Model.Mensagem
-                </div>
-            }
 
             <p class="link-login">
+
                 Ainda não tem conta?
-                <a href="/CadastroPaciente">Criar conta</a>
+
+                <a href="/CadastroPaciente">
+                    Criar conta
+                </a>
+
             </p>
 
         </div>
@@ -120,319 +235,1044 @@
 
 </div>
 
+
+<!-- =========================================================
+     PROCESSAMENTO GOOGLE
+========================================================= -->
+
+@if (Model.ProcessandoGoogle)
+{
+    <div class="loading-overlay ativo"
+         id="loadingPaciente"
+         role="status"
+         aria-live="polite">
+
+        <div class="loading-card">
+
+            <div class="spinner-login"></div>
+
+
+            <span class="loading-badge">
+                AlinhaVIDA
+            </span>
+
+
+            <h3>
+                Preparando sua conta...
+            </h3>
+
+
+            <p>
+                Sua conta Google foi confirmada.
+                Estamos preparando sua área do paciente.
+            </p>
+
+
+            <small>
+                Isso pode levar alguns segundos.
+            </small>
+
+        </div>
+
+    </div>
+
+
+    /*
+     * Este formulário é enviado automaticamente
+     * SOMENTE depois que a tela acima já foi renderizada.
+     *
+     * Assim a consulta ao Azure SQL acontece enquanto
+     * o usuário já vê "Preparando sua conta...".
+     */
+    <form method="post"
+          asp-page-handler="FinalizarGoogle"
+          id="formFinalizarGoogle">
+
+        <button type="submit"
+                class="botao-fallback-google">
+
+            Continuar
+
+        </button>
+
+    </form>
+}
+
+
+<!-- =========================================================
+     CARREGAMENTO LOGIN NORMAL
+========================================================= -->
+
+<div class="loading-overlay"
+     id="loadingNormal"
+     role="status"
+     aria-live="polite">
+
+    <div class="loading-card">
+
+        <div class="spinner-login"></div>
+
+
+        <span class="loading-badge">
+            AlinhaVIDA
+        </span>
+
+
+        <h3>
+            Entrando na sua conta...
+        </h3>
+
+
+        <p>
+            Estamos validando seus dados com segurança.
+        </p>
+
+
+        <small>
+            Isso pode levar alguns segundos.
+        </small>
+
+    </div>
+
+</div>
+
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+
 <style>
 
-    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    @@import url(
+        'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
+    );
+
 
     * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-        font-family: 'Poppins', sans-serif;
+
+        font-family:
+            'Poppins',
+            sans-serif;
     }
+
+
+    html,
+    body {
+        min-height: 100%;
+        margin: 0;
+    }
+
 
     body {
         overflow-x: hidden;
-        background: linear-gradient(135deg,#ecfeff,#f8fafc,#eef2ff);
+
+        background:
+            linear-gradient(
+                135deg,
+                #ecfeff,
+                #f8fafc,
+                #eef2ff
+            );
     }
+
+
+    .container,
+    .container-fluid,
+    main {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        background:
+            transparent !important;
+    }
+
+
+    /* =========================================================
+       LAYOUT
+    ========================================================= */
 
     .container-auth {
         min-height: 100vh;
+
         display: flex;
         justify-content: center;
         align-items: center;
+
         padding: 40px;
     }
+
 
     .auth-wrapper {
         width: 100%;
         max-width: 1450px;
         min-height: 760px;
+
         display: flex;
+
         overflow: hidden;
+
         border-radius: 35px;
-        background: rgba(255,255,255,0.04);
-        backdrop-filter: blur(10px);
-        box-shadow: 0 30px 80px rgba(0,0,0,0.28);
+
+        background:
+            rgba(255,255,255,.04);
+
+        backdrop-filter:
+            blur(10px);
+
+        box-shadow:
+            0 30px 80px
+            rgba(0,0,0,.28);
     }
+
+
+    /* =========================================================
+       LADO ESQUERDO
+    ========================================================= */
 
     .side-info {
-        width: 55%;
         position: relative;
+
+        width: 55%;
+
         display: flex;
         align-items: center;
-        background: linear-gradient(135deg,#0f766e,#0ea5e9);
+
+        overflow: hidden;
+
+        background:
+            linear-gradient(
+                135deg,
+                #0f766e,
+                #0ea5e9
+            );
     }
 
-        .side-info::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at top left, rgba(255,255,255,.18), transparent 35%);
-        }
+
+    .side-info::after {
+        content: '';
+
+        position: absolute;
+        inset: 0;
+
+        background:
+            radial-gradient(
+                circle at top left,
+                rgba(255,255,255,.18),
+                transparent 35%
+            );
+    }
+
 
     .content-side {
         position: relative;
         z-index: 2;
+
         padding: 55px;
+
         color: white;
     }
+
 
     .badge-side {
         display: inline-block;
+
         padding: 9px 16px;
-        border-radius: 999px;
-        background: rgba(255,255,255,.12);
-        border: 1px solid rgba(255,255,255,.2);
-        font-size: 13px;
+
         margin-bottom: 28px;
+
+        border:
+            1px solid
+            rgba(255,255,255,.2);
+
+        border-radius:
+            999px;
+
+        background:
+            rgba(255,255,255,.12);
+
+        font-size: 13px;
+        font-weight: 500;
     }
+
 
     .content-side h1 {
-        font-size: 48px;
-        line-height: 1.12;
         margin-bottom: 24px;
+
         color: white;
-        letter-spacing: -1px;
+
+        font-size:
+            clamp(
+                35px,
+                4vw,
+                48px
+            );
+
+        font-weight: 500;
+
+        line-height: 1.12;
+
+        letter-spacing:
+            -1px;
     }
 
+
     .content-side p {
-        font-size: 18px;
-        line-height: 1.8;
-        color: rgba(255,255,255,.86);
-        margin-bottom: 42px;
         max-width: 720px;
+
+        margin-bottom: 42px;
+
+        color:
+            rgba(255,255,255,.86);
+
+        font-size: 17px;
+        font-weight: 400;
+
+        line-height: 1.8;
     }
+
 
     .cards-preview {
         display: flex;
         flex-direction: column;
+
         gap: 18px;
     }
+
 
     .preview-card {
         display: flex;
         align-items: center;
+
         gap: 16px;
+
         padding: 16px;
-        border-radius: 18px;
-        background: rgba(255,255,255,.08);
-        backdrop-filter: blur(10px);
+
+        border:
+            1px solid
+            rgba(255,255,255,.08);
+
+        border-radius:
+            18px;
+
+        background:
+            rgba(255,255,255,.08);
+
+        backdrop-filter:
+            blur(10px);
     }
 
-        .preview-card strong {
-            display: block;
-            color: white;
-            margin-bottom: 5px;
-        }
 
-        .preview-card span {
-            color: rgba(255,255,255,.75);
-            font-size: 14px;
-        }
+    .preview-card strong {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+
+    .preview-card span {
+        color:
+            rgba(255,255,255,.75);
+
+        font-size: 13px;
+        font-weight: 400;
+    }
+
 
     .icon-card {
         width: 42px;
         height: 42px;
-        border-radius: 14px;
-        background: rgba(255,255,255,.12);
+
+        flex-shrink: 0;
+
         display: flex;
         align-items: center;
         justify-content: center;
+
+        border-radius: 14px;
+
+        background:
+            rgba(255,255,255,.12);
+
         color: white;
-        font-weight: 700;
-        flex-shrink: 0;
+
+        font-size: 12px;
+        font-weight: 600;
     }
 
+
+    /* =========================================================
+       CARD LOGIN
+    ========================================================= */
+
     .card-auth {
-        background: rgba(255,255,255,0.97);
-        padding: 38px;
         width: 45%;
         max-width: 560px;
+
         margin: auto;
+
+        padding: 38px;
+
         border-radius: 30px;
-        box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+
+        background:
+            rgba(255,255,255,.97);
+
+        box-shadow:
+            0 25px 60px
+            rgba(0,0,0,.18);
+
         text-align: center;
     }
 
+
     .logo-auth {
-        width: 250px;
+        width: 285px;
+        height: 95px;
+
         max-width: 100%;
-        margin-bottom: 12px;
+
+        object-fit: contain;
+
+        margin-bottom: 8px;
     }
+
 
     .card-auth h2 {
+        margin-bottom: 9px;
+
+        color: #405469;
+
         font-size: 26px;
-        color: #0f172a;
-        margin-bottom: 10px;
+
+        font-weight: 500;
     }
+
 
     .sub {
-        color: #64748b;
-        font-size: 15px;
-        line-height: 1.6;
         margin-bottom: 24px;
+
+        color: #64748b;
+
+        font-size: 14px;
+
+        line-height: 1.6;
     }
 
+
+    /* =========================================================
+       GOOGLE
+    ========================================================= */
+
     .btn-google {
+        width: 100%;
+
+        min-height: 50px;
+
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid #dbeafe;
-        background: white;
-        text-decoration: none;
-        color: #334155;
-        font-weight: 600;
-        transition: .25s;
+
+        gap: 10px;
+
+        padding: 12px 14px;
+
         margin-bottom: 22px;
+
+        border:
+            1px solid
+            #dbeafe;
+
+        border-radius:
+            14px;
+
+        background: white;
+
+        color: #475569;
+
+        text-decoration: none;
+
+        font-size: 14px;
+        font-weight: 500;
+
+        transition:
+            transform .25s ease,
+            box-shadow .25s ease;
     }
 
-        .btn-google:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(15,23,42,.08);
-        }
 
-    .google-icon {
-        width: 22px;
-        margin-right: 10px;
+    .btn-google:hover {
+        color: #334155;
+
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 10px 25px
+            rgba(15,23,42,.08);
     }
+
+
+    .google-icon-area {
+        color: #4285f4;
+
+        font-size: 19px;
+    }
+
+
+    /* =========================================================
+       DIVISOR
+    ========================================================= */
 
     .divider {
         position: relative;
+
         margin: 24px 0;
+
         text-align: center;
     }
 
-        .divider::before {
-            content: "";
-            position: absolute;
-            width: 100%;
-            height: 1px;
-            background: #dbeafe;
-            left: 0;
-            top: 50%;
-        }
 
-        .divider span {
-            position: relative;
-            background: white;
-            padding: 0 14px;
-            color: #94a3b8;
-            font-size: 14px;
-        }
+    .divider::before {
+        content: "";
 
-    form {
+        position: absolute;
+
+        width: 100%;
+        height: 1px;
+
+        left: 0;
+        top: 50%;
+
+        background: #dbeafe;
+    }
+
+
+    .divider span {
+        position: relative;
+
+        padding: 0 14px;
+
+        background: white;
+
+        color: #94a3b8;
+
+        font-size: 13px;
+    }
+
+
+    /* =========================================================
+       FORM
+    ========================================================= */
+
+    #formLoginPaciente {
         margin-top: 10px;
     }
 
-    input {
+
+    #formLoginPaciente input {
         width: 100%;
-        padding: 16px;
+
+        padding: 15px;
+
         margin-bottom: 14px;
-        border-radius: 14px;
-        border: 1px solid #dbeafe;
-        background: #f8fafc;
-        font-size: 15px;
+
+        border:
+            1px solid
+            #dbeafe;
+
+        border-radius:
+            13px;
+
+        background:
+            #f8fafc;
+
+        color:
+            #334155;
+
+        font-size: 14px;
+
         outline: none;
+
+        transition:
+            border-color .2s ease,
+            box-shadow .2s ease,
+            background .2s ease;
     }
 
-        input:focus {
-            border-color: #0ea5e9;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(14,165,233,0.12);
-        }
+
+    #formLoginPaciente input:focus {
+        border-color:
+            #0ea5e9;
+
+        background:
+            white;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(14,165,233,.10);
+    }
+
 
     .btn-primary {
         width: 100%;
-        padding: 16px;
-        border: none;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #14b8a6, #0ea5e9);
-        color: white;
-        font-size: 16px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: 0.25s;
+
+        min-height: 50px;
+
+        padding: 13px;
+
         margin-top: 5px;
+
+        border: none;
+
+        border-radius: 13px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #14b8a6,
+                #0ea5e9
+            );
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            transform .25s ease,
+            box-shadow .25s ease;
     }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(14,165,233,0.25);
-        }
+
+    .btn-primary:hover {
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 15px 30px
+            rgba(14,165,233,.22);
+    }
+
+
+    /* =========================================================
+       MENSAGEM
+    ========================================================= */
+
+    .validation-box {
+        display: flex;
+        align-items: flex-start;
+
+        gap: 9px;
+
+        margin-bottom: 18px;
+
+        padding: 13px 14px;
+
+        border:
+            1px solid
+            #bfdbfe;
+
+        border-radius:
+            12px;
+
+        background:
+            #eff6ff;
+
+        color:
+            #1e40af;
+
+        font-size:
+            12px;
+
+        line-height: 1.5;
+
+        text-align: left;
+    }
+
+
+    .validation-box i {
+        margin-top: 2px;
+    }
+
+
+    /* =========================================================
+       LINKS
+    ========================================================= */
+
+    .forgot-password {
+        margin-top: 16px;
+
+        text-align: center;
+    }
+
+
+    .forgot-password a {
+        color: #0ea5e9;
+
+        text-decoration: none;
+
+        font-size: 12px;
+
+        font-weight: 500;
+    }
+
+
+    .forgot-password a:hover {
+        text-decoration: underline;
+    }
+
 
     .link-login {
         margin-top: 22px;
+
         color: #64748b;
-        font-size: 15px;
+
+        font-size: 13px;
     }
 
-        .link-login a {
-            color: #0ea5e9;
-            text-decoration: none;
-            font-weight: 700;
+
+    .link-login a {
+        color: #0ea5e9;
+
+        text-decoration: none;
+
+        font-weight: 600;
+    }
+
+
+    /* =========================================================
+       TELA DE CARREGAMENTO
+    ========================================================= */
+
+    .loading-overlay {
+        position: fixed;
+
+        inset: 0;
+
+        z-index: 99999;
+
+        display: none;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 20px;
+
+        background:
+            rgba(241,248,255,.94);
+
+        backdrop-filter:
+            blur(12px);
+    }
+
+
+    .loading-overlay.ativo {
+        display: flex;
+    }
+
+
+    .loading-card {
+        width: min(
+            420px,
+            100%
+        );
+
+        padding:
+            42px 34px;
+
+        border:
+            1px solid
+            rgba(219,234,254,.92);
+
+        border-radius:
+            26px;
+
+        background:
+            rgba(255,255,255,.96);
+
+        box-shadow:
+            0 24px 65px
+            rgba(15,23,42,.12);
+
+        text-align: center;
+    }
+
+
+    .spinner-login {
+        width: 58px;
+        height: 58px;
+
+        margin:
+            0 auto 22px;
+
+        border:
+            5px solid
+            #e0f2fe;
+
+        border-top-color:
+            #7c3aed;
+
+        border-right-color:
+            #0ea5e9;
+
+        border-bottom-color:
+            #14b8a6;
+
+        border-radius:
+            50%;
+
+        animation:
+            girarLogin
+            .9s linear infinite;
+    }
+
+
+    .loading-badge {
+        display: inline-block;
+
+        margin-bottom: 10px;
+
+        color: #0ea5e9;
+
+        font-size: 10px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+
+        letter-spacing: .6px;
+    }
+
+
+    .loading-card h3 {
+        margin:
+            0 0 10px;
+
+        color:
+            #405469;
+
+        font-size:
+            24px;
+
+        font-weight:
+            500;
+    }
+
+
+    .loading-card p {
+        margin:
+            0 auto 13px;
+
+        max-width:
+            320px;
+
+        color:
+            #64748b;
+
+        font-size:
+            13px;
+
+        line-height:
+            1.65;
+    }
+
+
+    .loading-card small {
+        color:
+            #94a3b8;
+
+        font-size:
+            10px;
+    }
+
+
+    .botao-fallback-google {
+        position: fixed;
+
+        left: -9999px;
+
+        width: 1px;
+        height: 1px;
+
+        opacity: 0;
+
+        pointer-events: none;
+    }
+
+
+    @@keyframes girarLogin {
+
+        to {
+            transform:
+                rotate(360deg);
         }
 
-    .validation-box {
-        margin-top: 18px;
-        background: #eff6ff;
-        color: #1e40af;
-        padding: 14px;
-        border-radius: 12px;
-        font-size: 14px;
     }
+
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
 
     @@media(max-width: 900px) {
 
         .container-auth {
             padding: 12px;
-            align-items: flex-start;
+
+            align-items:
+                flex-start;
         }
+
 
         .auth-wrapper {
             display: block;
+
             min-height: auto;
+
             border-radius: 24px;
         }
+
 
         .side-info {
             display: none;
         }
 
+
         .card-auth {
             width: 100%;
             max-width: 100%;
+
             margin: 0;
-            border-radius: 24px;
-            padding: 28px 22px;
+
+            padding:
+                28px 22px;
+
+            border-radius:
+                24px;
         }
+
 
         .logo-auth {
-            width: 210px;
+            width:
+                210px;
+
+            height:
+                130px;
         }
+
 
         .card-auth h2 {
-            font-size: 24px;
-        }
-    }
-
-    .forgot-password {
-        margin-top: 16px;
-        text-align: center;
-    }
-
-        .forgot-password a {
-            color: #0ea5e9;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
+            font-size:
+                24px;
         }
 
-            .forgot-password a:hover {
-                text-decoration: underline;
-            }
+
+        .loading-card {
+            padding:
+                35px 24px;
+        }
+
+
+        .loading-card h3 {
+            font-size:
+                22px;
+        }
+
+    }
 
 </style>
+
+
+<script>
+
+    // =========================================================
+    // LOGIN NORMAL
+    // =========================================================
+
+    function mostrarCarregamentoNormal() {
+
+        const loading =
+            document.getElementById(
+                "loadingNormal"
+            );
+
+
+        if (loading) {
+
+            loading.classList.add(
+                "ativo"
+            );
+
+        }
+
+    }
+
+
+    // =========================================================
+    // FINALIZAR LOGIN GOOGLE
+    // =========================================================
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const processandoGoogle =
+                @(
+                    Model.ProcessandoGoogle
+                        ? "true"
+                        : "false"
+                );
+
+
+            if (!processandoGoogle) {
+                return;
+            }
+
+
+            const formulario =
+                document.getElementById(
+                    "formFinalizarGoogle"
+                );
+
+
+            if (!formulario) {
+                return;
+            }
+
+
+            /*
+             * Pequeno atraso proposital.
+             *
+             * Dá tempo para o navegador renderizar
+             * completamente:
+             *
+             * "Preparando sua conta..."
+             *
+             * antes da requisição ao Azure SQL começar.
+             */
+            window.setTimeout(
+                function () {
+
+                    formulario.submit();
+
+                },
+                250
+            );
+
+        }
+    );
+
+</script>
