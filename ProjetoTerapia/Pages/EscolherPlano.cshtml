@@ -1762,6 +1762,165 @@
             padding: 0 8px;
         }
     }
+
+
+    /* =========================================================
+       MOBILE FINAL
+       Mantém hero, toggle e cards dentro da largura da tela.
+    ========================================================= */
+
+    @@media (max-width: 600px) {
+
+        .planos-page {
+            width: 100%;
+            max-width: 100%;
+            padding: 22px 10px 42px;
+            overflow-x: hidden;
+        }
+
+        .planos-shell {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .planos-brand {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .planos-logo {
+            width: 220px;
+            max-width: 72vw;
+            height: 78px;
+            object-fit: contain;
+        }
+
+        .planos-hero {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 26px 16px 24px;
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        .planos-hero h1,
+        .hero-titulo-base,
+        .hero-titulo-rgb,
+        .hero-subtitulo {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .hero-titulo-base {
+            font-size: clamp(27px, 8.5vw, 32px);
+            line-height: 1.12;
+        }
+
+        .hero-titulo-rgb {
+            font-size: clamp(31px, 9.5vw, 36px);
+            line-height: 1.08;
+        }
+
+        .hero-subtitulo {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .ciclo-area,
+        .ciclo-toggle {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .ciclo-toggle {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ciclo-btn {
+            width: 100%;
+            min-width: 0;
+            padding: 10px 8px;
+        }
+
+        .planos-grid,
+        .plano-card,
+        .precos-wrapper,
+        .pix-resumo,
+        .beneficios-cabecalho,
+        .beneficios-destaque-lista,
+        .beneficios-completos {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .planos-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .plano-card {
+            padding: 20px 16px;
+            overflow: hidden;
+        }
+
+        .preco-linha {
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .preco-linha strong {
+            max-width: 100%;
+            font-size: clamp(27px, 9vw, 34px);
+            overflow-wrap: anywhere;
+        }
+
+        .pix-resumo {
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        .pix-badge {
+            grid-column: 1 / -1;
+            justify-self: start;
+        }
+
+        .beneficios-cabecalho {
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-toggle-beneficios {
+            width: 100%;
+            max-width: 100%;
+        }
+    }
+
+    @@media (max-width: 390px) {
+
+        .planos-page {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .planos-logo {
+            width: 205px;
+        }
+
+        .planos-hero {
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+
+        .plano-card {
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+    }
+
 </style>
 
 

@@ -1193,6 +1193,149 @@
 
     }
 
+
+
+/* =========================================================
+       AJUSTES MOBILE FINAIS
+    ========================================================= */
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .container-auth,
+    .auth-wrapper,
+    .card-auth,
+    #formLoginPaciente {
+        min-width: 0;
+    }
+
+    @@media(max-width: 900px) {
+
+        .container-auth {
+            width: 100%;
+            max-width: 100vw;
+
+            min-height: auto;
+
+            padding: 16px 12px 30px;
+
+            align-items: flex-start;
+
+            overflow-x: hidden;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 100%;
+
+            min-height: auto;
+
+            display: block;
+
+            border-radius: 22px;
+
+            overflow: hidden;
+        }
+
+        .side-info {
+            display: none;
+        }
+
+        .card-auth {
+            width: 100%;
+            max-width: 100%;
+
+            margin: 0;
+
+            padding: 26px 18px 30px;
+
+            border-radius: 22px;
+        }
+
+        .card-auth picture {
+            display: flex;
+
+            width: 100%;
+
+            justify-content: center;
+        }
+
+        .logo-auth {
+            width: min(250px, 76vw);
+            max-width: 100%;
+            height: auto;
+
+            min-height: 110px;
+
+            margin: 0 auto 6px;
+
+            object-fit: contain;
+        }
+
+        .card-auth h2 {
+            font-size: clamp(23px, 6.8vw, 28px);
+            line-height: 1.2;
+        }
+
+        .sub {
+            max-width: 100%;
+
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .btn-google,
+        .btn-primary,
+        #formLoginPaciente,
+        #formLoginPaciente input {
+            width: 100%;
+            max-width: 100%;
+
+            min-width: 0;
+        }
+
+        .btn-google {
+            white-space: normal;
+        }
+
+        .validation-box {
+            width: 100%;
+            max-width: 100%;
+
+            overflow-wrap: anywhere;
+        }
+
+        .loading-overlay {
+            padding: 14px;
+        }
+
+        .loading-card {
+            width: min(420px, calc(100vw - 28px));
+            max-width: 100%;
+
+            padding: 32px 22px;
+
+            border-radius: 22px;
+        }
+    }
+
+    @@media(max-width: 380px) {
+
+        .container-auth {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .card-auth {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+    }
+
 </style>
 
 

@@ -1960,6 +1960,208 @@
         }
     }
 
+
+
+    /* =====================================================
+       MOBILE FINAL
+       Corrige cortes, avatar sobre textos e largura dos cards.
+    ===================================================== */
+
+    @@media (max-width: 760px) {
+
+        .perfil-edicao-page {
+            width: 100%;
+            max-width: 100%;
+            padding: 22px 0 40px;
+            overflow-x: hidden;
+        }
+
+        .perfil-edicao-shell {
+            width: calc(100% - 28px);
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .perfil-edicao-topo {
+            width: 100%;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .perfil-edicao-topo-conteudo {
+            min-width: 0;
+        }
+
+        .perfil-edicao-topo-logo {
+            display: none;
+        }
+
+        .perfil-edicao-topo h1 {
+            max-width: 100%;
+            font-size: clamp(28px, 9vw, 36px);
+            line-height: 1.15;
+            letter-spacing: -.5px;
+            overflow-wrap: anywhere;
+        }
+
+        .perfil-edicao-topo p {
+            max-width: 100%;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .perfil-resumo {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .perfil-resumo-identidade,
+        .perfil-resumo-status {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .perfil-resumo-identidade {
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr);
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+        }
+
+        .avatar-clinica {
+            width: 72px;
+            height: 72px;
+            min-width: 72px;
+            margin: 0;
+        }
+
+        .perfil-resumo-texto {
+            min-width: 0;
+        }
+
+        .perfil-resumo-texto h2 {
+            max-width: 100%;
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .perfil-resumo-status {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            padding: 10px;
+        }
+
+        .perfil-resumo-status > div {
+            min-width: 0;
+            padding: 12px 10px;
+        }
+
+        .perfil-resumo-status > div:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .perfil-resumo-status strong {
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .perfil-form,
+        .perfil-form .row,
+        .perfil-form [class*="col-"],
+        .form-section {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .perfil-form .row {
+            --bs-gutter-x: 0;
+            margin-left: 0;
+            margin-right: 0;
+            row-gap: 16px;
+        }
+
+        .perfil-form .row > * {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .form-section {
+            width: 100%;
+            padding: 18px 16px;
+            border-radius: 17px;
+        }
+
+        .form-section-title {
+            align-items: flex-start;
+        }
+
+        .form-section-title > div:last-child {
+            min-width: 0;
+        }
+
+        .form-section-title h2 {
+            font-size: 17px;
+            line-height: 1.3;
+        }
+
+        .campo input,
+        .campo textarea,
+        .especialidade-extra input,
+        select {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .foto-modal-card,
+        .cropper-container,
+        .cropper-wrap-box,
+        .cropper-canvas {
+            max-width: 100% !important;
+        }
+    }
+
+    @@media (max-width: 420px) {
+
+        .perfil-edicao-shell {
+            width: calc(100% - 20px);
+        }
+
+        .perfil-resumo-identidade {
+            grid-template-columns: 66px minmax(0, 1fr);
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .avatar-clinica {
+            width: 64px;
+            height: 64px;
+            min-width: 64px;
+        }
+
+        .editar-avatar {
+            width: 27px;
+            height: 27px;
+        }
+
+        .perfil-resumo-status {
+            grid-template-columns: 1fr;
+        }
+
+        .perfil-resumo-status > div:first-child {
+            grid-column: auto;
+        }
+
+        .form-section {
+            padding: 16px 14px;
+        }
+    }
+
 </style>
 
 

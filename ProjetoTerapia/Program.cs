@@ -21,6 +21,7 @@ builder.Services.AddScoped<EmailService>();
 
 builder.Services.AddScoped<PagamentoPlanoAnualService>();
 
+
 // =============================================================
 // BANCO DE DADOS
 // =============================================================
@@ -46,22 +47,20 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddSession(options =>
 {
-    /*
-     * Mantemos 30 dias porque essa sessão também é utilizada
-     * pelas contas normais da plataforma.
-     *
-     * A área administrativa terá uma expiração própria,
-     * bem menor, que implementaremos separadamente.
-     */
-    options.IdleTimeout = TimeSpan.FromDays(30);
+    options.IdleTimeout =
+        TimeSpan.FromDays(30);
 
-    options.Cookie.Name = ".AlinhaVida.Session";
+    options.Cookie.Name =
+        ".AlinhaVida.Session";
 
-    options.Cookie.HttpOnly = true;
+    options.Cookie.HttpOnly =
+        true;
 
-    options.Cookie.IsEssential = true;
+    options.Cookie.IsEssential =
+        true;
 
-    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SameSite =
+        SameSiteMode.Lax;
 
     options.Cookie.SecurePolicy =
         CookieSecurePolicy.Always;
@@ -75,32 +74,60 @@ builder.Services.AddSession(options =>
 builder.Services
     .AddAuthentication(options =>
     {
+        /*
+         * O cookie é o esquema padrão.
+         *
+         * Depois que o Google autenticar,
+         * ele gravará os dados neste cookie.
+         */
         options.DefaultScheme =
-            CookieAuthenticationDefaults.AuthenticationScheme;
+            CookieAuthenticationDefaults
+                .AuthenticationScheme;
 
+
+        /*
+         * Challenge() manda para o Google.
+         */
         options.DefaultChallengeScheme =
-            GoogleDefaults.AuthenticationScheme;
+            GoogleDefaults
+                .AuthenticationScheme;
     })
 
-    .AddCookie(options =>
-    {
-        options.Cookie.Name =
-            ".AlinhaVida.Authentication";
 
-        options.Cookie.HttpOnly = true;
+    // =========================================================
+    // COOKIE
+    // =========================================================
 
-        options.Cookie.SecurePolicy =
-            CookieSecurePolicy.Always;
+    .AddCookie(
+        CookieAuthenticationDefaults.AuthenticationScheme,
+        options =>
+        {
+            options.Cookie.Name =
+                ".AlinhaVida.Authentication";
 
-        options.Cookie.SameSite =
-            SameSiteMode.Lax;
+            options.Cookie.HttpOnly =
+                true;
 
-        options.ExpireTimeSpan =
-            TimeSpan.FromHours(8);
+            options.Cookie.IsEssential =
+                true;
 
-        options.SlidingExpiration =
-            true;
-    })
+            options.Cookie.SecurePolicy =
+                CookieSecurePolicy.Always;
+
+            options.Cookie.SameSite =
+                SameSiteMode.Lax;
+
+            options.ExpireTimeSpan =
+                TimeSpan.FromHours(8);
+
+            options.SlidingExpiration =
+                true;
+        })
+
+
+    // =========================================================
+    // GOOGLE
+    // =========================================================
 
     .AddGoogle(options =>
     {
@@ -109,16 +136,47 @@ builder.Services
                 "Authentication:GoogleAuth:ClientId"
             ]!;
 
+
         options.ClientSecret =
             builder.Configuration[
                 "Authentication:GoogleAuth:ClientSecret"
             ]!;
 
+
+        /*
+         * IMPORTANTE:
+         *
+         * Depois que o Google autenticar,
+         * grava o usuário no cookie padrão.
+         */
+        options.SignInScheme =
+            CookieAuthenticationDefaults
+                .AuthenticationScheme;
+
+
+        /*
+         * URL utilizada pelo middleware.
+         */
         options.CallbackPath =
             "/signin-google";
 
 
+        /*
+         * Precisamos do email.
+         */
+        options.Scope.Add(
+            "email"
+        );
+
+
+        options.SaveTokens =
+            true;
+
+
         options.CorrelationCookie.HttpOnly =
+            true;
+
+        options.CorrelationCookie.IsEssential =
             true;
 
         options.CorrelationCookie.SameSite =
@@ -135,54 +193,48 @@ builder.Services
 
 builder.Services.AddRateLimiter(options =>
 {
-    /*
-     * Quando o limite for excedido:
-     *
-     * HTTP 429 = Too Many Requests
-     */
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
 
-    /*
-     * Proteção destinada à página administrativa.
-     *
-     * Esse limite NÃO é ainda o bloqueio de
-     * "5 senhas erradas".
-     *
-     * Ele é uma camada adicional contra bots
-     * disparando muitas requisições rapidamente.
-     */
     options.AddPolicy(
         "admin-login",
         httpContext =>
         {
             var enderecoIp =
-                httpContext.Connection.RemoteIpAddress?
+                httpContext.Connection
+                    .RemoteIpAddress?
                     .ToString()
-                ?? "desconhecido";
+                ??
+                "desconhecido";
 
 
             return RateLimitPartition
                 .GetFixedWindowLimiter(
-                    partitionKey: enderecoIp,
+                    partitionKey:
+                        enderecoIp,
 
-                    factory: _ =>
-                        new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 20,
+                    factory:
+                        _ =>
+                            new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit =
+                                    20,
 
-                            Window =
-                                TimeSpan.FromMinutes(1),
+                                Window =
+                                    TimeSpan
+                                        .FromMinutes(1),
 
-                            QueueLimit = 0,
+                                QueueLimit =
+                                    0,
 
-                            QueueProcessingOrder =
-                                QueueProcessingOrder
-                                    .OldestFirst,
+                                QueueProcessingOrder =
+                                    QueueProcessingOrder
+                                        .OldestFirst,
 
-                            AutoReplenishment = true
-                        });
+                                AutoReplenishment =
+                                    true
+                            });
         });
 });
 
@@ -198,7 +250,8 @@ builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
 
-var app = builder.Build();
+var app =
+    builder.Build();
 
 
 // =============================================================
@@ -207,39 +260,43 @@ var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
-    /*
-     * Em produção nunca mostramos detalhes internos
-     * das exceções ao visitante.
-     */
-    app.UseExceptionHandler("/Error");
+    app.UseExceptionHandler(
+        "/Error"
+    );
 
     app.UseHsts();
 }
 
 
 // =============================================================
-// CABEÇALHOS BÁSICOS DE SEGURANÇA
+// CABEÇALHOS DE SEGURANÇA
 // =============================================================
 
-app.Use(async (context, next) =>
-{
-    context.Response.Headers[
-        "X-Content-Type-Options"
-    ] = "nosniff";
+app.Use(
+    async (
+        context,
+        next) =>
+    {
+        context.Response.Headers[
+            "X-Content-Type-Options"
+        ] =
+            "nosniff";
 
 
-    context.Response.Headers[
-        "X-Frame-Options"
-    ] = "DENY";
+        context.Response.Headers[
+            "X-Frame-Options"
+        ] =
+            "DENY";
 
 
-    context.Response.Headers[
-        "Referrer-Policy"
-    ] = "strict-origin-when-cross-origin";
+        context.Response.Headers[
+            "Referrer-Policy"
+        ] =
+            "strict-origin-when-cross-origin";
 
 
-    await next();
-});
+        await next();
+    });
 
 
 // =============================================================
@@ -252,13 +309,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-
-// O rate limiter precisa estar no pipeline.
 app.UseRateLimiter();
-
 
 app.UseSession();
 
+
+/*
+ * MUITO IMPORTANTE:
+ *
+ * UseAuthentication precisa acontecer
+ * antes de UseAuthorization e antes
+ * das Razor Pages serem executadas.
+ */
 app.UseAuthentication();
 
 app.UseAuthorization();
@@ -268,30 +330,17 @@ app.UseAuthorization();
 // REDIRECIONAMENTO DA URL ANTIGA
 // =============================================================
 
-/*
- * A página Teste.cshtml agora utiliza:
- *
- * @page "/"
- *
- * Portanto, a página principal oficial é:
- *
- * https://alinhavida.com.br/
- *
- * Este redirecionamento existe apenas para quem ainda acessar
- * algum link antigo com /Teste.
- *
- * Não usamos redirecionamento permanente enquanto validamos,
- * para evitar cache de redirecionamento no navegador.
- */
-app.MapGet("/Teste", context =>
-{
-    context.Response.Redirect(
-        "/",
-        permanent: false
-    );
+app.MapGet(
+    "/Teste",
+    context =>
+    {
+        context.Response.Redirect(
+            "/",
+            permanent: false
+        );
 
-    return Task.CompletedTask;
-});
+        return Task.CompletedTask;
+    });
 
 
 // =============================================================

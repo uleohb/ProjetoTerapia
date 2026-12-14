@@ -373,8 +373,11 @@
                         </span>
 
                         <h2>
-                            Sua presença no AlinhaVIDA
-                        </h2>
+                            Sua presença no
+                            <span class="alinhavida-rgb">
+                                  AlinhaVIDA
+                            </span>
+                        </h2> 
 
                         <p>
                             Acompanhe seu perfil, recursos disponíveis
@@ -2275,6 +2278,40 @@
         font-size: 11px;
     }
 
+    /* AlinhaVIDA com cores em movimento */
+.alinhavida-rgb {
+    color: #7c3aed;
+    font-weight: 600;
+
+    text-shadow:
+        10px 0 24px rgba(14,165,233,.16),
+        -8px 0 24px rgba(20,184,166,.12);
+
+    animation:
+        alinhavidaRgb
+        6s ease-in-out infinite;
+}
+
+
+@@keyframes alinhavidaRgb {
+
+    0% {
+        color: #7c3aed;
+    }
+
+    33% {
+        color: #0ea5e9;
+    }
+
+    66% {
+        color: #14b8a6;
+    }
+
+    100% {
+        color: #7c3aed;
+    }
+}
+
     @@keyframes nomeProfissionalRgb {
 
     0% {
@@ -2438,6 +2475,196 @@
         .logo-painel {
             width: 158px;
             height: 103px;
+        }
+    }
+
+
+
+    /* =========================================================
+       MOBILE FINAL
+       Remove larguras fixas e reorganiza o topo do painel.
+    ========================================================= */
+
+    @@media (max-width: 767px) {
+
+        .painel-page {
+            width: 100%;
+            max-width: 100%;
+            padding: 22px 12px 42px;
+            overflow-x: hidden;
+        }
+
+        .painel-shell,
+        .topo-painel,
+        .topo-esquerda,
+        .topo-identidade,
+        .dashboard-hero,
+        .alerta,
+        .alerta-perfil,
+        .painel-bloco,
+        .recursos-bloqueados {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .topo-painel {
+            display: block;
+        }
+
+        .topo-esquerda {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .logo-painel-box {
+            width: 230px;
+            max-width: 80vw;
+            height: 145px;
+            margin: 0 auto 4px;
+        }
+
+        .logo-painel {
+            width: 215px;
+            max-width: 76vw;
+            height: 138px;
+            transform: none;
+            object-fit: contain;
+        }
+
+        .topo-identidade {
+            width: 100%;
+        }
+
+        .topo-painel h1 {
+            max-width: 100%;
+            font-size: clamp(24px, 8vw, 30px);
+            overflow-wrap: anywhere;
+        }
+
+        .topo-painel p {
+            max-width: 100%;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .topo-acoes {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .topo-acoes .btn-topo {
+            width: 100%;
+        }
+
+        .alerta,
+        .alerta-perfil {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            gap: 12px;
+            padding: 18px 16px;
+        }
+
+        .alerta .btn-alerta,
+        .alerta-perfil .btn-completar {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        .dashboard-hero {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+            padding: 20px 16px;
+        }
+
+        .hero-info,
+        .hero-status {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .hero-info h2 {
+            font-size: clamp(23px, 7vw, 28px);
+            overflow-wrap: anywhere;
+        }
+
+        .hero-status {
+            width: 100%;
+        }
+
+        .kpi-grid,
+        .grid-operacional,
+        .financeiro-grid,
+        .preview-recursos-grid,
+        .recursos-plano-grid,
+        .conteudos-acoes {
+            grid-template-columns: minmax(0, 1fr);
+            width: 100%;
+        }
+
+        .kpi-card,
+        .card-operacional,
+        .recurso-plano-card,
+        .card-conteudo,
+        .preview-recurso-card {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .painel-bloco,
+        .recursos-bloqueados {
+            padding: 18px 15px;
+        }
+
+        .bloco-topo,
+        .bloqueio-acao {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .bloco-acoes,
+        .acoes-dashboard {
+            width: 100%;
+        }
+
+        .bloco-acoes > *,
+        .acoes-dashboard > *,
+        .btn-desbloquear {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 420px) {
+
+        .painel-page {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .logo-painel-box {
+            width: 215px;
+            height: 132px;
+        }
+
+        .logo-painel {
+            width: 200px;
+            height: 126px;
+        }
+
+        .alerta,
+        .alerta-perfil {
+            padding: 16px 14px;
+        }
+
+        .dashboard-hero {
+            padding: 18px 14px;
         }
     }
 

@@ -1,4 +1,4 @@
-﻿@page
+﻿@page "/paciente/painel"
 @model ProjetoTerapia.Pages.HomePacienteModel
 
 <div class="paciente-page">
@@ -36,9 +36,9 @@
         <nav class="menu"
              aria-label="Menu do paciente">
 
-            <a href="/HomePaciente"
+            <a asp-page="/HomePaciente"
                class="active">
-                Início
+                   Início
             </a>
 
             <a href="/Teste">
@@ -583,10 +583,11 @@
             </button>
 
 
-            <a href="/HomePaciente?handler=Sair"
+            <a asp-page="/HomePaciente"
+               asp-page-handler="Sair"
                class="btn-modal-sair">
 
-                Sim, sair
+               Sim, sair
 
             </a>
 
@@ -3016,6 +3017,180 @@
                 1fr;
         }
 
+    }
+
+
+
+    /* =========================================================
+       MOBILE FINAL
+       Mantém todos os cards dentro da tela e melhora o menu.
+    ========================================================= */
+
+    @@media (max-width: 1000px) {
+
+        .paciente-page {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .sidebar,
+        .main-content,
+        .hero,
+        .resultado-teste-card,
+        .cards-grid,
+        .desafio-card,
+        .content-grid {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .sidebar {
+            width: 100%;
+        }
+
+        .brand img {
+            width: 220px;
+            max-width: 70vw;
+            height: 92px;
+            object-fit: contain;
+        }
+
+        .main-content {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 650px) {
+
+        .sidebar {
+            padding: 12px 12px 14px;
+        }
+
+        .brand img {
+            width: 210px;
+            max-width: 72vw;
+            height: 90px;
+        }
+
+        .menu {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .menu a {
+            width: 100%;
+            min-width: 0;
+            justify-content: center;
+            padding: 10px 6px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .main-content {
+            padding: 12px;
+        }
+
+        .hero,
+        .resultado-teste-card,
+        .info-card,
+        .desafio-card,
+        .diario-card,
+        .historico-card {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .hero {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 22px 16px;
+        }
+
+        .hero h1 {
+            max-width: 100%;
+            font-size: clamp(27px, 9vw, 32px);
+            overflow-wrap: anywhere;
+        }
+
+        .hero-actions {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .hero-actions > * {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .resultado-teste-card,
+        .resultado-teste-card.vazio {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 20px 16px;
+        }
+
+        .resultado-numeros {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+        }
+
+        .resultado-numeros div {
+            min-width: 0;
+        }
+
+        .resultado-numeros strong {
+            font-size: clamp(18px, 6vw, 22px);
+        }
+
+        .cards-grid,
+        .desafio-card,
+        .content-grid {
+            grid-template-columns: minmax(0, 1fr);
+            width: 100%;
+        }
+
+        .desafio-card {
+            padding: 20px 16px;
+        }
+
+        .desafio-jogo {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .mood-options {
+            width: 100%;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 5px;
+        }
+
+        .mood-btn {
+            min-width: 0;
+            padding-left: 2px;
+            padding-right: 2px;
+        }
+
+        textarea {
+            max-width: 100%;
+        }
+    }
+
+    @@media (max-width: 390px) {
+
+        .main-content {
+            padding: 10px;
+        }
+
+        .menu {
+            grid-template-columns: 1fr;
+        }
+
+        .resultado-numeros {
+            grid-template-columns: 1fr;
+        }
+
+        .mood-btn span {
+            font-size: 7px;
+        }
     }
 
 </style>

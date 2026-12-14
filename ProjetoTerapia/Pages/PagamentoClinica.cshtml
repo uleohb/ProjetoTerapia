@@ -1548,6 +1548,324 @@
 
     }
 
+
+
+/* =========================================================
+       AJUSTES MOBILE FINAIS
+    ========================================================= */
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .pagamento-page,
+    .pagamento-shell,
+    .status-card,
+    .pagamento-header,
+    .resumo-pedido,
+    .pix-box,
+    .checkout-form,
+    .pagamento-box,
+    .dados-pix,
+    .termos-box,
+    .metodo-item,
+    .metodo-conteudo,
+    .metodo-valor {
+        min-width: 0;
+    }
+
+    .pagamento-shell,
+    .checkout-form {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    @@media(max-width: 650px) {
+
+        .pagamento-page {
+            width: 100%;
+            max-width: 100vw;
+
+            padding: 22px 12px 40px;
+
+            overflow-x: hidden;
+        }
+
+        .pagamento-shell {
+            width: 100%;
+            max-width: 100%;
+
+            margin: 0 auto;
+        }
+
+        .pagamento-brand {
+            width: 100%;
+
+            display: flex;
+
+            justify-content: center;
+        }
+
+        .pagamento-logo-desktop {
+            display: none !important;
+        }
+
+        .pagamento-logo-mobile {
+            display: block !important;
+
+            width: min(250px, 76vw) !important;
+            max-width: 100% !important;
+            height: auto !important;
+
+            min-height: 105px;
+
+            margin: 0 auto 8px;
+
+            object-fit: contain !important;
+        }
+
+        .mensagem,
+        .status-card,
+        .pagamento-header,
+        .resumo-pedido,
+        .pix-box,
+        .pagamento-box,
+        .dados-pix,
+        .termos-box {
+            width: 100%;
+            max-width: 100%;
+
+            padding-left: 17px;
+            padding-right: 17px;
+
+            overflow: hidden;
+        }
+
+        .status-card h1,
+        .pagamento-header h1 {
+            font-size: clamp(27px, 8vw, 36px);
+            line-height: 1.16;
+
+            overflow-wrap: anywhere;
+        }
+
+        .resumo-pedido-topo {
+            width: 100%;
+
+            align-items: stretch;
+        }
+
+        .resumo-pedido-topo > div {
+            min-width: 0;
+        }
+
+        .resumo-pedido-topo h2,
+        .resumo-pedido-topo p {
+            max-width: 100%;
+
+            overflow-wrap: anywhere;
+        }
+
+        .resumo-pedido-topo a {
+            width: 100%;
+            max-width: 100%;
+
+            white-space: normal;
+        }
+
+        .resumo-valores,
+        .info-grid,
+        .campos-grid {
+            width: 100%;
+
+            grid-template-columns: 1fr;
+
+            gap: 10px;
+        }
+
+        .acoes-status {
+            display: grid;
+            grid-template-columns: 1fr;
+
+            gap: 10px;
+        }
+
+        .acoes-status .btn-pagamento,
+        .btn-ticket,
+        .btn-alterar-forma,
+        .btn-finalizar,
+        .checkout-form button[type="submit"] {
+            width: 100%;
+            max-width: 100%;
+
+            min-width: 0;
+
+            white-space: normal;
+            text-align: center;
+        }
+
+        .metodos-pagamento {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .metodo-item {
+            width: 100%;
+            max-width: 100%;
+
+            grid-template-columns:
+                18px
+                38px
+                minmax(0,1fr);
+
+            gap: 10px;
+
+            padding: 14px 12px;
+
+            overflow: hidden;
+        }
+
+        .metodo-conteudo {
+            min-width: 0;
+        }
+
+        .metodo-conteudo strong,
+        .metodo-conteudo span,
+        .metodo-conteudo small {
+            max-width: 100%;
+
+            overflow-wrap: anywhere;
+        }
+
+        .metodo-valor {
+            grid-column: 3;
+
+            width: 100%;
+            max-width: 100%;
+
+            margin-top: 4px;
+
+            text-align: left;
+        }
+
+        .metodo-valor strong {
+            font-size: clamp(17px, 5vw, 21px);
+
+            overflow-wrap: anywhere;
+        }
+
+        .metodo-titulo-pix {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: 6px;
+        }
+
+        .aceite-item {
+            width: 100%;
+
+            align-items: flex-start;
+        }
+
+        .aceite-item span {
+            min-width: 0;
+
+            overflow-wrap: anywhere;
+        }
+
+        .pix-cabecalho {
+            width: 100%;
+
+            align-items: flex-start;
+
+            gap: 12px;
+        }
+
+        .pix-cabecalho > div:last-child {
+            min-width: 0;
+        }
+
+        .qr-area {
+            width: 100%;
+
+            display: flex;
+
+            justify-content: center;
+        }
+
+        .qr-area img {
+            width: min(280px, 100%);
+            max-width: 100%;
+            height: auto;
+        }
+
+        .pix-copia-cola {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .pix-copia-cola textarea {
+            width: 100%;
+            max-width: 100%;
+
+            min-width: 0;
+
+            overflow-wrap: anywhere;
+        }
+
+        .pix-copia-cola button {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .status-pix {
+            width: 100%;
+
+            align-items: flex-start;
+
+            gap: 10px;
+        }
+
+        .status-pix > div {
+            min-width: 0;
+        }
+    }
+
+    @@media(max-width: 380px) {
+
+        .pagamento-page {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .mensagem,
+        .status-card,
+        .pagamento-header,
+        .resumo-pedido,
+        .pix-box,
+        .pagamento-box,
+        .dados-pix,
+        .termos-box {
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+
+        .metodo-item {
+            grid-template-columns:
+                16px
+                34px
+                minmax(0,1fr);
+
+            gap: 8px;
+
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+    }
+
 </style>
 
 
