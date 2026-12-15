@@ -30,7 +30,17 @@ namespace ProjetoTerapia.Pages
             = new();
 
 
-        public const int LimiteConteudos = 6;
+        public int LimiteConteudos { get; private set; } = 3;
+
+        public bool PodePublicarImagem { get; private set; } = false;
+
+        public bool PodePublicarVideo { get; private set; } = false;
+
+        public bool LimiteAtingido =>
+            Conteudos.Count >= LimiteConteudos;
+
+        public string NomePlanoAtual { get; private set; } =
+            "Plano profissional";
 
 
         // =====================================================
@@ -98,6 +108,41 @@ namespace ProjetoTerapia.Pages
             }
 
 
+            if (Clinica == null ||
+                !Clinica.Pago ||
+                (Clinica.DataVencimento.HasValue &&
+                 Clinica.DataVencimento.Value.Date <
+                 DateTime.Today))
+            {
+                return Redirect(
+                    "/profissional/planos"
+                );
+            }
+
+
+            ConfigurarPermissoesDoPlano(
+                Clinica
+            );
+
+
+            if (string.Equals(
+                    Novo,
+                    "Video",
+                    StringComparison.OrdinalIgnoreCase)
+                &&
+                !PodePublicarVideo)
+            {
+                TempData["ErroConteudo"] =
+                    "O plano Básico permite posts com imagem. " +
+                    "Vídeos estão disponíveis a partir do plano Intermediário.";
+
+
+                return Redirect(
+                    "/profissional/conteudos"
+                );
+            }
+
+
             return Page();
         }
 
@@ -120,15 +165,16 @@ namespace ProjetoTerapia.Pages
             }
 
 
-            var clinicaExiste =
-                await _context.Clinicas
+            var clinica =
+                await _context
+                    .Clinicas
                     .AsNoTracking()
-                    .AnyAsync(c =>
+                    .FirstOrDefaultAsync(c =>
                         c.Id == clinicaId.Value
                     );
 
 
-            if (!clinicaExiste)
+            if (clinica == null)
             {
                 HttpContext.Session.Remove(
                     "ClinicaLogada"
@@ -139,6 +185,22 @@ namespace ProjetoTerapia.Pages
                     "/LoginClinica"
                 );
             }
+
+
+            if (!clinica.Pago ||
+                (clinica.DataVencimento.HasValue &&
+                 clinica.DataVencimento.Value.Date <
+                 DateTime.Today))
+            {
+                return Redirect(
+                    "/profissional/planos"
+                );
+            }
+
+
+            ConfigurarPermissoesDoPlano(
+                clinica
+            );
 
 
             // =================================================
@@ -156,7 +218,8 @@ namespace ProjetoTerapia.Pages
             if (quantidade >= LimiteConteudos)
             {
                 TempData["ErroConteudo"] =
-                    $"Você pode publicar no máximo {LimiteConteudos} conteúdos.";
+                    $"Seu {NomePlanoAtual} permite até {LimiteConteudos} conteúdo(s). " +
+                    "Exclua um conteúdo existente ou faça upgrade para publicar mais.";
 
 
                 return Redirect(
@@ -178,6 +241,32 @@ namespace ProjetoTerapia.Pages
             {
                 TempData["ErroConteudo"] =
                     "Tipo de conteúdo inválido.";
+
+
+                return Redirect(
+                    "/profissional/conteudos"
+                );
+            }
+
+
+            if (tipo == "Imagem" &&
+                !PodePublicarImagem)
+            {
+                TempData["ErroConteudo"] =
+                    "Seu plano atual não permite publicar posts.";
+
+
+                return Redirect(
+                    "/profissional/conteudos"
+                );
+            }
+
+
+            if (tipo == "Video" &&
+                !PodePublicarVideo)
+            {
+                TempData["ErroConteudo"] =
+                    "Vídeos estão disponíveis a partir do plano Intermediário.";
 
 
                 return Redirect(
@@ -648,6 +737,11 @@ namespace ProjetoTerapia.Pages
             }
 
 
+            ConfigurarPermissoesDoPlano(
+                Clinica
+            );
+
+
             Conteudos =
                 await _context
                     .ConteudosProfissionais
@@ -665,6 +759,76 @@ namespace ProjetoTerapia.Pages
 
 
             return true;
+        }
+
+
+        // =====================================================
+        // REGRAS DO PLANO
+        // =====================================================
+
+        private void ConfigurarPermissoesDoPlano(
+            Clinica clinica)
+        {
+            var tipoPlano =
+                PlanoProfissionalCatalogo
+                    .IdentificarTipo(
+                        clinica.NomePlano
+                    );
+
+
+            NomePlanoAtual =
+                string.IsNullOrWhiteSpace(
+                    clinica.NomePlano
+                )
+                    ? "Plano profissional"
+                    : clinica.NomePlano;
+
+
+            switch (tipoPlano)
+            {
+                case PlanoProfissionalTipo.Basico:
+                    LimiteConteudos = 3;
+                    PodePublicarImagem = true;
+                    PodePublicarVideo = false;
+                    break;
+
+
+                case PlanoProfissionalTipo.Intermediario:
+                    LimiteConteudos = 6;
+                    PodePublicarImagem = true;
+                    PodePublicarVideo = true;
+                    break;
+
+
+                case PlanoProfissionalTipo.Premium:
+                    /*
+                     * Mantemos 6 por enquanto porque
+                     * o perfil público atual exibe até
+                     * 6 conteúdos.
+                     */
+                    LimiteConteudos = 6;
+                    PodePublicarImagem = true;
+                    PodePublicarVideo = true;
+                    break;
+
+
+                case PlanoProfissionalTipo.Legado:
+                    /*
+                     * Mantemos compatibilidade com
+                     * profissionais do plano antigo.
+                     */
+                    LimiteConteudos = 6;
+                    PodePublicarImagem = true;
+                    PodePublicarVideo = true;
+                    break;
+
+
+                default:
+                    LimiteConteudos = 0;
+                    PodePublicarImagem = false;
+                    PodePublicarVideo = false;
+                    break;
+            }
         }
 
 

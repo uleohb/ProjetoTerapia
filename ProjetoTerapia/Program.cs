@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 using System.Threading.RateLimiting;
 
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -249,9 +250,29 @@ builder.Services.AddControllers();
 
 builder.Services.AddHttpClient();
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost;
+
+    /*
+     * Ambiente local com ngrok.
+     * Limpamos as listas para aceitar
+     * os cabeçalhos enviados pelo proxy.
+     *
+     * Use isso somente no ambiente local/de teste.
+     */
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 
 var app =
     builder.Build();
+
+app.UseForwardedHeaders();
 
 
 // =============================================================

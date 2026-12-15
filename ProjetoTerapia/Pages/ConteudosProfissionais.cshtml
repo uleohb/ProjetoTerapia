@@ -56,7 +56,7 @@
 
                 <span>
                     /
-                    @ProjetoTerapia.Pages.ConteudosProfissionaisModel.LimiteConteudos
+                    @Model.LimiteConteudos
                 </span>
 
             </div>
@@ -95,61 +95,135 @@
              ADICIONAR
         ====================================================== -->
 
+        <div class="regra-plano-conteudo">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <div>
+                <strong>
+                    @Model.NomePlanoAtual
+                </strong>
+
+                <span>
+                    Seu plano permite até @Model.LimiteConteudos conteúdo(s).
+                    @if (!Model.PodePublicarVideo)
+                    {
+                        <text>
+                            No Básico, as publicações são em formato de post com imagem.
+                        </text>
+                    }
+                </span>
+            </div>
+
+        </div>
+
+
         <section class="adicionar-grid">
 
 
             <!-- POST -->
 
-            <a href="/profissional/conteudos?novo=Imagem"
-               class="adicionar-card">
+            @if (!Model.LimiteAtingido &&
+                 Model.PodePublicarImagem)
+            {
+                <a href="/profissional/conteudos?novo=Imagem"
+                   class="adicionar-card">
 
-                <div class="mais">
+                    <div class="mais">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
 
-                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-regular fa-image icone"></i>
+
+                    <strong>
+                        Adicionar post
+                    </strong>
+
+                    <p>
+                        Imagem, título e legenda.
+                    </p>
+
+                </a>
+            }
+            else
+            {
+                <div class="adicionar-card indisponivel">
+
+                    <div class="mais">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <i class="fa-regular fa-image icone"></i>
+
+                    <strong>
+                        Adicionar post
+                    </strong>
+
+                    <p>
+                        @(Model.LimiteAtingido
+                            ? $"Limite de {Model.LimiteConteudos} conteúdo(s) atingido."
+                            : "Recurso indisponível no plano atual.")
+                    </p>
 
                 </div>
-
-
-                <i class="fa-regular fa-image icone"></i>
-
-
-                <strong>
-                    Adicionar post
-                </strong>
-
-
-                <p>
-                    Imagem, título e legenda.
-                </p>
-
-            </a>
+            }
 
 
             <!-- VÍDEO -->
 
-            <a href="/profissional/conteudos?novo=Video"
-               class="adicionar-card">
+            @if (!Model.LimiteAtingido &&
+                 Model.PodePublicarVideo)
+            {
+                <a href="/profissional/conteudos?novo=Video"
+                   class="adicionar-card">
 
-                <div class="mais">
+                    <div class="mais">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
 
-                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-video icone"></i>
+
+                    <strong>
+                        Adicionar vídeo
+                    </strong>
+
+                    <p>
+                        Publique um vídeo sobre seu trabalho.
+                    </p>
+
+                </a>
+            }
+            else
+            {
+                <div class="adicionar-card indisponivel">
+
+                    <div class="mais">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <i class="fa-solid fa-video icone"></i>
+
+                    <strong>
+                        Adicionar vídeo
+                    </strong>
+
+                    <p>
+                        @if (Model.LimiteAtingido)
+                        {
+                            <text>
+                                Limite de conteúdos atingido.
+                            </text>
+                        }
+                        else
+                        {
+                            <text>
+                                Disponível a partir do plano Intermediário.
+                            </text>
+                        }
+                    </p>
 
                 </div>
-
-
-                <i class="fa-solid fa-video icone"></i>
-
-
-                <strong>
-                    Adicionar vídeo
-                </strong>
-
-
-                <p>
-                    Publique um vídeo sobre seu trabalho.
-                </p>
-
-            </a>
+            }
 
 
         </section>
@@ -158,8 +232,10 @@
         <!-- =====================================================
              FORMULÁRIO NOVO CONTEÚDO
         ====================================================== -->
-        @if (Model.Novo == "Imagem" ||
-                     Model.Novo == "Video")
+        @if (
+            (Model.Novo == "Imagem" && Model.PodePublicarImagem) ||
+            (Model.Novo == "Video" && Model.PodePublicarVideo)
+        )
         {
             var ehImagem =
                 Model.Novo == "Imagem";
@@ -666,6 +742,53 @@
         }
 
 
+    .regra-plano-conteudo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        border: 1px solid #e4def8;
+        border-radius: 16px;
+        background: linear-gradient(
+            135deg,
+            rgba(124, 58, 237, .06),
+            rgba(14, 165, 233, .05)
+        );
+    }
+
+
+        .regra-plano-conteudo > i {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            color: #6d4fd0;
+            background: white;
+            box-shadow: 0 8px 22px rgba(83, 62, 150, .08);
+        }
+
+
+        .regra-plano-conteudo strong {
+            display: block;
+            color: #3a3650;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+
+        .regra-plano-conteudo span {
+            display: block;
+            margin-top: 2px;
+            color: #777383;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+
     /* =====================================================
            ADICIONAR
         ====================================================== */
@@ -735,6 +858,33 @@
         .adicionar-card p {
             color: #817c90;
             margin-bottom: 0;
+        }
+
+
+    .adicionar-card.indisponivel {
+        cursor: default;
+        opacity: .72;
+        border-style: solid;
+        border-color: #e5e7eb;
+        background: #f8fafc;
+    }
+
+
+        .adicionar-card.indisponivel:hover {
+            transform: none;
+            border-color: #e5e7eb;
+            box-shadow: none;
+        }
+
+
+        .adicionar-card.indisponivel .mais {
+            background: #cbd5e1;
+            color: #64748b;
+        }
+
+
+        .adicionar-card.indisponivel .icone {
+            color: #94a3b8;
         }
 
 

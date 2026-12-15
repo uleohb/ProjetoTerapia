@@ -6,426 +6,448 @@
         // BÁSICO
         // =====================================================
 
-        public static readonly
-            PlanoProfissionalDefinicao Basico =
-                new()
-                {
-                    Tipo =
-                        PlanoProfissionalTipo
-                            .Basico,
+        public static readonly PlanoProfissionalDefinicao Basico =
+            new()
+            {
+                Tipo =
+                    PlanoProfissionalTipo.Basico,
 
-                    Codigo =
-                        "BASICO",
+                Codigo =
+                    "BASICO",
 
-                    Nome =
-                        "Plano Básico",
+                Nome =
+                    "Plano Básico",
 
-                    Subtitulo =
-                        "Organização e conexão profissional.",
+                Subtitulo =
+                    "Organização e conexão profissional.",
 
-                    Chamada =
-                        "Organize.",
+                Chamada =
+                    "Organize.",
 
-                    ValorMensal =
-                        71.90m,
+                ValorMensal =
+                    71.90m,
 
-                    ValorAnual =
-                        862.80m,
+                ValorAnual =
+                    862.80m,
 
-                    ValorPixFixo =
-                        777.50m,
+                ValorPixFixo =
+                    777.50m,
 
-                    DiasTesteGratis =
-                        7,
+                DiasTesteGratis =
+                    7,
 
-                    Recursos =
-                        new HashSet<
-                            RecursoPlanoProfissional>
-                        {
-                            RecursoPlanoProfissional
-                                .AcessoPlataforma,
+                // -------------------------------------------------
+                // RECURSOS LIBERADOS
+                // -------------------------------------------------
 
-                            RecursoPlanoProfissional
-                                .ComunidadeProfissionais,
+                Recursos =
+                    new HashSet<RecursoPlanoProfissional>
+                    {
+                        RecursoPlanoProfissional
+                            .AcessoPlataforma,
 
-                            RecursoPlanoProfissional
-                                .AgendaInteligente,
+                        RecursoPlanoProfissional
+                            .ComunidadeProfissionais,
 
-                            RecursoPlanoProfissional
-                                .PainelGerenciamento,
+                        RecursoPlanoProfissional
+                            .AgendaInteligente,
 
-                            RecursoPlanoProfissional
-                                .PerfilProfissional,
+                        RecursoPlanoProfissional
+                            .PainelGerenciamento,
 
-                            RecursoPlanoProfissional
-                                .AvaliacaoBemEstarEmocional
-                        },
+                        RecursoPlanoProfissional
+                            .PerfilProfissional,
 
-                    RecursosEmBreve =
-                        new HashSet<
-                            RecursoPlanoProfissional>
-                        {
-                            RecursoPlanoProfissional
-                                .ComunidadeProfissionais
-                        }
-                };
+                        RecursoPlanoProfissional
+                            .AvaliacaoBemEstarEmocional,
+
+                        /*
+                         * Permite posts com imagens.
+                         *
+                         * O limite de 3 conteúdos do Básico
+                         * continua sendo controlado em
+                         * ConteudosProfissionaisModel.
+                         */
+                        RecursoPlanoProfissional
+                            .GaleriaFotos,
+
+                        /*
+                         * Métricas básicas do perfil.
+                         */
+                        RecursoPlanoProfissional
+                            .RelatorioVisualizacoes,
+
+                        RecursoPlanoProfissional
+                            .RelatorioContatos
+                    },
+
+                // -------------------------------------------------
+                // EM BREVE
+                // -------------------------------------------------
+
+                RecursosEmBreve =
+                    new HashSet<RecursoPlanoProfissional>
+                    {
+                        RecursoPlanoProfissional
+                            .ComunidadeProfissionais
+                    }
+            };
 
 
         // =====================================================
         // INTERMEDIÁRIO
         // =====================================================
 
-        public static readonly
-            PlanoProfissionalDefinicao Intermediario =
-                new()
-                {
-                    Tipo =
-                        PlanoProfissionalTipo
-                            .Intermediario,
+        public static readonly PlanoProfissionalDefinicao Intermediario =
+            new()
+            {
+                Tipo =
+                    PlanoProfissionalTipo.Intermediario,
 
-                    Codigo =
-                        "INTERMEDIARIO",
+                Codigo =
+                    "INTERMEDIARIO",
 
-                    Nome =
-                        "Plano Intermediário",
+                Nome =
+                    "Plano Intermediário",
 
-                    Subtitulo =
-                        "Mais visibilidade e presença digital.",
+                Subtitulo =
+                    "Mais visibilidade e presença digital.",
 
-                    Chamada =
-                        "Seja encontrado.",
+                Chamada =
+                    "Seja encontrado.",
 
-                    ValorMensal =
-                        93.50m,
+                ValorMensal =
+                    93.50m,
 
-                    ValorAnual =
-                        1122.00m,
+                ValorAnual =
+                    1122.00m,
 
-                    ValorPixFixo =
-                        1007.00m,
+                ValorPixFixo =
+                    1007.00m,
 
-                    DiasTesteGratis =
-                        7,
+                DiasTesteGratis =
+                    7,
 
-                    Recursos =
-                        new HashSet<
-                            RecursoPlanoProfissional>
-                        {
-                            RecursoPlanoProfissional
-                                .AcessoPlataforma,
+                // -------------------------------------------------
+                // RECURSOS LIBERADOS
+                // -------------------------------------------------
 
-                            RecursoPlanoProfissional
-                                .ComunidadeProfissionais,
+                Recursos =
+                    new HashSet<RecursoPlanoProfissional>
+                    {
+                        RecursoPlanoProfissional
+                            .AcessoPlataforma,
 
-                            RecursoPlanoProfissional
-                                .AgendaInteligente,
+                        RecursoPlanoProfissional
+                            .ComunidadeProfissionais,
 
-                            RecursoPlanoProfissional
-                                .PainelGerenciamento,
+                        RecursoPlanoProfissional
+                            .AgendaInteligente,
 
-                            RecursoPlanoProfissional
-                                .PerfilProfissional,
+                        RecursoPlanoProfissional
+                            .PainelGerenciamento,
 
-                            RecursoPlanoProfissional
-                                .AvaliacaoBemEstarEmocional,
+                        RecursoPlanoProfissional
+                            .PerfilProfissional,
 
-                            RecursoPlanoProfissional
-                                .DestaqueBuscas,
+                        RecursoPlanoProfissional
+                            .AvaliacaoBemEstarEmocional,
 
-                            RecursoPlanoProfissional
-                                .LinkPersonalizado,
+                        RecursoPlanoProfissional
+                            .DestaqueBuscas,
 
-                            RecursoPlanoProfissional
-                                .WhatsApp,
+                        RecursoPlanoProfissional
+                            .LinkPersonalizado,
 
-                            RecursoPlanoProfissional
-                                .CadastroPacientes,
+                        RecursoPlanoProfissional
+                            .WhatsApp,
 
-                            RecursoPlanoProfissional
-                                .LembretesConsultas,
+                        RecursoPlanoProfissional
+                            .CadastroPacientes,
 
-                            RecursoPlanoProfissional
-                                .VideoApresentacao,
+                        RecursoPlanoProfissional
+                            .LembretesConsultas,
 
-                            RecursoPlanoProfissional
-                                .GaleriaFotos,
+                        RecursoPlanoProfissional
+                            .VideoApresentacao,
 
-                            RecursoPlanoProfissional
-                                .QrCodePersonalizado,
+                        RecursoPlanoProfissional
+                            .GaleriaFotos,
 
-                            RecursoPlanoProfissional
-                                .RelatorioVisualizacoes,
+                        RecursoPlanoProfissional
+                            .QrCodePersonalizado,
 
-                            RecursoPlanoProfissional
-                                .RelatorioContatos,
+                        RecursoPlanoProfissional
+                            .RelatorioVisualizacoes,
 
-                            RecursoPlanoProfissional
-                                .MateriaisEducativos
-                        },
+                        RecursoPlanoProfissional
+                            .RelatorioContatos,
 
-                    RecursosEmBreve =
-                        new HashSet<
-                            RecursoPlanoProfissional>
-                        {
-                            RecursoPlanoProfissional
-                                .ComunidadeProfissionais,
+                        RecursoPlanoProfissional
+                            .MateriaisEducativos
+                    },
 
-                            RecursoPlanoProfissional
-                                .DestaqueBuscas,
+                // -------------------------------------------------
+                // EM BREVE
+                // -------------------------------------------------
 
-                            RecursoPlanoProfissional
-                                .LinkPersonalizado,
+                RecursosEmBreve =
+                    new HashSet<RecursoPlanoProfissional>
+                    {
+                        RecursoPlanoProfissional
+                            .ComunidadeProfissionais,
 
-                            RecursoPlanoProfissional
-                                .CadastroPacientes,
+                        RecursoPlanoProfissional
+                            .DestaqueBuscas,
 
-                            RecursoPlanoProfissional
-                                .LembretesConsultas,
+                        RecursoPlanoProfissional
+                            .LinkPersonalizado,
 
-                            RecursoPlanoProfissional
-                                .GaleriaFotos,
+                        RecursoPlanoProfissional
+                            .CadastroPacientes,
 
-                            RecursoPlanoProfissional
-                                .QrCodePersonalizado,
+                        RecursoPlanoProfissional
+                            .LembretesConsultas,
 
-                            RecursoPlanoProfissional
-                                .MateriaisEducativos
-                        }
-                };
+                        RecursoPlanoProfissional
+                            .QrCodePersonalizado,
+
+                        RecursoPlanoProfissional
+                            .MateriaisEducativos
+                    }
+            };
 
 
         // =====================================================
         // PREMIUM
         // =====================================================
 
-        public static readonly
-            PlanoProfissionalDefinicao Premium =
-                new()
-                {
-                    Tipo =
-                        PlanoProfissionalTipo
-                            .Premium,
+        public static readonly PlanoProfissionalDefinicao Premium =
+            new()
+            {
+                Tipo =
+                    PlanoProfissionalTipo.Premium,
 
-                    Codigo =
-                        "PREMIUM",
+                Codigo =
+                    "PREMIUM",
 
-                    Nome =
-                        "Plano Premium",
+                Nome =
+                    "Plano Premium",
 
-                    Subtitulo =
-                        "Visibilidade, autoridade e crescimento profissional.",
+                Subtitulo =
+                    "Visibilidade, autoridade e crescimento profissional.",
 
-                    Chamada =
-                        "Amplie sua presença profissional.",
+                Chamada =
+                    "Amplie sua presença profissional.",
 
-                    ValorMensal =
-                        107.90m,
+                ValorMensal =
+                    107.90m,
 
-                    ValorAnual =
-                        1294.80m,
+                ValorAnual =
+                    1294.80m,
 
-                    ValorPixFixo =
-                        1169.00m,
+                ValorPixFixo =
+                    1169.00m,
 
-                    DiasTesteGratis =
-                        7,
+                DiasTesteGratis =
+                    7,
 
-                    Recursos =
-                        new HashSet<
-                            RecursoPlanoProfissional>
-                        {
-                            RecursoPlanoProfissional
-                                .AcessoPlataforma,
+                // -------------------------------------------------
+                // RECURSOS LIBERADOS
+                // -------------------------------------------------
 
-                            RecursoPlanoProfissional
-                                .ComunidadeProfissionais,
+                Recursos =
+                    new HashSet<RecursoPlanoProfissional>
+                    {
+                        RecursoPlanoProfissional
+                            .AcessoPlataforma,
 
-                            RecursoPlanoProfissional
-                                .AgendaInteligente,
+                        RecursoPlanoProfissional
+                            .ComunidadeProfissionais,
 
-                            RecursoPlanoProfissional
-                                .PainelGerenciamento,
+                        RecursoPlanoProfissional
+                            .AgendaInteligente,
 
-                            RecursoPlanoProfissional
-                                .PerfilProfissional,
+                        RecursoPlanoProfissional
+                            .PainelGerenciamento,
 
-                            RecursoPlanoProfissional
-                                .AvaliacaoBemEstarEmocional,
+                        RecursoPlanoProfissional
+                            .PerfilProfissional,
 
-                            RecursoPlanoProfissional
-                                .DestaqueBuscas,
+                        RecursoPlanoProfissional
+                            .AvaliacaoBemEstarEmocional,
 
-                            RecursoPlanoProfissional
-                                .LinkPersonalizado,
+                        RecursoPlanoProfissional
+                            .DestaqueBuscas,
 
-                            RecursoPlanoProfissional
-                                .WhatsApp,
+                        RecursoPlanoProfissional
+                            .LinkPersonalizado,
 
-                            RecursoPlanoProfissional
-                                .CadastroPacientes,
+                        RecursoPlanoProfissional
+                            .WhatsApp,
 
-                            RecursoPlanoProfissional
-                                .LembretesConsultas,
+                        RecursoPlanoProfissional
+                            .CadastroPacientes,
 
-                            RecursoPlanoProfissional
-                                .VideoApresentacao,
+                        RecursoPlanoProfissional
+                            .LembretesConsultas,
 
-                            RecursoPlanoProfissional
-                                .GaleriaFotos,
+                        RecursoPlanoProfissional
+                            .VideoApresentacao,
 
-                            RecursoPlanoProfissional
-                                .QrCodePersonalizado,
+                        RecursoPlanoProfissional
+                            .GaleriaFotos,
 
-                            RecursoPlanoProfissional
-                                .RelatorioVisualizacoes,
+                        RecursoPlanoProfissional
+                            .QrCodePersonalizado,
 
-                            RecursoPlanoProfissional
-                                .RelatorioContatos,
+                        RecursoPlanoProfissional
+                            .RelatorioVisualizacoes,
 
-                            RecursoPlanoProfissional
-                                .MateriaisEducativos,
+                        RecursoPlanoProfissional
+                            .RelatorioContatos,
 
-                            RecursoPlanoProfissional
-                                .PrioridadeDestaquePublicitario,
+                        RecursoPlanoProfissional
+                            .MateriaisEducativos,
 
-                            RecursoPlanoProfissional
-                                .CampanhasAlinhaVida,
+                        RecursoPlanoProfissional
+                            .PrioridadeDestaquePublicitario,
 
-                            RecursoPlanoProfissional
-                                .PaginaProfissionalPersonalizada,
+                        RecursoPlanoProfissional
+                            .CampanhasAlinhaVida,
 
-                            RecursoPlanoProfissional
-                                .DivulgacaoRedesSociais,
+                        RecursoPlanoProfissional
+                            .PaginaProfissionalPersonalizada,
 
-                            RecursoPlanoProfissional
-                                .PodcastsEntrevistas,
+                        RecursoPlanoProfissional
+                            .DivulgacaoRedesSociais,
 
-                            RecursoPlanoProfissional
-                                .Lives,
+                        RecursoPlanoProfissional
+                            .PodcastsEntrevistas,
 
-                            RecursoPlanoProfissional
-                                .ArtigosEducativos,
+                        RecursoPlanoProfissional
+                            .Lives,
 
-                            RecursoPlanoProfissional
-                                .AulasPosicionamentoDigital,
+                        RecursoPlanoProfissional
+                            .ArtigosEducativos,
 
-                            RecursoPlanoProfissional
-                                .AulasTreinamentosExclusivos,
+                        RecursoPlanoProfissional
+                            .AulasPosicionamentoDigital,
 
-                            RecursoPlanoProfissional
-                                .EncontrosOnline,
+                        RecursoPlanoProfissional
+                            .AulasTreinamentosExclusivos,
 
-                            RecursoPlanoProfissional
-                                .OrientacoesPublicidadeMedica,
+                        RecursoPlanoProfissional
+                            .EncontrosOnline,
 
-                            RecursoPlanoProfissional
-                                .OrientacoesPlanosAcompanhamento,
+                        RecursoPlanoProfissional
+                            .OrientacoesPublicidadeMedica,
 
-                            RecursoPlanoProfissional
-                                .RelatoriosAvancados,
+                        RecursoPlanoProfissional
+                            .OrientacoesPlanosAcompanhamento,
 
-                            RecursoPlanoProfissional
-                                .SuportePrioritario,
+                        RecursoPlanoProfissional
+                            .RelatoriosAvancados,
 
-                            RecursoPlanoProfissional
-                                .AcessoAntecipado,
+                        RecursoPlanoProfissional
+                            .SuportePrioritario,
 
-                            RecursoPlanoProfissional
-                                .AssistentePlataforma
-                        },
+                        RecursoPlanoProfissional
+                            .AcessoAntecipado,
 
-                    RecursosEmBreve =
-                        new HashSet<
-                            RecursoPlanoProfissional>
-                        {
-                            RecursoPlanoProfissional
-                                .ComunidadeProfissionais,
+                        RecursoPlanoProfissional
+                            .AssistentePlataforma
+                    },
 
-                            RecursoPlanoProfissional
-                                .DestaqueBuscas,
+                // -------------------------------------------------
+                // EM BREVE
+                // -------------------------------------------------
 
-                            RecursoPlanoProfissional
-                                .LinkPersonalizado,
+                RecursosEmBreve =
+                    new HashSet<RecursoPlanoProfissional>
+                    {
+                        RecursoPlanoProfissional
+                            .ComunidadeProfissionais,
 
-                            RecursoPlanoProfissional
-                                .CadastroPacientes,
+                        RecursoPlanoProfissional
+                            .DestaqueBuscas,
 
-                            RecursoPlanoProfissional
-                                .LembretesConsultas,
+                        RecursoPlanoProfissional
+                            .LinkPersonalizado,
 
-                            RecursoPlanoProfissional
-                                .GaleriaFotos,
+                        RecursoPlanoProfissional
+                            .CadastroPacientes,
 
-                            RecursoPlanoProfissional
-                                .QrCodePersonalizado,
+                        RecursoPlanoProfissional
+                            .LembretesConsultas,
 
-                            RecursoPlanoProfissional
-                                .MateriaisEducativos,
+                        RecursoPlanoProfissional
+                            .QrCodePersonalizado,
 
-                            RecursoPlanoProfissional
-                                .PrioridadeDestaquePublicitario,
+                        RecursoPlanoProfissional
+                            .MateriaisEducativos,
 
-                            RecursoPlanoProfissional
-                                .CampanhasAlinhaVida,
+                        RecursoPlanoProfissional
+                            .PrioridadeDestaquePublicitario,
 
-                            RecursoPlanoProfissional
-                                .PaginaProfissionalPersonalizada,
+                        RecursoPlanoProfissional
+                            .CampanhasAlinhaVida,
 
-                            RecursoPlanoProfissional
-                                .DivulgacaoRedesSociais,
+                        RecursoPlanoProfissional
+                            .PaginaProfissionalPersonalizada,
 
-                            RecursoPlanoProfissional
-                                .PodcastsEntrevistas,
+                        RecursoPlanoProfissional
+                            .DivulgacaoRedesSociais,
 
-                            RecursoPlanoProfissional
-                                .Lives,
+                        RecursoPlanoProfissional
+                            .PodcastsEntrevistas,
 
-                            RecursoPlanoProfissional
-                                .ArtigosEducativos,
+                        RecursoPlanoProfissional
+                            .Lives,
 
-                            RecursoPlanoProfissional
-                                .AulasPosicionamentoDigital,
+                        RecursoPlanoProfissional
+                            .ArtigosEducativos,
 
-                            RecursoPlanoProfissional
-                                .AulasTreinamentosExclusivos,
+                        RecursoPlanoProfissional
+                            .AulasPosicionamentoDigital,
 
-                            RecursoPlanoProfissional
-                                .EncontrosOnline,
+                        RecursoPlanoProfissional
+                            .AulasTreinamentosExclusivos,
 
-                            RecursoPlanoProfissional
-                                .OrientacoesPublicidadeMedica,
+                        RecursoPlanoProfissional
+                            .EncontrosOnline,
 
-                            RecursoPlanoProfissional
-                                .OrientacoesPlanosAcompanhamento,
+                        RecursoPlanoProfissional
+                            .OrientacoesPublicidadeMedica,
 
-                            RecursoPlanoProfissional
-                                .RelatoriosAvancados,
+                        RecursoPlanoProfissional
+                            .OrientacoesPlanosAcompanhamento,
 
-                            RecursoPlanoProfissional
-                                .AssistentePlataforma
-                        }
-                };
+                        RecursoPlanoProfissional
+                            .RelatoriosAvancados,
+
+                        RecursoPlanoProfissional
+                            .AssistentePlataforma
+                    }
+            };
 
 
         // =====================================================
         // PLANO LEGADO
         // =====================================================
 
-        public static readonly
-            PlanoProfissionalDefinicao Legado =
-                CriarPlanoLegado();
+        public static readonly PlanoProfissionalDefinicao Legado =
+            CriarPlanoLegado();
 
 
         // =====================================================
         // PLANOS DISPONÍVEIS PARA VENDA
         // =====================================================
 
-        public static IReadOnlyList<
-            PlanoProfissionalDefinicao>
+        public static IReadOnlyList<PlanoProfissionalDefinicao>
             PlanosDisponiveis
         { get; } =
-            new List<
-                PlanoProfissionalDefinicao>
+            new List<PlanoProfissionalDefinicao>
             {
                 Basico,
                 Intermediario,
@@ -434,11 +456,10 @@
 
 
         // =====================================================
-        // BUSCAR POR TIPO
+        // BUSCAR PLANO POR TIPO
         // =====================================================
 
-        public static
-            PlanoProfissionalDefinicao?
+        public static PlanoProfissionalDefinicao?
             Obter(
                 PlanoProfissionalTipo tipo)
         {
@@ -463,11 +484,10 @@
 
 
         // =====================================================
-        // IDENTIFICAR POR NOME
+        // IDENTIFICAR PLANO PELO NOME
         // =====================================================
 
-        public static
-            PlanoProfissionalTipo
+        public static PlanoProfissionalTipo
             IdentificarTipo(
                 string? nomePlano)
         {
@@ -485,6 +505,7 @@
                     .ToUpperInvariant();
 
 
+            // Premium
             if (nome.Contains(
                 "PREMIUM"))
             {
@@ -493,6 +514,7 @@
             }
 
 
+            // Intermediário
             if (nome.Contains(
                     "INTERMEDI") ||
                 nome.Contains(
@@ -503,6 +525,7 @@
             }
 
 
+            // Básico
             if (nome.Contains(
                     "BASICO") ||
                 nome.Contains(
@@ -513,6 +536,7 @@
             }
 
 
+            // Plano antigo
             if (nome.Contains(
                     "PLANO PROFISSIONAL ANUAL") ||
                 nome.Contains(
@@ -529,11 +553,10 @@
 
 
         // =====================================================
-        // OBTER POR NOME
+        // BUSCAR PELO NOME
         // =====================================================
 
-        public static
-            PlanoProfissionalDefinicao?
+        public static PlanoProfissionalDefinicao?
             ObterPorNome(
                 string? nomePlano)
         {
@@ -550,11 +573,10 @@
 
 
         // =====================================================
-        // DISPONIBILIDADE
+        // DISPONIBILIDADE DO RECURSO
         // =====================================================
 
-        public static
-            DisponibilidadeRecursoPlano
+        public static DisponibilidadeRecursoPlano
             ObterDisponibilidade(
                 string? nomePlano,
                 RecursoPlanoProfissional recurso)
@@ -579,6 +601,10 @@
         }
 
 
+        // =====================================================
+        // RECURSO LIBERADO
+        // =====================================================
+
         public static bool TemRecursoLiberado(
             string? nomePlano,
             RecursoPlanoProfissional recurso)
@@ -592,6 +618,10 @@
                     .Liberado;
         }
 
+
+        // =====================================================
+        // PLANO POSSUI RECURSO
+        // =====================================================
 
         public static bool PossuiRecurso(
             string? nomePlano,
@@ -610,8 +640,11 @@
         }
 
 
-        public static
-            PlanoProfissionalDefinicao?
+        // =====================================================
+        // PLANO MÍNIMO PARA UM RECURSO
+        // =====================================================
+
+        public static PlanoProfissionalDefinicao?
             ObterPlanoMinimo(
                 RecursoPlanoProfissional recurso)
         {
@@ -632,18 +665,23 @@
 
 
         // =====================================================
-        // LEGADO
+        // CRIAR PLANO LEGADO
         // =====================================================
 
-        private static
-            PlanoProfissionalDefinicao
+        private static PlanoProfissionalDefinicao
             CriarPlanoLegado()
         {
+            /*
+             * O plano legado recebe a união dos recursos
+             * atuais para evitar que contas antigas percam
+             * funcionalidades.
+             */
+
             var recursos =
-                new HashSet<
-                    RecursoPlanoProfissional>();
+                new HashSet<RecursoPlanoProfissional>();
 
 
+            // Recursos do Básico
             foreach (
                 var recurso
                 in Basico.Recursos)
@@ -654,6 +692,7 @@
             }
 
 
+            // Recursos do Intermediário
             foreach (
                 var recurso
                 in Intermediario.Recursos)
@@ -664,6 +703,7 @@
             }
 
 
+            // Recursos do Premium
             foreach (
                 var recurso
                 in Premium.Recursos)
@@ -674,9 +714,13 @@
             }
 
 
+            /*
+             * Também preservamos os recursos
+             * marcados como "em breve".
+             */
+
             var recursosEmBreve =
-                new HashSet<
-                    RecursoPlanoProfissional>();
+                new HashSet<RecursoPlanoProfissional>();
 
 
             foreach (
